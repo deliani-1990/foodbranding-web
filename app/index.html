@@ -82,6 +82,16 @@ button{font:inherit}
 .ava.conlogo{background:#fff;padding:3px}
 .ava.conlogo img{width:100%;height:100%;object-fit:contain;display:block}
 
+.subbar{position:sticky;top:calc(env(safe-area-inset-top,0px) + 58px);z-index:49;
+  background:var(--card);border-bottom:1px solid var(--line)}
+.subbar-in{display:flex;gap:2px;max-width:1340px;margin:0 auto;overflow-x:auto;scrollbar-width:none;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.subbar-in::-webkit-scrollbar{display:none}
+#subnav{display:flex;gap:2px}
+#subnav button{background:none;border:0;border-bottom:3px solid transparent;color:var(--tx2);
+  font-weight:600;padding:12px 14px;cursor:pointer;white-space:nowrap;min-height:46px}
+#subnav button:hover{color:var(--tx)}
+#subnav button[aria-current="page"]{color:var(--tx);border-bottom-color:var(--verde)}
 /* ---------- base ---------- */
 .wrap{max-width:1340px;margin:0 auto;padding-block:22px 96px;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -215,6 +225,11 @@ tr.grp td{background:var(--sunk);font-family:var(--f-ti);font-weight:800;font-si
 .guia ol{margin:0;padding-left:19px}
 .guia ol li{margin:3px 0}
 .guia b{font-weight:700;color:var(--tx)}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px;margin-bottom:6px}
+.dbtn{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:14px 12px;
+  font-weight:600;cursor:pointer;color:var(--tx);min-height:52px;text-align:left}
+.dbtn:hover{border-color:var(--verde);background:var(--verde-sv)}
+.dbtn.on{background:var(--verde);border-color:var(--verde);color:#fff}
 /* ---------- varios ---------- */
 .note{background:var(--dorado-sv);border:1px solid var(--dorado);border-radius:12px;padding:13px 15px;
   font-size:13.5px;margin-bottom:16px}
@@ -323,13 +338,10 @@ tr.grp td{background:var(--sunk);font-family:var(--f-ti);font-weight:800;font-si
 </div>
 <div class="bar"><div class="bar-in">
   <a class="logo" href="https://www.foodbrandingpr.com" target="_blank" rel="noopener" aria-label="FoodBranding"><img src="../images/fb_logo.webp" alt="FoodBranding" onerror="this.outerHTML='<span class=\'txt\'>FOOD<em>BRANDING</em></span>'"></a>
-  <nav class="nav" id="nav" aria-label="Secciones">
-    <button data-v="resumen" aria-current="page">Resumen</button>
-    <button data-v="menu">Menú</button>
-    <button data-v="platos">Platos</button>
-    <button data-v="recetas">Recetas</button>
-    <button data-v="productos">Productos</button>
-    <button data-v="fase2">Compras</button>
+  <nav class="nav" id="nav" aria-label="Áreas">
+    <button data-area="costeo">Costeo</button>
+    <button data-area="menu" aria-current="page">Menú</button>
+    <button data-area="operacion">Operación</button>
   </nav>
   <div class="right">
     <span class="negocio">Negocio: <b id="negNombre">—</b></span>
@@ -338,6 +350,7 @@ tr.grp td{background:var(--sunk);font-family:var(--f-ti);font-weight:800;font-si
   </div>
 </div></div>
 
+<div class="subbar"><div class="subbar-in"><nav id="subnav" aria-label="Secciones"></nav></div></div>
 <div class="wrap">
 
 <!-- ============ RESUMEN ============ -->
@@ -542,6 +555,28 @@ tr.grp td{background:var(--sunk);font-family:var(--f-ti);font-weight:800;font-si
   </div>
 </section>
 
+
+<!-- ============ DIAGRAMAS ============ -->
+<section id="v-diagramas" hidden>
+  <div class="hd"><h1>Diagramas de armado</h1><div class="grow"></div>
+    <input type="text" id="dq" placeholder="Buscar…" aria-label="Buscar diagrama" style="width:min(240px,50vw)"></div>
+  <p class="tiny muted" id="actDiagramas" style="margin:0 0 14px"></p>
+  <div id="diagBotones" style="margin-bottom:16px"></div>
+  <div class="card pad" id="diagVista"></div>
+</section>
+
+<!-- ============ LISTAS ============ -->
+<section id="v-listas" hidden>
+  <div class="hd"><h1>Listas del turno</h1><div class="grow"></div>
+    <button class="btn sm" id="btnListaReset">Desmarcar todo</button></div>
+  <p class="tiny muted" id="actListas" style="margin:0 0 14px"></p>
+  <div id="listaAviso"></div>
+  <div class="split">
+    <div class="card side" id="listaMenu"></div>
+    <div class="card pad" id="listaVista"></div>
+  </div>
+</section>
+
 <!-- ============ LISTA DE ESPERA ============ -->
 <section id="v-lead" hidden>
   <div class="hd"><h1>Lista de espera</h1><span class="pill rec" id="leadCount">—</span><div class="grow"></div>
@@ -647,7 +682,7 @@ var SEED={products:[
  {"id": "p66", "n": "Empanada", "sup": "1041 Gastro", "qty": 1.0, "u": "ea", "price": 1.83},
  {"id": "p77", "n": "Empaque", "sup": "", "qty": 250.0, "u": "ea", "price": 25.0},
  {"id": "p117", "n": "Espinaca fresca", "sup": "Sam's", "qty": 16.0, "u": "oz", "price": 5.27, "eq": 1.0, "variantes": [{"n": "Espinaca, fresca", "sup": "Sam's", "qty": 16.0, "u": "oz", "price": 5.27, "cu": 0.32937, "cu_u": "oz"}, {"n": "Espinaca fresca, picada", "sup": "Sam's", "qty": 112.0, "u": "oz", "price": 5.27, "cu": 0.04705, "cu_u": "oz"}], "preps": ["picada"]},
- {"id": "p105", "n": "Extracto de almendras", "sup": "Hatillo Kash & Karry", "qty": 12.0, "u": "tbsp", "price": 3.38},
+ {"id": "p105", "n": "Extracto de almendras", "sup": "Hatillo Kash & Karry", "qty": 4.0, "u": "tbsp", "price": 3.38},
  {"id": "p109", "n": "Extracto de vainilla", "sup": "Sam's", "qty": 32.0, "u": "ozfl", "price": 5.92, "eq": 1.0},
  {"id": "p84", "n": "Fresas (para mermelada)", "sup": "Costco", "qty": 64.0, "u": "oz", "price": 13.39, "eq": 1.0},
  {"id": "p128", "n": "Fresas congeladas", "sup": "Costco", "qty": 48.0, "u": "oz", "price": 10.99, "eq": 1.0},
@@ -1440,7 +1475,7 @@ function setPrice(pid,v){
 /* ============ facturas (simuladas) ============ */
 var INVOICES=[];
 var invIdx=0, invLog=[], invPend=0, undoStack=[];
-var IDS_FECHA=['actResumen','actMenu','actPlatos','actRecetas','actProductos','actCompras'];
+var IDS_FECHA=['actResumen','actMenu','actPlatos','actRecetas','actProductos','actCompras','actDiagramas','actListas'];
 var actStack=[];
 var ultAct=null;          /* Date del último guardado */
 var MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto',
@@ -2495,16 +2530,149 @@ function loginScreen(){
 }
 
 /* ============ navegación y eventos ============ */
-var VIEWS=['resumen','platos','menu','recetas','productos','fase2','lead'];
-function show(v){
-  VIEWS.forEach(function(x){ document.getElementById('v-'+x).hidden = (x!==v) });
+var VIEWS=['resumen','platos','menu','recetas','productos','fase2','diagramas','listas','lead'];
+var DIAGRAMAS=[["Café", [["Espresso", "espresso.jpg"], ["Cortadito", "cortadito.jpg"], ["Americano", "americano.jpg"], ["Latte", "latte.jpg"], ["Flat White", "flat-white.jpg"], ["Capuccino", "capuccino.jpg"], ["Mocaccino", "mocaccino.jpg"], ["Salted Caramel Oat Latte", "salted-caramel-oat-latte.jpg"], ["Matcha Latte", "matcha-latte.jpg"]]], ["Fríos", [["Iced Americano", "iced-americano.jpg"], ["Iced Latte", "iced-latte.jpg"], ["Iced Matcha Latte", "iced-matcha-latte.jpg"], ["Iced Drop Matcha", "iced-drop-matcha.jpg"], ["Iced Salted Oat Latte", "iced-salted-oat-latte.jpg"], ["Fruit Refresher", "fruit-refresher.jpg"]]], ["Sándwiches", [["Simple Drop", "simple-drop.jpg"], ["Power Drop", "power-drop.jpg"], ["Melty Moo", "melty-moo.jpg"], ["BPC", "bpc.jpg"], ["Verde Luz", "verde-luz.jpg"], ["Mamma Mia", "mamma-mia.jpg"]]], ["En croissant", [["Simple Drop (Croissant)", "simple-drop-croissant.jpg"], ["BPT (Croissant)", "bpt-croissant.jpg"], ["Verde Luz (Croissant)", "verde-luz-croissant.jpg"]]], ["Extras", [["Add-ons y sustitutos", "add-ons-sustitutos.jpg"]]]];
+var LISTAS_BORRADOR=[{"id": "ap-barra", "n": "Apertura — Barra", "eq": "Barra", "items": ["Encender la máquina de espresso y dejar que llegue a temperatura", "Purgar los grupos y correr un shot de prueba", "Calibrar la molienda: peso de entrada y tiempo de extracción", "Revisar fecha y nivel de las leches en el reach-in", "Sacar y rotular los batches del día: matcha, cold foam, jugos", "Llenar hielo", "Montar vasos, tapas, mangas, sorbetos y servilletas", "Revisar syrups y salsas: nivel y fecha", "Limpiar y secar la barra, el steam wand y las bandejas de goteo", "Cuadrar la gaveta y abrir el POS"]}, {"id": "ap-cocina", "n": "Apertura — Cocina", "eq": "Cocina", "items": ["Tomar y anotar temperaturas de neveras y freezer", "Revisar fechas de todo lo preparado el día anterior", "Sacar del freezer lo que toca descongelar para mañana", "Montar la línea con los mise en place del día", "Encender y calibrar la plancha y el horno", "Revisar nivel de panes, quesos y carnes contra el par", "Preparar lo que falte según el plan de producción", "Rotular y fechar todo lo que se preparó hoy"]}, {"id": "ci-barra", "n": "Cierre — Barra", "eq": "Barra", "items": ["Retrolavar los grupos de la máquina con detergente", "Limpiar y desarmar los portafiltros", "Limpiar el molino y vaciar la tolva si aplica", "Tapar, rotular y refrigerar los batches que sobraron", "Botar lo que venció y anotarlo en la merma", "Lavar pitchers, shakers y utensilios", "Limpiar el steam wand por dentro y por fuera", "Limpiar y desinfectar superficies y la máquina de hielo por fuera", "Cuadrar la gaveta y correr el cierre del POS", "Anotar lo que hay que ordenar mañana"]}, {"id": "ci-cocina", "n": "Cierre — Cocina", "eq": "Cocina", "items": ["Tomar y anotar temperaturas de neveras y freezer", "Tapar, rotular y fechar todo lo abierto", "Botar lo vencido y anotarlo en la merma", "Apagar y limpiar plancha y horno", "Bajar y lavar las piezas removibles de los equipos", "Limpiar y desinfectar mesas de trabajo y tablas", "Sacar la basura y lavar los zafacones", "Barrer y mapear", "Dejar anotado lo que hay que preparar mañana"]}, {"id": "li-barra", "n": "Limpieza profunda — Barra", "eq": "Barra", "items": ["Descalcificar la máquina de espresso (según el fabricante)", "Desarmar y lavar el molino por dentro", "Vaciar, lavar y desinfectar la máquina de hielo", "Sacar el reach-in, limpiarlo por dentro y revisar empaques de puertas", "Limpiar detrás y debajo de la barra", "Lavar filtros y rejillas de ventilación", "Limpiar vitrinas por dentro y por fuera"]}, {"id": "li-cocina", "n": "Limpieza profunda — Cocina", "eq": "Cocina", "items": ["Sacar y limpiar neveras y freezer por dentro, revisar empaques", "Limpiar la campana y cambiar o lavar los filtros", "Mover equipos y limpiar debajo y detrás", "Desarmar y lavar el procesador y la licuadora pieza por pieza", "Desinfectar estantes y organizadores del almacén", "Revisar y botar lo vencido del almacén seco", "Limpiar desagües y trampa de grasa"]}];
+/* ============================================================
+   Áreas y sub-pestañas.
+   ============================================================ */
+var AREAS = {
+  costeo:    {t:'Costeo',    vistas:[['platos','Platos'],['recetas','Recetas'],['productos','Productos']]},
+  menu:      {t:'Menú',      vistas:[['resumen','Resumen'],['menu','Actual vs sugerido']]},
+  operacion: {t:'Operación', vistas:[['fase2','Compras y producción'],['diagramas','Diagramas'],['listas','Listas']]}
+};
+var areaActual='menu', vistaActual='resumen';
+function areaDe(v){
+  for(var a in AREAS) if(AREAS[a].vistas.some(function(x){return x[0]===v})) return a;
+  return 'menu';
+}
+function pintaSubnav(){
+  var a=AREAS[areaActual]; if(!a) return;
+  document.getElementById('subnav').innerHTML = a.vistas.map(function(x){
+    return '<button data-v="'+x[0]+'"'+(x[0]===vistaActual?' aria-current="page"':'')+'>'+x[1]+'</button>';
+  }).join('');
   document.querySelectorAll('#nav button').forEach(function(b){
-    if(b.dataset.v===v) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current');
+    if(b.dataset.area===areaActual) b.setAttribute('aria-current','page');
+    else b.removeAttribute('aria-current');
   });
+}
+function irArea(a){
+  if(!AREAS[a]) return;
+  areaActual=a;
+  show(AREAS[a].vistas[0][0]);
+}
+
+/* ============================================================
+   Diagramas de armado. Son para la tableta de la cocina: foto
+   del plato armado y la tabla de ingredientes con cantidades.
+   ============================================================ */
+var diagActual=null, diagQuery='';
+function renderDiagBotones(){
+  var q=diagQuery.toLowerCase().trim(), h='';
+  DIAGRAMAS.forEach(function(gr){
+    var items=gr[1].filter(function(it){ return !q || it[0].toLowerCase().indexOf(q)>=0 });
+    if(!items.length) return;
+    h+='<div class="sechd" style="padding-left:0">'+esc(gr[0])+'</div><div class="dgrid">'+
+      items.map(function(it){
+        return '<button class="dbtn'+(it[1]===diagActual?' on':'')+'" data-diag="'+it[1]+'">'+
+               esc(it[0])+'</button>';
+      }).join('')+'</div>';
+  });
+  document.getElementById('diagBotones').innerHTML = h ||
+    '<p class="tiny muted">Ningún diagrama con ese nombre.</p>';
+}
+function renderDiagVista(){
+  var caja=document.getElementById('diagVista'); if(!caja) return;
+  if(!diagActual){
+    caja.innerHTML='<div class="empty"><div class="big">Escoge un plato arriba</div>'+
+      '<div class="tiny">Sale el diagrama con los ingredientes y las cantidades.</div></div>';
+    return;
+  }
+  var nombre='';
+  DIAGRAMAS.forEach(function(gr){ gr[1].forEach(function(it){ if(it[1]===diagActual) nombre=it[0] }) });
+  caja.innerHTML='<h2 style="font-size:19px;margin-bottom:12px">'+esc(nombre)+'</h2>'+
+    '<img src="diagramas/'+diagActual+'" alt="Diagrama de '+esc(nombre)+'" '+
+    'style="width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line)">';
+}
+function renderDiagramas(){ renderDiagBotones(); renderDiagVista(); }
+
+/* ============================================================
+   Listas del turno. El empleado marca; el dueño y la
+   consultora son los únicos que pueden cambiar los puntos.
+   ============================================================ */
+var listas=null, listaActual=null, listaMarcas={};
+function initListas(){
+  if(!listas) listas = JSON.parse(JSON.stringify(LISTAS_BORRADOR));
+  if(!listaActual) listaActual = listas[0] && listas[0].id;
+}
+/* NEG se define en el bloque de Supabase, que carga después */
+function puedeEditarListas(){
+  if(typeof NEG === 'undefined' || !NEG) return true;
+  return NEG.rol !== 'empleado';
+}
+function hoyClave(){ var d=new Date(); return d.toISOString().slice(0,10) }
+function marcasDeHoy(){
+  if(listaMarcas.dia !== hoyClave()) listaMarcas = {dia:hoyClave(), v:{}};
+  return listaMarcas.v;
+}
+function renderListaMenu(){
+  initListas();
+  document.getElementById('listaMenu').innerHTML =
+    '<div class="sechd">Listas</div>' + listas.map(function(L){
+      var m=marcasDeHoy(), hechos=L.items.filter(function(_,i){return m[L.id+':'+i]}).length;
+      return '<button class="li" aria-current="'+(L.id===listaActual)+'" data-lista="'+L.id+'">'+
+        esc(L.n)+'<small>'+hechos+' de '+L.items.length+' · '+esc(L.eq)+'</small></button>';
+    }).join('');
+}
+function renderListaVista(){
+  initListas();
+  var L=listas.filter(function(x){return x.id===listaActual})[0];
+  var caja=document.getElementById('listaVista'); if(!caja) return;
+  if(!L){ caja.innerHTML='<div class="empty"><div class="big">No hay listas</div></div>'; return }
+  var m=marcasDeHoy(), edita=puedeEditarListas();
+  caja.innerHTML='<div class="hd" style="margin-bottom:14px"><h2 style="font-size:19px">'+esc(L.n)+'</h2>'+
+    '<span class="pill q">'+esc(L.eq)+'</span><div class="grow"></div>'+
+    (edita?'<button class="btn sm" data-act="listaAdd">+ Añadir punto</button>':'')+'</div>'+
+    L.items.map(function(it,i){
+      var ok=!!m[L.id+':'+i];
+      return '<label class="delrow" style="padding:10px 10px">'+
+        '<input type="checkbox" data-act="listaChk" data-i="'+i+'"'+(ok?' checked':'')+'>'+
+        '<span style="flex:1;min-width:0">'+
+          (edita
+            ? '<input type="text" value="'+esc(it)+'" data-act="listaTxt" data-i="'+i+'" '+
+              'style="border:0;background:none;padding:2px 0;width:100%'+(ok?';text-decoration:line-through;color:var(--tx2)':'')+'">'
+            : '<span'+(ok?' style="text-decoration:line-through;color:var(--tx2)"':'')+'>'+esc(it)+'</span>')+
+        '</span>'+
+        (edita?'<button class="btn x" data-act="listaDel" data-i="'+i+'" aria-label="Quitar">✕</button>':'')+
+        '</label>';
+    }).join('');
+}
+function renderListas(){
+  var av=document.getElementById('listaAviso');
+  if(av) av.innerHTML = puedeEditarListas()
+    ? '<div class="guia"><h3>Estas listas son un borrador</h3>'+
+      '<p>Los puntos los puso FoodBranding como punto de partida; no salieron de la operación de '+
+      'Drop Coffee. Hay que corregirlos con el equipo antes de ponerlas a correr.</p>'+
+      '<span class="ins">Instrucciones:</span><ol>'+
+      '<li>Se le da click al texto de un punto para cambiarlo.</li>'+
+      '<li><b>+ Añadir punto</b> agrega uno al final.</li>'+
+      '<li>La <b>✕</b> de la derecha quita el punto.</li>'+
+      '<li>Las marcas se borran solas cada día: cada turno empieza en blanco.</li>'+
+      '<li>El empleado puede marcar, pero no puede cambiar los puntos.</li></ol></div>'
+    : '';
+  renderListaMenu(); renderListaVista();
+}
+function show(v){
+  VIEWS.forEach(function(x){ var e=document.getElementById('v-'+x); if(e) e.hidden = (x!==v) });
+  vistaActual=v;
+  if(v!=='lead') areaActual=areaDe(v);
+  pintaSubnav();
+  var sub=document.getElementById('subbar-wrap');
   window.scrollTo(0,0);
 }
 function renderAll(){ renderDish(); renderRec(); renderProds(); renderMenu(); renderResumen();
-  renderProduccion(); renderInvLog(); renderFechas(); setTimeout(rzTodas,0); }
+  renderProduccion(); renderInvLog(); renderDiagramas(); renderListas(); renderFechas();
+  setTimeout(rzTodas,0); }
 
 document.addEventListener('click',function(e){
   var t=e.target, el;
@@ -2563,6 +2731,18 @@ document.addEventListener('click',function(e){
   if(t.closest('#btnSaveLead')){ saveLead(); return }
   if((el=t.closest('[data-edit]'))){ fichaProducto(el.dataset.edit); return }
   if((el=t.closest('[data-act="saveFicha"]'))){ guardarFicha(el.dataset.id); return }
+  if((el=t.closest('#nav button[data-area]'))){ irArea(el.dataset.area); return }
+  if((el=t.closest('#subnav button[data-v]'))){ show(el.dataset.v); return }
+  if((el=t.closest('[data-diag]'))){ diagActual=el.dataset.diag; renderDiagramas();
+    document.getElementById('diagVista').scrollIntoView({block:'start'}); return }
+  if((el=t.closest('[data-lista]'))){ listaActual=el.dataset.lista; renderListas(); return }
+  if(t.closest('[data-act="listaAdd"]')){
+    var L=listas.filter(function(x){return x.id===listaActual})[0];
+    if(L){ L.items.push('Punto nuevo'); renderAll() } return }
+  if((el=t.closest('[data-act="listaDel"]'))){
+    var L2=listas.filter(function(x){return x.id===listaActual})[0];
+    if(L2){ L2.items.splice(+el.dataset.i,1); renderAll() } return }
+  if(t.closest('#btnListaReset')){ listaMarcas={dia:hoyClave(),v:{}}; renderListas(); return }
   if(t.closest('[data-act="rzReset"]')){ rzReset(); return }
   if(t.closest('#btnNuevoProd')){ formProducto(); return }
   if(t.closest('#btnNuevoPlato')){ formPlato(); return }
@@ -2607,6 +2787,14 @@ document.addEventListener('change',function(e){
   else if(act==='recQ') setRec(+t.dataset.i,'q',t.value);
   else if(act==='recU') setRec(+t.dataset.i,'u',t.value);
   else if(act==='price') setPrice(t.dataset.id,t.value);
+  else if(act==='listaChk'){
+    var LL=listas.filter(function(x){return x.id===listaActual})[0];
+    if(LL){ marcasDeHoy()[LL.id+':'+t.dataset.i]=t.checked; renderListas() }
+  }
+  else if(act==='listaTxt'){
+    var LT=listas.filter(function(x){return x.id===listaActual})[0];
+    if(LT){ LT.items[+t.dataset.i]=t.value; renderListaMenu() }
+  }
   else if(act==='delChk'){
     if(!delPlato) return;
     delPlato.marcados[t.dataset.k]=t.checked;
@@ -2795,12 +2983,14 @@ function migrar(d){
   d.v = SEED_V;
   return cambios;
 }
-function paquete(){ return {v:SEED_V, products:products, recipes:recipes, dishes:dishes, cats:cats} }
+function paquete(){ return {v:SEED_V, products:products, recipes:recipes, dishes:dishes,
+  cats:cats, listas:listas} }
 function aplicar(d){
   products = d.products || [];
   recipes  = d.recipes  || [];
   dishes   = d.dishes   || [];
   cats     = d.cats     || [];
+  listas   = d.listas   || JSON.parse(JSON.stringify(LISTAS_BORRADOR));
   curDish  = dishes[0]  && dishes[0].id;
   curRec   = recipes[0] && recipes[0].id;
 }
