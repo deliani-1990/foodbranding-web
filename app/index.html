@@ -172,11 +172,20 @@ tr.grp td{background:var(--sunk);font-family:var(--f-ti);font-weight:800;font-si
 .pop .none{padding:10px;color:var(--tx2);font-size:13px}
 
 /* ---------- popover "Ver" ---------- */
+.pname{background:none;border:0;padding:0;font:inherit;font-weight:700;color:var(--tx);
+  cursor:pointer;text-align:left;border-bottom:1px dotted var(--tx3)}
+.pname:hover{color:var(--azul);border-bottom-color:var(--azul)}
+.leyenda{background:var(--sunk);border:1px solid var(--line);border-radius:10px;padding:11px 13px;
+  font-size:12.5px;color:var(--tx2);margin-top:10px}
+.leyenda b{color:var(--tx)}
+.leyenda table{min-width:0;width:auto}
+.leyenda td{border:0;padding:2px 14px 2px 0;font-size:12.5px}
 .verwrap{position:relative;display:inline-block}
 .verbtn{background:none;border:0;color:var(--azul);font-weight:700;cursor:pointer;padding:6px 2px;
   border-bottom:1px dotted var(--azul);min-height:36px}
-.verpop{position:absolute;right:0;bottom:calc(100% + 7px);width:min(270px,78vw);background:var(--pizarra);
-  color:#fff;border-radius:12px;padding:12px 14px;text-align:left;box-shadow:var(--shadow);z-index:42}
+.verpop{position:fixed;width:min(290px,80vw);max-height:min(320px,52vh);overflow:auto;
+  background:var(--pizarra);color:#fff;border-radius:12px;padding:12px 14px;text-align:left;
+  box-shadow:var(--shadow);z-index:90}
 .verpop b{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--bar-tx);margin-bottom:7px}
 .verpop div{font-size:13px;padding:3px 0;color:#fff}
 
@@ -404,8 +413,9 @@ tr.grp td{background:var(--sunk);font-family:var(--f-ti);font-weight:800;font-si
 <!-- ============ MENÚ ============ -->
 <section id="v-menu" hidden>
   <div class="hd" style="margin-bottom:6px"><h1>Menú — actual vs sugerido</h1><div class="grow"></div>
+    <button class="btn sm" id="btnSugerir">Recalcular precios sugeridos</button>
     <button class="btn sm" id="btnExport2">Exportar a Excel</button></div>
-  <p class="tiny muted" id="actMenu" style="margin:0 0 14px"></p><div class="note" style="margin-bottom:16px"><b>Aquí decides precios, no los publicas.</b> A la izquierda está lo que cobras hoy. A la derecha, lo que deberías cobrar para caer dentro de la meta. Cambia el precio sugerido y el food cost se mueve solo. Nada le llega al cliente desde aquí.</div>
+  <p class="tiny muted" id="actMenu" style="margin:0 0 14px"></p><div class="note" style="margin-bottom:16px"><b>Para qué sirve esta pestaña:</b> para decidir, de un vistazo y sobre el menú completo, <b>qué platos hay que subir de precio y cuánto</b>. La plataforma solo sugiere subir, y solo donde el food cost se pasó del tope de la categoría. Quedar por debajo de la meta no se toca: eso es margen a favor. El precio sugerido sale a cuartos de dólar. Puedes escribir otro encima: la columna <b>Cambio</b> te dice al instante en qué food cost caes. Nada de esto le llega al cliente — aquí se decide, en el POS se aplica.</div>
   <div class="card pad"><div class="scroll"><table>
     <thead><tr><th style="width:24%">Plato</th><th class="n">Costo</th>
       <th class="n">Precio actual</th><th class="n">Food cost actual</th>
@@ -457,7 +467,7 @@ tr.grp td{background:var(--sunk);font-family:var(--f-ti);font-weight:800;font-si
 <section id="v-productos" hidden>
   <div class="hd"><h1>Catálogo de productos</h1><div class="grow"></div>
     <button class="btn p sm" id="btnNuevoProd">+ Nuevo producto</button></div>
-<p class="tiny muted" id="actProductos" style="margin:0 0 14px"></p><div class="note" style="margin-bottom:16px"><b>Este es el único sitio donde se tocan los precios.</b> Un producto, un precio. Cambia el precio aquí y se actualiza en todos los platos y recetas que lo usan, y la plataforma te dice cuántos se movieron. Dale click a los títulos de las columnas para ordenar.</div>
+<p class="tiny muted" id="actProductos" style="margin:0 0 14px"></p><div class="note" style="margin-bottom:16px"><b>Este es el único sitio donde se tocan los precios.</b> Un producto, un precio. Cambia el precio aquí y se actualiza en todos los platos y recetas que lo usan, y la plataforma te dice cuántos se movieron. Dale click al <b>nombre de un producto</b> para abrir su ficha y cambiarle nombre, suplidor, empaque, precio o equivalencia. Los títulos de las columnas ordenan la lista.</div>
   
   <div class="toolbar">
     <input type="text" id="pq" placeholder="Buscar por producto o suplidor…" aria-label="Buscar producto o suplidor">
@@ -474,7 +484,6 @@ tr.grp td{background:var(--sunk);font-family:var(--f-ti);font-weight:800;font-si
       <th class="so" data-sort="n" style="width:24%" tabindex="0">Producto<span class="tri"></span></th>
       <th class="so" data-sort="sup" tabindex="0">Suplidor<span class="tri"></span></th>
       <th class="n">Cantidad</th><th>Unidad</th>
-      <th>Equivalencia</th>
       <th class="so n" data-sort="price" style="width:118px" tabindex="0">Precio<span class="tri"></span></th>
       <th class="so n" data-sort="unit" tabindex="0">Costo por unidad<span class="tri"></span></th>
       <th class="n">Se usa en</th><th style="width:40px"></th></tr></thead>
@@ -969,14 +978,43 @@ function costByProduct(){
   });
   return m;
 }
+/* ============================================================
+   Precio sugerido.
+   Solo se sugiere SUBIR, y solo cuando el food cost se pasó del
+   tope de su categoría. Quedar por debajo de la meta no es un
+   problema que arreglar: es margen a favor.
+   El precio sale a cuartos de dólar, que es como se cobra.
+   ============================================================ */
+function aCuarto(v){ return Math.ceil(v*4 - 0.001)/4 }
+function sugerido(d){
+  var c=dishCost(d), cat=CAT(d.cat);
+  if(!(c>0) || !(cat.max>0)) return null;
+  if(fcPct(c, d.pNow) <= cat.max) return null;      /* ya está en meta */
+  var p = aCuarto(c / (cat.max/100));
+  return p > d.pNow + 0.004 ? p : null;
+}
+/* ¿nadie ha tocado los precios sugeridos todavía? */
+function sinTocarSugeridos(){
+  return dishes.every(function(d){ return Math.abs(d.pNew-d.pNow) < 0.005 });
+}
+function proponerPrecios(){
+  var n=0;
+  dishes.forEach(function(d){
+    var p=sugerido(d);
+    if(p!==null){ d.pNew=p; n++ } else { d.pNew=d.pNow }
+  });
+  return n;
+}
 function menuTotals(){
-  var cost=0, now=0, nw=0, fueraNow=0, fueraNew=0;
+  var cost=0, now=0, nw=0, fueraNow=0, fueraNew=0, margenAlto=0;
   dishes.forEach(function(d){
     var c=dishCost(d); cost+=c; now+=d.pNow; nw+=d.pNew;
-    if(fcState(fcPct(c,d.pNow),d.cat)!=='ok') fueraNow++;
-    if(fcState(fcPct(c,d.pNew),d.cat)!=='ok') fueraNew++;
+    if(fcState(fcPct(c,d.pNow),d.cat)==='bad') fueraNow++;
+    if(fcState(fcPct(c,d.pNew),d.cat)==='bad') fueraNew++;
+    if(fcState(fcPct(c,d.pNow),d.cat)==='warn') margenAlto++;
   });
-  return {cost:cost, now:now, nw:nw, fueraNow:fueraNow, fueraNew:fueraNew};
+  return {cost:cost, now:now, nw:nw, fueraNow:fueraNow, fueraNew:fueraNew,
+          margenAlto:margenAlto};
 }
 function barColorFor(s){
   return s==='ok'?'var(--verde)':(s==='bad'?'var(--naranja)':'var(--dorado)');
@@ -997,14 +1035,18 @@ function renderResumen(){
      '<div class="s">'+nItems+' ítems de cocina y barra, por precio de lista.'+
      (reventa.length?'<br><b style="color:var(--tx)">No incluye '+esc(reventa.join(' ni '))+'</b>'+
         ': es reventa de producto y su margen se mide aparte.':'')+'</div></div>'+
-   '<div class="hero"><div class="k">Fuera de meta</div>'+
+   '<div class="hero"><div class="k">Se pasaron de la meta</div>'+
      '<div class="v" style="color:'+(t.fueraNow?'var(--naranja)':'var(--verde)')+'">'+t.fueraNow+'</div>'+
      '<div class="s">'+(t.fueraNow
-        ? 'Con los precios sugeridos bajan a '+t.fueraNew+'.'
-        : 'Todo el menú está dentro de su meta.')+'</div></div>'+
+        ? 'Ítems donde el producto se come más margen del que debería. '+
+          'Con los precios sugeridos bajan a '+t.fueraNew+'.'
+        : 'Ningún ítem se pasó del tope de su categoría.')+
+     (t.margenAlto? '<br><b style="color:var(--tx)">'+t.margenAlto+' por debajo de la meta</b>'+
+        ': eso es margen a favor, no hay que tocarlo.' : '')+'</div></div>'+
    '<div class="hero"><div class="k">Ganancia del ajuste</div>'+
      '<div class="v" style="color:var(--verde)">'+money(t.nw-t.now)+'</div>'+
-     '<div class="s">Por cada ronda completa del menú, si aplicas los precios sugeridos.</div></div>'+
+     '<div class="s">Lo que entra de más si vendes una de cada ítem con el precio sugerido. '+
+     'El detalle está en la pestaña Menú.</div></div>'+
    '<div class="hero"><div class="k">Catálogo</div>'+
      '<div class="v">'+products.length+'</div>'+
      '<div class="s">productos · '+recipes.length+' recetas · '+dishes.length+' ítems</div></div>';
@@ -1035,26 +1077,26 @@ function renderResumen(){
     var c=dishCost(d), v=fcPct(c,d.pNow), cat=CAT(d.cat);
     var exceso = v>cat.max ? v-cat.max : (v<cat.min ? cat.min-v : 0);
     return {d:d,c:c,v:v,st:fcState(v,d.cat),exceso:exceso};
-  }).filter(function(x){return x.st!=='ok'})
+  }).filter(function(x){return x.st==='bad'})
     .sort(function(a,b){ if(a.st!==b.st) return a.st==='bad'?-1:1; return b.exceso-a.exceso});
 
   document.getElementById('alertCount').textContent = malos.length
-    ? malos.length+' de '+dishes.length+' ítems están fuera de su meta.'
-    : 'Nada fuera de meta ahora mismo.';
+    ? malos.length+' de '+dishes.length+' ítems se pasaron del tope de su categoría.'
+    : 'Ningún ítem se pasó del tope de su categoría.';
   document.getElementById('alertas').innerHTML = malos.length
     ? malos.slice(0,8).map(function(x){
-        var sube=x.d.pNew-x.d.pNow;
+        var ps=sugerido(x.d), sube=(ps===null?0:ps-x.d.pNow);
         return '<div class="alerta"><div class="nm" style="min-width:0">'+
           '<b>'+esc(x.d.n)+'</b><small style="display:block;font-size:11.5px;color:var(--tx2)">'+
           esc(x.d.cat)+' · cuesta '+money(x.c)+' y se vende a '+money(x.d.pNow)+'</small></div>'+
           '<span class="pill '+x.st+'">'+x.v.toFixed(1)+'%</span>'+
           '<span class="tiny" style="white-space:nowrap;color:var(--tx2)">'+
-            (Math.abs(sube)<0.005 ? 'sin sugerencia'
-              : 'a '+money(x.d.pNew)+' → '+fcPct(x.c,x.d.pNew).toFixed(1)+'%')+'</span></div>';
+            (ps===null ? 'revisar a mano'
+              : 'subir a '+money(ps)+' → '+fcPct(x.c,ps).toFixed(1)+'%')+'</span></div>';
       }).join('') + (malos.length>8
         ? '<p class="tiny muted" style="margin:12px 0 0">Y '+(malos.length-8)+' más en la pestaña Menú.</p>' : '')
-    : '<div class="empty"><div class="big">Todo en meta</div>'+
-      '<div class="tiny">Ningún ítem se salió del rango de su categoría.</div></div>';
+    : '<div class="empty"><div class="big">Nada que atender</div>'+
+      '<div class="tiny">Ningún ítem se pasó del tope de su categoría.</div></div>';
 
   /* --- dónde está el costo --- */
   var m=costByProduct(), arr=[];
@@ -1178,6 +1220,7 @@ function renderMenu(){
        '<td></td></tr>';
     inCat.forEach(function(d){
       var c=dishCost(d), a=fcPct(c,d.pNow), b=fcPct(c,d.pNew), diff=d.pNew-d.pNow;
+      var st=fcState(a,d.cat);
       tc+=c; to+=d.pNow; tn+=d.pNew;
       h+='<tr><td><b>'+esc(d.n)+'</b><br><span class="tiny muted">'+esc(d.tam||'')+'</span></td>'+
         '<td class="n cost">'+money(c)+'</td><td class="n">'+money(d.pNow)+'</td>'+
@@ -1185,7 +1228,12 @@ function renderMenu(){
         '<td class="n"><b>'+money(d.pNew)+'</b></td>'+
         '<td class="n"><span class="pill '+fcState(b,d.cat)+'">'+b.toFixed(1)+'%</span></td>'+
         '<td class="n '+(diff>0?'gain':(diff<0?'up':''))+'">'+
-          (Math.abs(diff)<0.005?'—':(diff>0?'+':'−')+money(Math.abs(diff)))+'</td>'+
+          (Math.abs(diff)>=0.005
+            ? (diff>0?'+':'−')+money(Math.abs(diff))+
+              '<small style="display:block;font-weight:500;color:var(--tx2)">'+
+              a.toFixed(1)+'% → '+b.toFixed(1)+'%</small>'
+            : '<span class="muted">—</span><small style="display:block;color:var(--tx2)">'+
+              (st==='bad'?'revisar a mano':(st==='warn'?'margen alto':'en meta'))+'</small>')+'</td>'+
         '<td><button class="btn x" data-act="delDish" data-id="'+d.id+'" aria-label="Borrar '+
           esc(d.n)+'">✕</button></td></tr>';
     });
@@ -1287,18 +1335,39 @@ function dishesUsing(pid){
   });
   return out.filter(function(v,i,a){return a.indexOf(v)===i});
 }
+/* eq = oz fl que ocupa 1 oz de peso de ese producto.
+   De 1 oz fl en adelante se lee en cucharadas; por debajo, en cucharaditas. */
 function eqLabel(p){
   if(!p.eq) return '<span class="muted tiny">—</span>';
-  return '<span class="tiny calc">1 '+LBL[p.u]+' = '+(p.eq*6).toFixed(1)+' tsp</span>';
+  var ozfl = p.eq, txt;
+  if(ozfl >= 1) txt = (+(ozfl*2).toFixed(2))+' tbsp';
+  else          txt = (+(ozfl*6).toFixed(2))+' tsp';
+  return '<span class="tiny calc">1 '+LBL[p.u]+' = '+txt+'</span>';
+}
+/* ¿hay alguna línea que use este producto y no se pueda costear
+   porque las unidades no cuadran? Ahí sí hace falta la equivalencia. */
+function faltaEquivalencia(pid){
+  var p=P(pid); if(!p) return false;
+  function mira(lines){
+    return lines.some(function(l){
+      var id = (l.t==='p') ? l.r : l.p;
+      if(id!==pid) return false;
+      return convert(l.q, l.u, p.u, p.eq) === null;
+    });
+  }
+  return dishes.some(function(d){return mira(d.lines)}) ||
+         recipes.some(function(r){return mira(r.lines)});
 }
 function prodRow(p){
   var used=dishesUsing(p.id);
   var ver = used.length
     ? '<span class="verwrap"><button class="verbtn" data-ver="'+p.id+'" aria-expanded="false">Ver</button></span>'
     : '<span class="muted">—</span>';
-  return '<tr><td><b>'+esc(p.n)+'</b></td><td class="muted">'+esc(p.sup)+'</td>'+
+  var falta = faltaEquivalencia(p.id);
+  return '<tr><td><button class="pname" data-edit="'+p.id+'">'+esc(p.n)+'</button>'+
+    (falta?' <span class="pill bad" title="Hay líneas que no se pueden costear">falta equivalencia</span>':'')+
+    '</td><td class="muted">'+(p.sup?esc(p.sup):'<span class="tiny" style="color:var(--tx3)">sin suplidor</span>')+'</td>'+
     '<td class="n calc">'+p.qty.toLocaleString()+'</td><td class="muted">'+LBL[p.u]+'</td>'+
-    '<td>'+eqLabel(p)+'</td>'+
     '<td class="n"><input type="number" step="0.01" value="'+p.price.toFixed(2)+'" data-act="price" data-id="'+
       p.id+'" aria-label="Precio de '+esc(p.n)+'"></td>'+
     '<td class="n calc">'+cents(p.price/p.qty)+'</td><td class="n">'+ver+'</td>'+
@@ -1332,7 +1401,7 @@ function renderProds(){
   document.getElementById('pcount').textContent=rows.length+' de '+products.length+' productos';
   var h='';
   if(!rows.length){
-    h='<tr><td colspan="9"><div class="empty"><div class="big">Ningún producto con ese nombre</div>'+
+    h='<tr><td colspan="8"><div class="empty"><div class="big">Ningún producto con ese nombre</div>'+
       '<div class="tiny">Prueba con parte del nombre o con el suplidor.</div></div></td></tr>';
   } else if(pGroup==='none'){ h=rows.map(prodRow).join('') }
   else {
@@ -1341,7 +1410,7 @@ function renderProds(){
       if(!g[k]){g[k]=[];keys.push(k)} g[k].push(p)});
     keys.sort(function(a,b){return a.localeCompare(b,'es')});
     h=keys.map(function(k){
-      return '<tr class="grp"><td colspan="9">'+esc(k)+' · '+g[k].length+'</td></tr>'+g[k].map(prodRow).join('');
+      return '<tr class="grp"><td colspan="8">'+esc(k)+' · '+g[k].length+'</td></tr>'+g[k].map(prodRow).join('');
     }).join('');
   }
   document.getElementById('prodBody').innerHTML=h;
@@ -1541,6 +1610,94 @@ function num(id){var v=parseFloat(val(id));return isNaN(v)?0:v}
 
 var prodDestino=null;
 function crearProductoEn(ctx,i){ closeCombo(); prodDestino={ctx:ctx,i:i}; formProducto(); }
+/* ============================================================
+   Ficha del producto. Todo lo que se puede cambiar de un
+   producto está aquí, en un solo sitio. El costo por unidad
+   no se escribe: sale del precio entre la cantidad.
+   ============================================================ */
+var LEYENDA_EQ =
+  '<div class="leyenda"><b>Equivalencias de siempre</b><table><tbody>'+
+  '<tr><td>1 oz fl</td><td>= 2 tbsp</td><td>= 6 tsp</td></tr>'+
+  '<tr><td>1 tbsp</td><td>= 3 tsp</td><td></td></tr>'+
+  '<tr><td>1 cup</td><td>= 8 oz fl</td><td>= 16 tbsp</td></tr>'+
+  '<tr><td>1 lb</td><td>= 16 oz</td><td></td></tr>'+
+  '<tr><td>1 gal</td><td>= 128 oz fl</td><td>= 4 qt</td></tr>'+
+  '</tbody></table></div>';
+
+function fichaProducto(pid){
+  var p=P(pid); if(!p) return;
+  var usos=dishesUsing(pid), falta=faltaEquivalencia(pid);
+  var eqTbsp = p.eq ? +(p.eq*2).toFixed(3) : '';
+  modal('Producto: '+esc(p.n),
+    '<div class="two">'+
+      '<div>'+
+        campo('epN','Nombre del producto','text',esc(p.n),'')+
+        campo('epS','Suplidor','text',esc(p.sup||''),'placeholder="Sam\'s, Costco, Hatillo…"')+
+        campo('epP','Precio del empaque','number',p.price.toFixed(2),'step="0.01" min="0"')+
+      '</div>'+
+      '<div>'+
+        campo('epQ','Cantidad que trae el empaque','number',p.qty,'step="any" min="0"')+
+        selUnidades('epU','Unidad del empaque',p.u)+
+        '<div class="field"><span class="lbl">Costo por unidad</span>'+
+        '<div id="epUnit" style="font-family:var(--f-ti);font-weight:800;font-size:20px;'+
+        'font-variant-numeric:tabular-nums">'+cents(p.qty>0?p.price/p.qty:0)+' / '+LBL[p.u]+'</div>'+
+        '<span class="tiny muted">Lo calcula la plataforma: precio ÷ cantidad.</span></div>'+
+      '</div>'+
+    '</div>'+
+    (falta ? '<div class="note" style="margin:14px 0 0"><b>Este producto necesita equivalencia.</b> '+
+       'Hay recetas o platos que lo piden en una unidad que no cuadra con la del empaque, '+
+       'y esas líneas no se pueden costear hasta que la pongas.</div>' : '')+
+    '<details style="margin-top:14px"'+(falta?' open':'')+'>'+
+      '<summary style="cursor:pointer;font-weight:600">Equivalencia de volumen '+
+      '<span class="tiny muted">— solo si se compra por peso y se usa por cucharadas</span></summary>'+
+      '<div style="max-width:420px;margin-top:10px">'+
+      campo('epE','Cuántas cucharadas (tbsp) rinde 1 oz de peso de este producto','number',
+            eqTbsp,'step="any" min="0" placeholder="déjalo vacío si no aplica"')+
+      '</div>'+
+      '<p class="tiny muted" style="margin:2px 0 0">Ejemplo: 1 oz de ajo en polvo rinde unas '+
+      '2.5 tbsp. Si el empaque y la porción se miden igual, no hace falta nada aquí.</p>'+
+      LEYENDA_EQ+
+    '</details>'+
+    (usos.length
+      ? '<div style="margin-top:16px"><span class="lbl">Se usa en '+usos.length+
+        (usos.length===1?' plato':' platos')+'</span>'+
+        '<div class="tiny muted">'+usos.map(esc).join(' · ')+'</div></div>'
+      : '<p class="tiny muted" style="margin:16px 0 0">Todavía no se usa en ningún plato.</p>'),
+    '<button class="btn" data-act="closeModal">Cancelar</button>'+
+    '<button class="btn p" data-act="saveFicha" data-id="'+pid+'">Guardar cambios</button>');
+  setTimeout(function(){
+    ['epP','epQ','epU'].forEach(function(id){
+      var e=document.getElementById(id); if(e) e.addEventListener('input', pintaCostoUnidad);
+    });
+  },40);
+}
+function pintaCostoUnidad(){
+  var q=num('epQ'), pr=num('epP'), u=val('epU'), e=document.getElementById('epUnit');
+  if(e) e.textContent = cents(q>0?pr/q:0)+' / '+LBL[u];
+}
+function guardarFicha(pid){
+  var p=P(pid); if(!p) return;
+  var n=val('epN');
+  if(!n){ toast('El producto necesita un nombre'); return }
+  var antes=dishes.map(function(d){return dishCost(d)});
+  var eqT=num('epE');
+  p.n=n;
+  p.sup=val('epS')||'';
+  p.qty=num('epQ')||1;
+  p.u=val('epU');
+  p.price=num('epP');
+  if(eqT>0) p.eq=eqT/2; else delete p.eq;     /* se guarda en oz fl, se enseña en tbsp */
+  var movidos=[];
+  dishes.forEach(function(d,i){
+    var ahora=dishCost(d);
+    if(Math.abs(ahora-antes[i])>0.004)
+      movidos.push(esc(d.n)+': '+money(antes[i])+' → <b>'+money(ahora)+'</b>');
+  });
+  closeModal(); renderAll();
+  toast(movidos.length? 'Se recalcularon '+movidos.length+' plato'+(movidos.length>1?'s':'')
+                      : 'Producto guardado',
+        movidos.length? movidos.slice(0,10) : [esc(n)]);
+}
 function formProducto(){
   modal(prodDestino?'Nuevo producto para esta línea':'Nuevo producto',
     '<div class="two">'+
@@ -1549,11 +1706,11 @@ function formProducto(){
       '<div>'+campo('npQ','Cantidad del empaque','number','1','step="any" min="0"')+
         selUnidades('npU','Unidad del empaque','oz')+
         campo('npP','Precio del empaque','number','0.00','step="0.01" min="0"')+
-        campo('npE','Equivalencia: cuántas tsp trae 1 unidad de peso','number','',
-              'step="any" min="0" placeholder="opcional — déjalo vacío si no se mide por volumen"')+
+        campo('npE','Equivalencia: cuántas tbsp rinde 1 oz de peso','number','',
+              'step="any" min="0" placeholder="opcional — déjalo vacío si no aplica"')+
       '</div></div>'+
       '<p class="tiny muted" style="margin:4px 0 0">La equivalencia solo hace falta cuando el '+
-      'producto se compra por peso y se usa por volumen, como las especias.</p>',
+      'producto se compra por peso y se usa por volumen, como las especias.</p>'+LEYENDA_EQ,
     '<button class="btn" data-act="cancelProd">Cancelar</button>'+
     '<button class="btn p" data-act="saveProd">Guardar producto</button>');
   setTimeout(function(){var e=document.getElementById('npN'); if(e) e.focus()},60);
@@ -1563,7 +1720,7 @@ function saveProd(){
   if(!n){ toast('Ponle nombre al producto'); return }
   var eq=num('npE'), id=nuevoId('np',products), u=val('npU');
   products.push({id:id, n:n, sup:val('npS')||'Sin suplidor',
-    qty:num('npQ')||1, u:u, price:num('npP'), eq: eq>0 ? eq/6 : undefined});
+    qty:num('npQ')||1, u:u, price:num('npP'), eq: eq>0 ? eq/2 : undefined});
   var dest=prodDestino; prodDestino=null;
   closeModal();
   if(dest && dest.ctx==='rec'){
@@ -2166,6 +2323,27 @@ function modal(title,body,foot){
 }
 function closeModal(){ document.getElementById('modalHost').innerHTML='' }
 
+/* El globito abre hacia abajo. Solo sube si de verdad no cabe. */
+function colocaVerpop(pop, btn){
+  var r=btn.getBoundingClientRect(), m=8;
+  var ancho=pop.offsetWidth, alto=pop.offsetHeight;
+  var izq=Math.min(Math.max(m, r.right-ancho), window.innerWidth-ancho-m);
+  var abajo=r.bottom+6;
+  if(abajo+alto > window.innerHeight-m){
+    var arriba=r.top-alto-6;
+    abajo = (arriba >= m) ? arriba : Math.max(m, window.innerHeight-alto-m);
+  }
+  pop.style.left=izq+'px';
+  pop.style.top=abajo+'px';
+}
+function cierraVerpops(){
+  document.querySelectorAll('.verpop').forEach(function(p){p.remove()});
+  document.querySelectorAll('[data-ver]').forEach(function(b){b.setAttribute('aria-expanded','false')});
+}
+/* si la página se mueve debajo del globito, se cierra en vez de quedar flotando */
+window.addEventListener('scroll', cierraVerpops, true);
+window.addEventListener('resize', cierraVerpops);
+
 function loginScreen(){
   modal('Así entra tu cliente',
     '<div class="two"><div class="f2"><h3>Enlace al correo</h3>'+
@@ -2208,11 +2386,13 @@ document.addEventListener('click',function(e){
     document.querySelectorAll('.verpop').forEach(function(p){p.remove()});
     document.querySelectorAll('[data-ver]').forEach(function(b){b.setAttribute('aria-expanded','false')});
     if(!open){
-      var used=dishesUsing(el.dataset.ver), pop=document.createElement('span');
+      var used=dishesUsing(el.dataset.ver), pop=document.createElement('div');
       pop.className='verpop';
       pop.innerHTML='<b>'+used.length+' plato'+(used.length>1?'s':'')+'</b>'+
         used.map(function(u){return '<div>'+esc(u)+'</div>'}).join('');
-      el.parentNode.appendChild(pop); el.setAttribute('aria-expanded','true');
+      document.body.appendChild(pop);
+      colocaVerpop(pop, el);
+      el.setAttribute('aria-expanded','true');
     }
     return;
   }
@@ -2250,6 +2430,8 @@ document.addEventListener('click',function(e){
   if(t.closest('#btnLead')){ show('lead'); document.getElementById('lNom').focus(); return }
   if(t.closest('#btnBack')){ show('resumen'); return }
   if(t.closest('#btnSaveLead')){ saveLead(); return }
+  if((el=t.closest('[data-edit]'))){ fichaProducto(el.dataset.edit); return }
+  if((el=t.closest('[data-act="saveFicha"]'))){ guardarFicha(el.dataset.id); return }
   if(t.closest('#btnNuevoProd')){ formProducto(); return }
   if(t.closest('#btnNuevoPlato')){ formPlato(); return }
   if(t.closest('#btnNuevaRec')){ formReceta(); return }
@@ -2400,6 +2582,7 @@ async function arrancar(){
     if(ins.error) estado('No se pudo crear el costeo inicial','flagtx');
     else ultAct = new Date();   /* sin aviso: la fecha de arriba ya lo dice */
   }
+  if(sinTocarSugeridos()) proponerPrecios();
   renderAll();
   cargando=false;
   estado(null);
