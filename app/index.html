@@ -1,0 +1,2257 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Costeo — Drop Coffee</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Overpass:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* Layout: barra fija arriba, lista de platos a la izquierda, mesa de trabajo a la derecha.
+   En tablet y teléfono la lista se apila encima. */
+:root{
+  --bg:#F2F5F3; --card:#FFFFFF; --sunk:#F8FAF9; --line:#E2E8E4;
+  --tx:#1B2621; --tx2:#64756C; --tx3:#8C9C93;
+  --verde:#367C24; --verde-sv:#EAF4E7; --azul:#04A3E8; --azul-sv:#E6F6FD;
+  --pizarra:#2F4858; --dorado:#F6AE2D; --dorado-sv:#FDF4E2; --naranja:#D9541A; --naranja-sv:#FDEDE5;
+  --ok:#2F6B1F; --warn:#8A6206; --bad:#C0470F;
+  --bar:#2F4858; --bar-tx:#C9D6DD; --bar-tx-on:#FFFFFF;
+  --shadow:0 10px 30px rgba(27,38,33,.13);
+  --f-ti:'Overpass','Manrope',system-ui,sans-serif;
+  --f-tx:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121815; --card:#1B231F; --sunk:#161D1A; --line:#2B352F;
+  --tx:#E9EFEB; --tx2:#9AAA A1; --tx2:#9AAAA1; --tx3:#7A8A81;
+  --verde:#6CB954; --verde-sv:#1E2C19; --azul:#49C0F2; --azul-sv:#102630;
+  --pizarra:#22303A; --dorado:#F7BE55; --dorado-sv:#2C2312; --naranja:#F07540; --naranja-sv:#2E1A11;
+  --ok:#78C25E; --warn:#E6B355; --bad:#F08252;
+  --bar:#1A242B; --bar-tx:#9FB2BC; --bar-tx-on:#FFFFFF;
+  --shadow:0 10px 30px rgba(0,0,0,.45);
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#121815; --card:#1B231F; --sunk:#161D1A; --line:#2B352F;
+  --tx:#E9EFEB; --tx2:#9AAAA1; --tx3:#7A8A81;
+  --verde:#6CB954; --verde-sv:#1E2C19; --azul:#49C0F2; --azul-sv:#102630;
+  --pizarra:#22303A; --dorado:#F7BE55; --dorado-sv:#2C2312; --naranja:#F07540; --naranja-sv:#2E1A11;
+  --ok:#78C25E; --warn:#E6B355; --bad:#F08252;
+  --bar:#1A242B; --bar-tx:#9FB2BC; --bar-tx-on:#FFFFFF;
+  --shadow:0 10px 30px rgba(0,0,0,.45);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:var(--f-tx);font-size:15px;line-height:1.45;
+  -webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--bar)}
+h1,h2,h3{font-family:var(--f-ti);font-weight:800;letter-spacing:-.015em;text-wrap:balance;margin:0}
+button{font:inherit}
+
+/* ---------- barra ---------- */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:var(--bar);color:var(--bar-tx)}
+.bar-in{display:flex;align-items:center;gap:8px;min-height:58px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:6px;max-width:1340px;margin:0 auto;flex-wrap:wrap}
+.logo{font-family:var(--f-ti);font-weight:800;font-size:16px;color:var(--bar-tx-on);white-space:nowrap;letter-spacing:.01em}
+.logo em{font-style:normal;color:var(--azul)}
+.nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav button{background:none;border:0;color:var(--bar-tx);font-weight:600;padding:11px 14px;cursor:pointer;
+  border-radius:9px;white-space:nowrap;min-height:44px}
+.nav button:hover{color:var(--bar-tx-on);background:rgba(255,255,255,.07)}
+.nav button[aria-current="page"]{color:var(--bar-tx-on);background:rgba(255,255,255,.13)}
+.bar .right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.negocio{font-size:13px;color:var(--bar-tx);white-space:nowrap}
+.negocio b{color:var(--bar-tx-on);font-weight:600}
+.ava{width:30px;height:30px;border-radius:50%;background:var(--verde);color:#fff;display:grid;place-items:center;
+  font-weight:700;font-size:12px;flex:none}
+
+/* ---------- base ---------- */
+.wrap{max-width:1340px;margin:0 auto;padding-block:22px 96px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.pad{padding:18px}
+.muted{color:var(--tx2)} .tiny{font-size:12.5px} .grow{flex:1}
+.hd{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.hd h1{font-size:23px}
+.lbl{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--tx2);font-weight:700;display:block;margin-bottom:5px}
+.btn{font-weight:600;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);
+  padding:10px 15px;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:7px;justify-content:center}
+.btn:hover{border-color:var(--tx3)}
+.btn:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+.btn.p{background:var(--verde);border-color:var(--verde);color:#fff}
+.btn.a{background:var(--azul);border-color:var(--azul);color:#06252F}
+.btn.sm{padding:7px 11px;min-height:38px;font-size:13.5px}
+.btn.x{border-color:transparent;background:none;color:var(--tx2);padding:6px 9px;min-height:36px}
+.btn.x:hover{color:var(--bad);background:var(--naranja-sv)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+input,select{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--line);border-radius:9px;
+  padding:9px 10px;width:100%;min-height:42px}
+input[type=number]{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.pill.rec{background:var(--azul-sv);color:var(--azul)}
+.pill.ok{background:var(--verde-sv);color:var(--ok)}
+.pill.warn{background:var(--dorado-sv);color:var(--warn)}
+.pill.bad{background:var(--naranja-sv);color:var(--bad)}
+.pill.q{background:var(--sunk);color:var(--tx2)}
+
+/* ---------- tablas ---------- */
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:680px}
+th{font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--tx2);text-align:left;font-weight:700;
+  padding:0 10px 9px;white-space:nowrap}
+th.n{text-align:right}
+td{padding:6px 10px;border-top:1px solid var(--line);vertical-align:middle}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr:hover{background:var(--sunk)}
+tr.grp td{background:var(--sunk);font-family:var(--f-ti);font-weight:800;font-size:11.5px;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--tx2);padding:8px 10px}
+.calc{color:var(--tx2);font-variant-numeric:tabular-nums}
+.cost{font-weight:700;font-variant-numeric:tabular-nums}
+.flagtx{color:var(--bad);font-weight:600;font-size:12.5px}
+.up{color:var(--bad);font-weight:700}.gain{color:var(--ok);font-weight:700}
+
+/* ---------- tarjetas de total ---------- */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:12px;margin-top:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px 16px}
+.stat .k{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--tx2);font-weight:700}
+.stat .v{font-family:var(--f-ti);font-weight:800;font-size:27px;margin-top:5px;font-variant-numeric:tabular-nums;line-height:1.1}
+.stat .s{font-size:12px;color:var(--tx2);margin-top:4px}
+.stat.flag{border-color:var(--naranja);background:var(--naranja-sv)}
+.stat.good{border-color:var(--verde)}
+.stat.prop{background:var(--azul-sv);border-color:var(--azul)}
+.meter{height:6px;border-radius:3px;background:var(--line);margin-top:10px;position:relative;overflow:hidden}
+.meter i{position:absolute;inset:0 auto 0 0;border-radius:3px}
+.meter u{position:absolute;inset:-2px auto -2px;width:2px;background:var(--tx3)}
+
+/* ---------- split ---------- */
+.split{display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px;align-items:start}
+.side{padding:8px;min-width:0}
+.li,.sechd{overflow-wrap:anywhere}
+.li{display:block;width:100%;text-align:left;border:0;background:none;padding:11px 11px;border-radius:10px;
+  cursor:pointer;color:var(--tx);min-height:44px}
+.li:hover{background:var(--sunk)}
+.li[aria-current="true"]{background:var(--verde-sv);color:var(--ok);font-weight:700}
+.li small{display:block;font-weight:500;color:var(--tx2);font-size:12px;margin-top:2px}
+.li[aria-current="true"] small{color:var(--ok);opacity:.85}
+.sechd{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--tx2);font-weight:700;padding:11px 11px 6px}
+
+/* ---------- combobox ---------- */
+.combo{position:relative;min-width:0}
+.combo>button{width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:9px;
+  padding:9px 28px 9px 10px;cursor:pointer;color:var(--tx);position:relative;min-height:42px}
+.combo>button::after{content:"";position:absolute;right:11px;top:calc(50% - 2px);width:7px;height:7px;
+  border-right:2px solid var(--tx2);border-bottom:2px solid var(--tx2);transform:rotate(45deg) translateY(-50%)}
+.combo>button:hover{border-color:var(--tx3)}
+.pop{position:absolute;z-index:40;top:calc(100% + 5px);left:0;width:min(340px,86vw);background:var(--card);
+  border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:9px}
+.pop .opts{max-height:46vh;overflow:auto;margin-top:7px}
+.opt{padding:10px;border-radius:8px;cursor:pointer;font-size:14px;min-height:42px}
+.opt:hover{background:var(--verde-sv)}
+.opt small{display:block;color:var(--tx2);font-size:11.5px}
+.pop .none{padding:10px;color:var(--tx2);font-size:13px}
+
+/* ---------- popover "Ver" ---------- */
+.verwrap{position:relative;display:inline-block}
+.verbtn{background:none;border:0;color:var(--azul);font-weight:700;cursor:pointer;padding:6px 2px;
+  border-bottom:1px dotted var(--azul);min-height:36px}
+.verpop{position:absolute;right:0;bottom:calc(100% + 7px);width:min(270px,78vw);background:var(--pizarra);
+  color:#fff;border-radius:12px;padding:12px 14px;text-align:left;box-shadow:var(--shadow);z-index:42}
+.verpop b{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--bar-tx);margin-bottom:7px}
+.verpop div{font-size:13px;padding:3px 0;color:#fff}
+
+/* ---------- varios ---------- */
+.note{background:var(--dorado-sv);border:1px solid var(--dorado);border-radius:12px;padding:13px 15px;
+  font-size:13.5px;margin-bottom:16px}
+.note b{font-weight:700}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:22px 18px;text-align:center;background:var(--sunk);
+  cursor:pointer;width:100%;color:var(--tx)}
+.drop:hover{border-color:var(--verde);background:var(--verde-sv)}
+.drop .big{font-family:var(--f-ti);font-weight:800;font-size:16px;margin:8px 0 4px}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.toolbar input[type=text]{width:min(280px,100%)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:none;font-weight:600;font-size:13.5px;padding:9px 13px;cursor:pointer;
+  color:var(--tx2);min-height:42px}
+.seg button[aria-pressed="true"]{background:var(--pizarra);color:#fff}
+.f2{border:1px dashed var(--line);border-radius:14px;padding:18px;background:var(--sunk)}
+.f2 h3{font-size:16px;margin-bottom:6px}
+.f2 ol{margin:10px 0 0;padding-left:20px;font-size:13.5px;color:var(--tx2)}
+.f2 ol li{margin:4px 0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+
+/* ---------- modal ---------- */
+.mask{position:fixed;inset:0;background:rgba(10,18,14,.55);z-index:80;display:grid;place-items:center;
+  padding:max(16px,env(safe-area-inset-left,0px))}
+.modal{background:var(--card);border:1px solid var(--line);border-radius:16px;max-width:860px;width:100%;
+  max-height:86vh;overflow:auto;box-shadow:var(--shadow)}
+.modal .mh{padding:17px 19px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
+.modal .mh h2{font-size:18px}
+.modal .mb{padding:18px 19px}
+.modal .mf{padding:14px 19px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:flex-end;
+  flex-wrap:wrap;background:var(--sunk);border-radius:0 0 16px 16px}
+.chk{display:inline-flex;align-items:center;gap:7px;font-size:13px;cursor:pointer;min-height:38px}
+.chk input{width:20px;height:20px;min-height:20px;flex:none}
+
+/* ---------- avisos ---------- */
+#toasts{position:fixed;z-index:70;right:max(16px,env(safe-area-inset-right,0px));
+  bottom:calc(46px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px;width:min(390px,88vw)}
+.toast{background:var(--pizarra);color:#fff;border-radius:13px;padding:14px 16px;box-shadow:var(--shadow)}
+.toast b{display:block;font-family:var(--f-ti);margin-bottom:5px}
+.toast ul{margin:7px 0 0;padding-left:19px;font-size:13px;color:var(--bar-tx)}
+.demo{position:fixed;left:0;right:0;bottom:0;z-index:65;background:var(--dorado);color:#3D2E05;text-align:center;
+  font-size:12px;font-weight:700;z-index:65;
+  padding-block:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px));
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* ---------- resumen ---------- */
+.hero{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.hero .k{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--tx2);font-weight:700}
+.hero .v{font-family:var(--f-ti);font-weight:800;font-size:46px;line-height:1.05;margin-top:6px;
+  font-variant-numeric:tabular-nums}
+.hero .s{font-size:13px;color:var(--tx2);margin-top:6px}
+.rows{display:flex;flex-direction:column;gap:2px}
+.row{display:grid;grid-template-columns:minmax(120px,1.1fr) minmax(0,2.4fr) 66px;gap:12px;align-items:center;
+  padding:9px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row .nm{font-weight:600;min-width:0}
+.row .nm small{display:block;font-weight:500;font-size:11.5px;color:var(--tx2)}
+.row .val{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.track{position:relative;height:16px;background:var(--sunk);border-radius:4px;overflow:hidden}
+.track .band{position:absolute;top:0;bottom:0;background:var(--verde-sv);
+  border-left:1px solid var(--verde);border-right:1px solid var(--verde)}
+.track .barv{position:absolute;top:3px;bottom:3px;left:0;border-radius:0 4px 4px 0}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--tx2);margin-top:12px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.swatch{width:12px;height:12px;border-radius:3px;flex:none}
+.swatch.band{background:var(--verde-sv);border:1px solid var(--verde)}
+.alerta{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;
+  padding:10px 0;border-top:1px solid var(--line)}
+.alerta:first-child{border-top:0}
+.sec-h{display:flex;align-items:baseline;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.sec-h h2{font-size:17px}
+.sec-h p{margin:0;font-size:12.5px;color:var(--tx2)}
+
+/* ---------- lista de espera ---------- */
+.wl{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;align-items:start}
+.field{margin-bottom:13px}
+.empty{text-align:center;padding:34px 18px;color:var(--tx2)}
+.empty .big{font-family:var(--f-ti);font-weight:800;font-size:17px;color:var(--tx);margin-bottom:6px}
+.lead{border-top:1px solid var(--line);padding:11px 0;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.lead b{font-weight:700}
+
+@media (min-width:981px){.side{position:sticky;top:calc(env(safe-area-inset-top,0px) + 76px);
+  max-height:calc(100vh - 120px);overflow-y:auto}}
+@media (max-width:980px){.split{grid-template-columns:minmax(0,1fr)}
+  .side{max-height:46vh;overflow-y:auto}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+
+<div id="gate" style="position:fixed;inset:0;z-index:200;background:var(--bg);display:grid;
+     place-items:center;padding:24px">
+  <div class="card" style="max-width:420px;width:100%;padding:28px 26px">
+    <div style="font-family:var(--f-ti);font-weight:800;font-size:19px;letter-spacing:.01em;
+         margin-bottom:4px">FOOD<span style="color:var(--azul)">BRANDING</span></div>
+    <h1 style="font-size:22px;margin-bottom:6px">Plataforma de Costeo</h1>
+    <p class="tiny muted" style="margin:0 0 20px">Entra con tu correo y contraseña.</p>
+    <div class="field"><label class="lbl" for="gMail">Correo</label>
+      <input id="gMail" type="email" autocomplete="username"></div>
+    <div class="field"><label class="lbl" for="gPass">Contraseña</label>
+      <input id="gPass" type="password" autocomplete="current-password"></div>
+    <button class="btn p" id="gEntrar" style="width:100%;margin-top:6px">Entrar</button>
+    <p class="tiny" id="gMsg" style="margin:14px 0 0;min-height:18px;color:var(--bad)"></p>
+  </div>
+</div>
+<div class="bar"><div class="bar-in">
+  <div class="logo">FOOD<em>BRANDING</em></div>
+  <nav class="nav" id="nav" aria-label="Secciones">
+    <button data-v="resumen" aria-current="page">Resumen</button>
+    <button data-v="menu">Menú</button>
+    <button data-v="platos">Platos</button>
+    <button data-v="recetas">Recetas</button>
+    <button data-v="productos">Productos</button>
+    <button data-v="fase2">Compras</button>
+  </nav>
+  <div class="right">
+    <span class="negocio">Negocio: <b id="negNombre">—</b></span>
+    <div class="ava" id="negAva" aria-hidden="true">—</div><span class="negocio" id="sbUser"></span><button class="btn sm" id="sbSalir">Salir</button>
+    
+  </div>
+</div></div>
+
+<div class="wrap">
+
+<!-- ============ RESUMEN ============ -->
+<section id="v-resumen">
+  <div class="hd" style="margin-bottom:6px">
+    <h1>Resumen del menú</h1><div class="grow"></div>
+    <button class="btn sm" id="btnExport3">Exportar a Excel</button>
+  </div>
+  <p class="tiny muted" id="actResumen" style="margin:0 0 4px"></p><p class="tiny muted" id="sbEstado" style="margin:0 0 18px">Cargando…</p>
+
+  <div class="two" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin-bottom:16px" id="heroes"></div>
+
+  <div class="two" style="align-items:start">
+    <div class="card pad">
+      <div class="sec-h"><h2>Food cost por categoría</h2>
+        <p>La franja verde es la meta de cada una.</p></div>
+      <div class="rows" id="catRows"></div>
+      <p class="tiny muted" id="catNota" style="margin:12px 0 0"></p>
+      <div class="legend">
+        <span><i class="swatch band"></i> Meta de la categoría</span>
+        <span><i class="swatch" style="background:var(--verde)"></i> Dentro</span>
+        <span><i class="swatch" style="background:var(--dorado)"></i> Bajo la meta</span>
+        <span><i class="swatch" style="background:var(--naranja)"></i> Sobre la meta</span>
+      </div>
+    </div>
+
+    <div class="card pad">
+      <div class="sec-h"><h2>Lo que hay que atender</h2>
+        <p id="alertCount"></p></div>
+      <div id="alertas"></div>
+    </div>
+  </div>
+
+  <div class="two" style="align-items:start;margin-top:16px">
+    <div class="card pad">
+      <div class="sec-h"><h2>Dónde está el costo</h2>
+        <p>Sumando una unidad de cada ítem del menú.</p></div>
+      <div class="rows" id="costRows"></div>
+    </div>
+
+    <div class="card pad">
+      <div class="sec-h"><h2>Recetas y su alcance</h2>
+        <p>Si sube un ingrediente de estas, se mueve todo lo que las usa.</p></div>
+      <div class="rows" id="recRows"></div>
+    </div>
+  </div>
+
+</section>
+
+<!-- ============ PLATOS ============ -->
+<section id="v-platos" hidden>
+  <div class="hd">
+    <h1>Costeo de platos</h1><div class="grow"></div>
+    <button class="btn sm" id="btnBorrarPlato">Borrar plato</button>
+    
+    <button class="btn sm" id="btnExport">Exportar a Excel</button>
+    <button class="btn p sm" id="btnNuevoPlato">+ Nuevo plato</button>
+  </div>
+  <div class="split">
+    <div class="card side" id="dishList"></div>
+    <div>
+      <div class="card pad">
+        <div class="hd" style="margin-bottom:17px">
+          <h2 id="dishName" style="font-size:19px"></h2>
+          <span class="pill q" id="dishCat"></span>
+          <span class="pill q" id="dishTam"></span><div class="grow"></div>
+          <div><span class="lbl">Meta de food cost</span>
+            <div style="display:flex;align-items:center;gap:5px">
+              <input type="number" id="catMin" step="1" min="0" max="99" style="width:62px" aria-label="Meta mínima">
+              <span class="muted">a</span>
+              <input type="number" id="catMax" step="1" min="0" max="99" style="width:62px" aria-label="Meta máxima">
+              <span class="muted">%</span></div></div>
+          <div><span class="lbl">Precio actual</span>
+            <div style="display:flex;align-items:center;gap:5px"><span class="muted">$</span>
+              <input type="number" id="pNow" step="0.25" min="0" style="width:96px" aria-label="Precio actual"></div></div>
+          <div><span class="lbl" style="color:var(--azul)">Precio sugerido</span>
+            <div style="display:flex;align-items:center;gap:5px"><span class="muted">$</span>
+              <input type="number" id="pNew" step="0.25" min="0" style="width:96px;border-color:var(--azul)"
+                aria-label="Precio sugerido"></div></div>
+        </div>
+        <div class="scroll"><table>
+          <thead><tr>
+            <th style="width:34%">Ingrediente</th><th class="n" style="width:82px">Porción</th>
+            <th style="width:124px">Unidad</th><th class="n">Empaque</th>
+            <th class="n">Costo empaque</th><th class="n">Costo en el plato</th><th style="width:40px"></th>
+          </tr></thead><tbody id="dishBody"></tbody>
+        </table></div>
+        <div style="margin-top:13px;display:flex;gap:9px;flex-wrap:wrap">
+          <button class="btn sm" id="addP">+ Añadir producto</button>
+          <button class="btn sm" id="addR">+ Añadir receta</button>
+        </div>
+      </div>
+      <div class="stats" id="stats"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MENÚ ============ -->
+<section id="v-menu" hidden>
+  <div class="hd" style="margin-bottom:6px"><h1>Menú — actual vs sugerido</h1><div class="grow"></div>
+    <button class="btn sm" id="btnExport2">Exportar a Excel</button></div>
+  <p class="tiny muted" id="actMenu" style="margin:0 0 18px"></p>
+  <div class="card pad"><div class="scroll"><table>
+    <thead><tr><th style="width:24%">Plato</th><th class="n">Costo</th>
+      <th class="n">Precio actual</th><th class="n">Food cost actual</th>
+      <th class="n">Precio sugerido</th><th class="n">Food cost sugerido</th>
+      <th class="n">Cambio</th><th style="width:40px"></th></tr></thead>
+    <tbody id="menuBody"></tbody><tfoot id="menuFoot"></tfoot>
+  </table></div></div>
+</section>
+
+<!-- ============ RECETAS ============ -->
+<section id="v-recetas" hidden>
+  <div class="hd"><h1>Recetas y sub-recetas</h1><div class="grow"></div>
+    <button class="btn sm" id="btnBorrarRec">Borrar receta</button>
+    <button class="btn sm" id="btnExportRec">Exportar a Excel</button>
+    <button class="btn p sm" id="btnNuevaRec">+ Nueva receta</button></div>
+  <div class="split">
+    <div class="card side" id="recList"></div>
+    <div>
+      <div class="card pad">
+        <div class="hd" style="margin-bottom:17px">
+          <h2 id="recName" style="font-size:19px"></h2><div class="grow"></div>
+          <div><span class="lbl">Rendimiento</span>
+            <div style="display:flex;align-items:center;gap:7px">
+              <input type="number" id="recYield" step="any" style="width:88px" aria-label="Rendimiento">
+              <select id="recYieldU" style="width:120px" aria-label="Unidad de rendimiento"></select></div></div>
+        </div>
+        <div class="scroll"><table>
+          <thead><tr><th style="width:38%">Ingrediente</th><th class="n" style="width:82px">Porción</th>
+            <th style="width:124px">Unidad</th><th class="n">Empaque</th>
+            <th class="n">Costo empaque</th><th class="n">Costo en la receta</th><th style="width:40px"></th>
+          </tr></thead><tbody id="recBody"></tbody>
+        </table></div>
+        <div style="margin-top:13px"><button class="btn sm" id="addRL">+ Añadir producto</button></div>
+      </div>
+      <div class="stats" id="recStats"></div>
+      <div class="two" style="margin-top:16px">
+        <div class="card pad"><span class="lbl">Procedimiento</span>
+          <div id="recProc" class="tiny" style="white-space:pre-line;color:var(--tx)"></div>
+          <span class="lbl" style="margin-top:14px">Almacenamiento</span>
+          <div id="recAlm" class="tiny" style="color:var(--tx)"></div></div>
+        <div class="card pad"><span class="lbl">Se usa en</span><div id="recUsed"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PRODUCTOS ============ -->
+<section id="v-productos" hidden>
+  <div class="hd"><h1>Catálogo de productos</h1><div class="grow"></div>
+    <button class="btn p sm" id="btnNuevoProd">+ Nuevo producto</button></div>
+  
+  <div class="toolbar">
+    <input type="text" id="pq" placeholder="Buscar por producto o suplidor…" aria-label="Buscar producto o suplidor">
+    <span class="lbl" style="margin:0">Agrupar</span>
+    <div class="seg" id="pgroup" role="group" aria-label="Agrupar productos">
+      <button data-g="none" aria-pressed="true">Sin agrupar</button>
+      <button data-g="sup" aria-pressed="false">Por suplidor</button>
+      <button data-g="alpha" aria-pressed="false">Por letra</button>
+    </div>
+    <div class="grow"></div><span class="tiny muted" id="pcount"></span>
+  </div>
+  <div class="card pad"><div class="scroll"><table>
+    <thead><tr><th style="width:24%">Producto</th><th>Suplidor</th><th class="n">Cantidad</th><th>Unidad</th>
+      <th>Equivalencia</th><th class="n" style="width:118px">Precio</th>
+      <th class="n">Costo por unidad</th><th class="n">Se usa en</th><th style="width:40px"></th></tr></thead>
+    <tbody id="prodBody"></tbody>
+  </table></div></div>
+</section>
+
+<!-- ============ COMPRAS Y PREP ============ -->
+<section id="v-fase2" hidden>
+  <div class="hd"><h1>Compras</h1><div class="grow"></div>
+    <button class="btn sm" id="planTipico">Llenar con par stock</button>
+    <button class="btn sm" id="planCero">Vaciar</button>
+  </div>
+  <div class="note"><b>Pon cuánto vas a producir y la plataforma hace el resto.</b>
+    Explota las recetas hasta llegar a los productos, redondea a empaques completos y agrupa por
+    suplidor. El plan de producción sale de las mismas recetas que ya están costeadas.</div>
+
+  <div class="split">
+    <div class="card side" id="planList"></div>
+    <div>
+      <div class="card pad" style="margin-bottom:16px">
+        <div class="sec-h"><h2>Lista de compras</h2>
+          <p id="poNota"></p><div class="grow"></div>
+          <button class="btn sm" id="poExport">Exportar a Excel</button></div>
+        <div id="poBody"></div>
+      </div>
+      <div class="card pad">
+        <div class="sec-h"><h2>Plan de producción</h2>
+          <p id="prepNota"></p><div class="grow"></div>
+          <button class="btn sm" id="prepExport">Exportar a Excel</button></div>
+        <div id="prepBody"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LISTA DE ESPERA ============ -->
+<section id="v-lead" hidden>
+  <div class="hd"><h1>Lista de espera</h1><span class="pill rec" id="leadCount">—</span><div class="grow"></div>
+    <button class="btn sm" id="btnLeadExport">Exportar contactos</button>
+    <button class="btn sm" id="btnBack">Volver a la demo</button></div>
+  <div class="wl">
+    <div class="card pad">
+      <h2 style="font-size:17px;margin-bottom:4px">Anotar interesado</h2>
+      <p class="tiny muted" style="margin:0 0 16px"></p>
+      <div class="field"><label class="lbl" for="lNom">Nombre</label><input id="lNom" type="text" autocomplete="off"></div>
+      <div class="field"><label class="lbl" for="lNeg">Negocio</label><input id="lNeg" type="text" autocomplete="off"></div>
+      <div class="field"><label class="lbl" for="lMail">Correo</label><input id="lMail" type="email" autocomplete="off"></div>
+      <div class="field"><label class="lbl" for="lTel">Teléfono</label><input id="lTel" type="tel" autocomplete="off"></div>
+      <div class="field"><label class="lbl" for="lNota">Nota</label><input id="lNota" type="text"
+        placeholder="Qué le interesó, cuántos platos tiene…" autocomplete="off"></div>
+      <button class="btn p" id="btnSaveLead" style="width:100%">Guardar contacto</button>
+      <p class="tiny muted" id="leadState" style="margin:12px 0 0"></p>
+    </div>
+    <div class="card pad">
+      <span class="lbl">Contactos guardados</span>
+      <div id="leadList"></div>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<div id="toasts" aria-live="polite"></div>
+<div id="modalHost"></div>
+
+
+<script>
+/* ============================================================
+   UNIDADES — tres familias. La conversión sale de la unidad
+   maestra del producto. Peso a volumen solo si el producto
+   tiene declarada su equivalencia.
+   ============================================================ */
+var FAM={
+  peso:{oz:1, lb:16, g:1/28.3495, kg:35.274},
+  vol :{ozfl:1, tsp:1/6, tbsp:1/2, cup:8, qt:32, gal:128, ml:1/29.5735, L:33.814},
+  ea  :{ea:1},
+  area:{sqft:1}
+};
+var LBL={oz:'oz (peso)',lb:'lb',g:'g',kg:'kg',ozfl:'oz fl',tsp:'tsp',tbsp:'tbsp',cup:'cup',
+  qt:'qt',gal:'gal',ml:'ml',L:'L',ea:'ea',sqft:'sq ft'};
+function famOf(u){for(var f in FAM){if(u in FAM[f])return f}return null}
+function fac(u){return FAM[famOf(u)][u]}
+/* eq = cuántas oz fl ocupa 1 oz de peso de ese producto */
+function convert(q,from,to,eq){
+  if(from===to)return q;
+  var ff=famOf(from), ft=famOf(to);
+  if(ff===ft)return q*fac(from)/fac(to);
+  if(ff==='ea'||ft==='ea'||ff==='area'||ft==='area')return null;
+  if(!eq)return null;
+  if(ff==='peso')return (q*fac(from))*eq/fac(to);
+  return ((q*fac(from))/eq)/fac(to);
+}
+function money(n){return '$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function cents(n){return '$'+n.toLocaleString('en-US',{minimumFractionDigits:3,maximumFractionDigits:3})}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+/* ============================================================
+   DATOS DE DEMOSTRACIÓN (inventados)
+   ============================================================ */
+var SEED={products:[
+ {"id": "p1", "n": "Pan brioche, en lascas", "sup": "", "qty": 8.0, "u": "ea", "price": 8.0},
+ {"id": "p2", "n": "Jamón black forest, en lascas", "sup": "", "qty": 22.0, "u": "oz", "price": 8.76, "eq": 1.0},
+ {"id": "p3", "n": "Queso cheddar o suizo*, en lascas", "sup": "", "qty": 32.0, "u": "oz", "price": 9.22, "eq": 1.0},
+ {"id": "p4", "n": "Cajita kraft #8", "sup": "", "qty": 300.0, "u": "ea", "price": 60.49},
+ {"id": "p5", "n": "Bolsa kraft, con handles", "sup": "", "qty": 1.0, "u": "ea", "price": 0.18},
+ {"id": "p6", "n": "Tenedor", "sup": "", "qty": 600.0, "u": "ea", "price": 14.68},
+ {"id": "p7", "n": "Cuchillo", "sup": "", "qty": 600.0, "u": "ea", "price": 14.68},
+ {"id": "p8", "n": "Servilleta", "sup": "", "qty": 3000.0, "u": "ea", "price": 17.54},
+ {"id": "p9", "n": "Sticker, redondo", "sup": "", "qty": 1.0, "u": "ea", "price": 0.05},
+ {"id": "p10", "n": "Pan sourdough, en lascas", "sup": "", "qty": 1.0, "u": "ea", "price": 1.0},
+ {"id": "p11", "n": "Queso cheddar, en lascas", "sup": "", "qty": 32.0, "u": "oz", "price": 8.32, "eq": 1.0},
+ {"id": "p12", "n": "Queso del país, en lascas", "sup": "", "qty": 32.0, "u": "oz", "price": 10.18, "eq": 1.0},
+ {"id": "p13", "n": "Pan focaccia, 4x4", "sup": "", "qty": 6.0, "u": "ea", "price": 6.0},
+ {"id": "p14", "n": "Prosciutto, en lascas", "sup": "", "qty": 14.0, "u": "oz", "price": 12.88, "eq": 1.0},
+ {"id": "p15", "n": "Queso mozzarella fresco, en lascas", "sup": "", "qty": 32.0, "u": "oz", "price": 9.28, "eq": 1.0},
+ {"id": "p16", "n": "Spring mix/arúgula", "sup": "", "qty": 5.0, "u": "oz", "price": 3.48, "eq": 1.0},
+ {"id": "p17", "n": "Reducción de balsámico", "sup": "", "qty": 17.0, "u": "tbsp", "price": 5.48},
+ {"id": "p18", "n": "Roast beef, en lascas", "sup": "", "qty": 16.0, "u": "oz", "price": 13.88, "eq": 1.0},
+ {"id": "p19", "n": "Pechuga de pollo, en lascas", "sup": "", "qty": 22.0, "u": "oz", "price": 10.37, "eq": 1.0},
+ {"id": "p20", "n": "Salami, en lascas finas", "sup": "", "qty": 22.0, "u": "oz", "price": 9.38, "eq": 1.0},
+ {"id": "p21", "n": "Queso suizo, en lascas", "sup": "", "qty": 32.0, "u": "oz", "price": 9.22, "eq": 1.0},
+ {"id": "p22", "n": "Pechuga de pavo, en lascas", "sup": "", "qty": 22.0, "u": "oz", "price": 10.37, "eq": 1.0},
+ {"id": "p23", "n": "Lechuga romana", "sup": "", "qty": 30.0, "u": "oz", "price": 6.92, "eq": 1.0},
+ {"id": "p24", "n": "Zucchini, cocido", "sup": "", "qty": 16.0, "u": "oz", "price": 2.47, "eq": 1.0},
+ {"id": "p25", "n": "Berenjena, cocida", "sup": "", "qty": 16.0, "u": "oz", "price": 2.31, "eq": 1.0},
+ {"id": "p26", "n": "Cebolla lila, cocida", "sup": "", "qty": 72.0, "u": "oz", "price": 9.62, "eq": 1.0},
+ {"id": "p27", "n": "Pimiento rojo/amarillo, cocido", "sup": "", "qty": 30.0, "u": "oz", "price": 8.42, "eq": 1.0},
+ {"id": "p28", "n": "Queso de cabra", "sup": "", "qty": 16.0, "u": "oz", "price": 6.98, "eq": 1.0},
+ {"id": "p29", "n": "Avocado spread", "sup": "", "qty": 35.0, "u": "oz", "price": 8.98, "eq": 1.0},
+ {"id": "p30", "n": "Pechuga de pollo, cocida", "sup": "", "qty": 16.0, "u": "oz", "price": 2.97, "eq": 1.0},
+ {"id": "p31", "n": "Provolone", "sup": "", "qty": 6.0, "u": "oz", "price": 3.5, "eq": 1.0},
+ {"id": "p32", "n": "Croissant", "sup": "", "qty": 12.0, "u": "ea", "price": 6.19},
+ {"id": "p33", "n": "Deli paper", "sup": "", "qty": 1000.0, "u": "ea", "price": 25.99},
+ {"id": "p34", "n": "Café", "sup": "", "qty": 6804.0, "u": "g", "price": 40.0, "eq": 1.0},
+ {"id": "p35", "n": "Azúcar morena, en sobres", "sup": "", "qty": 1200, "u": "ea", "price": 19.98},
+ {"id": "p36", "n": "Vaso de papel, 4 oz", "sup": "", "qty": 1000.0, "u": "ea", "price": 23.99},
+ {"id": "p37", "n": "Tapa para vaso, 4 oz", "sup": "", "qty": 1000.0, "u": "ea", "price": 26.49},
+ {"id": "p38", "n": "Removedor", "sup": "", "qty": 5000.0, "u": "ea", "price": 11.18},
+ {"id": "p39", "n": "Leche, entera", "sup": "", "qty": 120.0, "u": "oz", "price": 7.34, "eq": 1.0},
+ {"id": "p40", "n": "Vaso de papel, 6 oz", "sup": "", "qty": 1000.0, "u": "ea", "price": 30.99},
+ {"id": "p41", "n": "Tapa para vaso, 6 oz", "sup": "", "qty": 1000.0, "u": "ea", "price": 52.99},
+ {"id": "p42", "n": "Agua", "sup": "", "qty": 1, "u": "ozfl", "price": 0.0, "eq": 1.0},
+ {"id": "p43", "n": "Vaso de papel, 8 oz", "sup": "", "qty": 1000.0, "u": "ea", "price": 36.99},
+ {"id": "p44", "n": "Tapa para vaso, 8 oz", "sup": "", "qty": 1000.0, "u": "ea", "price": 30.9},
+ {"id": "p45", "n": "Vaso de papel, 12 oz", "sup": "", "qty": 1000.0, "u": "ea", "price": 33.99},
+ {"id": "p46", "n": "Tapa para vaso, 12 oz", "sup": "", "qty": 1000.0, "u": "ea", "price": 49.99},
+ {"id": "p47", "n": "Syrup de chocolate (Ghirardelli)", "sup": "", "qty": 16.0, "u": "oz", "price": 4.96, "eq": 1.0},
+ {"id": "p48", "n": "Whipped cream", "sup": "", "qty": 45.0, "u": "oz", "price": 9.86, "eq": 1.0},
+ {"id": "p49", "n": "Leche, avena", "sup": "", "qty": 120.0, "u": "oz", "price": 7.34, "eq": 1.0},
+ {"id": "p50", "n": "Syrup salted caramel (Ghirardelli)", "sup": "", "qty": 16.0, "u": "oz", "price": 4.96, "eq": 1.0},
+ {"id": "p51", "n": "Salsa salted caramel (Ghirardelli)", "sup": "", "qty": 16.0, "u": "oz", "price": 4.96, "eq": 1.0},
+ {"id": "p52", "n": "Chai", "sup": "", "qty": 56.0, "u": "oz", "price": 25.99, "eq": 1.0},
+ {"id": "p53", "n": "Vaso + tapa, 8 oz", "sup": "", "qty": 1.0, "u": "ea", "price": 0.18},
+ {"id": "p54", "n": "Sorbeto", "sup": "", "qty": 3000.0, "u": "ea", "price": 11.88},
+ {"id": "p55", "n": "Vaso + tapa, 12 oz", "sup": "", "qty": 1.0, "u": "ea", "price": 0.25},
+ {"id": "p56", "n": "Hielo", "sup": "", "qty": 320.0, "u": "oz", "price": 2.98, "eq": 1.0},
+ {"id": "p57", "n": "Vaso + tapa de plástico, 12 oz", "sup": "", "qty": 1.0, "u": "ea", "price": 0.85},
+ {"id": "p58", "n": "Vaso + tapa de plástico, 16 oz", "sup": "", "qty": 1.0, "u": "ea", "price": 0.89},
+ {"id": "p59", "n": "Berries congeladas", "sup": "", "qty": 48.0, "u": "oz", "price": 12.96, "eq": 1.0},
+ {"id": "p60", "n": "Agua de coco", "sup": "", "qty": 133.0, "u": "oz", "price": 10.95, "eq": 1.0},
+ {"id": "p61", "n": "Agua carbonatada", "sup": "", "qty": 268.0, "u": "oz", "price": 29.98, "eq": 1.0},
+ {"id": "p62", "n": "Limonada (Sam's)", "sup": "", "qty": 104.0, "u": "oz", "price": 8.46, "eq": 1.0},
+ {"id": "p63", "n": "Jugo de china", "sup": "", "qty": 128.0, "u": "oz", "price": 20.0, "eq": 1.0},
+ {"id": "p64", "n": "Agua mineral (Perrier)", "sup": "", "qty": 24.0, "u": "ea", "price": 29.98},
+ {"id": "p65", "n": "Agua de coco (Nutra Coco)", "sup": "", "qty": 12.0, "u": "ea", "price": 12.98},
+ {"id": "p66", "n": "Empanada", "sup": "", "qty": 1.0, "u": "ea", "price": 1.83},
+ {"id": "p67", "n": "Bolsas papas fritas", "sup": "", "qty": 1000.0, "u": "ea", "price": 13.49},
+ {"id": "p68", "n": "Bowl de sopa, 8 oz", "sup": "", "qty": 500.0, "u": "ea", "price": 54.99},
+ {"id": "p69", "n": "Tapa bowl de sopa, 8 oz", "sup": "", "qty": 500.0, "u": "ea", "price": 61.99},
+ {"id": "p70", "n": "Cuchara", "sup": "", "qty": 600.0, "u": "ea", "price": 14.68},
+ {"id": "p71", "n": "Sopa", "sup": "", "qty": 64.0, "u": "oz", "price": 10.98, "eq": 1.0},
+ {"id": "p72", "n": "Plantilla, blanca", "sup": "", "qty": 12.0, "u": "ea", "price": 2.39},
+ {"id": "p73", "n": "Huevos, grandes", "sup": "", "qty": 24.0, "u": "ea", "price": 6.17},
+ {"id": "p74", "n": "Crema espesa", "sup": "", "qty": 32.0, "u": "oz", "price": 4.46, "eq": 1.0},
+ {"id": "p75", "n": "Jamón serrano", "sup": "", "qty": 10.6, "u": "oz", "price": 11.86, "eq": 1.0},
+ {"id": "p76", "n": "Queso suizo", "sup": "", "qty": 42.0, "u": "ea", "price": 9.22},
+ {"id": "p77", "n": "Empaque", "sup": "", "qty": 250.0, "u": "ea", "price": 25.0},
+ {"id": "p78", "n": "Cerdo, pulled pork", "sup": "", "qty": 32.0, "u": "oz", "price": 14.49, "eq": 1.0},
+ {"id": "p79", "n": "Cebolla lila, caramelizada", "sup": "", "qty": 81.6, "u": "oz", "price": 9.52, "eq": 1.0},
+ {"id": "p80", "n": "Pasta de guayaba", "sup": "", "qty": 63.0, "u": "oz", "price": 5.97, "eq": 1.0},
+ {"id": "p81", "n": "Queso del país", "sup": "", "qty": 16.0, "u": "oz", "price": 10.18, "eq": 1.0},
+ {"id": "p82", "n": "Queso crema", "sup": "", "qty": 48.0, "u": "oz", "price": 7.98, "eq": 1.0},
+ {"id": "p83", "n": "Matcha, food grade", "sup": "", "qty": 192.0, "u": "tsp", "price": 42.56},
+ {"id": "p84", "n": "Fresas (para mermelada)", "sup": "", "qty": 64.0, "u": "oz", "price": 13.39, "eq": 1.0},
+ {"id": "p85", "n": "Azúcar blanca (para mermelada)", "sup": "", "qty": 80.0, "u": "oz", "price": 5.64, "eq": 1.0},
+ {"id": "p86", "n": "Galleta (DoughPR)", "sup": "", "qty": 1.0, "u": "ea", "price": 2.25},
+ {"id": "p87", "n": "Pasta/Nutella*", "sup": "", "qty": 35.2, "u": "oz", "price": 7.98, "eq": 1.0},
+ {"id": "p88", "n": "Muffin (Sam's)", "sup": "", "qty": 6.0, "u": "ea", "price": 7.12},
+ {"id": "p89", "n": "Plastic wrap", "sup": "", "qty": 4500.0, "u": "sqft", "price": 60.49},
+ {"id": "p90", "n": "Brownie (Sam's)", "sup": "", "qty": 9.0, "u": "ea", "price": 11.98},
+ {"id": "p91", "n": "King's Hawaiian Rolls", "sup": "", "qty": 32.0, "u": "ea", "price": 8.32},
+ {"id": "p92", "n": "Queso americano, en lascas", "sup": "", "qty": 72.0, "u": "ea", "price": 9.86},
+ {"id": "p93", "n": "Mantequilla", "sup": "", "qty": 384.0, "u": "tsp", "price": 11.96},
+ {"id": "p94", "n": "Syrup de pancakes", "sup": "", "qty": 64.0, "u": "oz", "price": 6.78, "eq": 1.0},
+ {"id": "p95", "n": "Ramekin, 4 oz", "sup": "", "qty": 1.0, "u": "ea", "price": 0.02},
+ {"id": "p96", "n": "Tapa ramekin, 4 oz", "sup": "", "qty": 1.0, "u": "ea", "price": 0.02},
+ {"id": "p97", "n": "Tocineta, cocida (bacon bits)", "sup": "", "qty": 20.0, "u": "oz", "price": 8.98, "eq": 1.0},
+ {"id": "p98", "n": "Azúcar morena, a granel", "sup": "", "qty": 80, "u": "oz", "price": 5.28, "eq": 1.0},
+ {"id": "p99", "n": "Café espresso (shot)", "sup": "", "qty": 84.0, "u": "oz", "price": 8.48, "eq": 1.0},
+ {"id": "p100", "n": "Ajo seco, molido", "sup": "", "qty": 52.0, "u": "tbsp", "price": 8.77},
+ {"id": "p101", "n": "Sal", "sup": "", "qty": 64, "u": "oz", "price": 2.18, "eq": 1.0},
+ {"id": "p102", "n": "Harina de almendras", "sup": "", "qty": 48.0, "u": "oz", "price": 14.98, "eq": 1.0},
+ {"id": "p103", "n": "Azúcar en polvo", "sup": "", "qty": 64.0, "u": "oz", "price": 6.98, "eq": 1.0},
+ {"id": "p104", "n": "Clara de huevo", "sup": "", "qty": 24.0, "u": "ea", "price": 6.17},
+ {"id": "p105", "n": "Extracto de almendras", "sup": "", "qty": 12.0, "u": "tbsp", "price": 3.38},
+ {"id": "p106", "n": "Sal, fina", "sup": "", "qty": 64, "u": "oz", "price": 2.18, "eq": 1.0},
+ {"id": "p107", "n": "Mezcla de pancakes", "sup": "", "qty": 160.0, "u": "oz", "price": 7.74, "eq": 1.0},
+ {"id": "p108", "n": "Leche de almendras", "sup": "", "qty": 96.0, "u": "oz", "price": 6.98, "eq": 1.0},
+ {"id": "p109", "n": "Extracto de vainilla", "sup": "", "qty": 32.0, "u": "ozfl", "price": 5.92, "eq": 1.0},
+ {"id": "p110", "n": "Huevos, enteros", "sup": "", "qty": 24.0, "u": "ea", "price": 6.17},
+ {"id": "p111", "n": "Jengibre, fresco", "sup": "", "qty": 32.0, "u": "oz", "price": 9.29, "eq": 1.0},
+ {"id": "p112", "n": "Limón verde, jugo exprimido", "sup": "", "qty": 16, "u": "ozfl", "price": 4.38, "eq": 1.0},
+ {"id": "p113", "n": "Miel de abejas", "sup": "", "qty": 48.0, "u": "oz", "price": 7.98, "eq": 1.0},
+ {"id": "p114", "n": "Agua fría", "sup": "", "qty": 1, "u": "ozfl", "price": 0.0, "eq": 1.0},
+ {"id": "p115", "n": "Piña (mediana)", "sup": "", "qty": 1.0, "u": "ea", "price": 6.24},
+ {"id": "p116", "n": "Pepinillos (medianos)", "sup": "", "qty": 3.0, "u": "ea", "price": 4.53},
+ {"id": "p117", "n": "Espinaca, fresca", "sup": "", "qty": 16.0, "u": "oz", "price": 5.27, "eq": 1.0},
+ {"id": "p118", "n": "Limón verde, unidad", "sup": "", "qty": 16, "u": "ea", "price": 4.38},
+ {"id": "p119", "n": "Chinas, para jugo", "sup": "", "qty": 320.0, "u": "oz", "price": 50.0, "eq": 1.0},
+ {"id": "p120", "n": "Azúcar, blanca", "sup": "", "qty": 80.0, "u": "oz", "price": 5.64, "eq": 1.0},
+ {"id": "p121", "n": "Heavy cream", "sup": "", "qty": 32.0, "u": "oz", "price": 4.68, "eq": 1.0},
+ {"id": "p122", "n": "Queso crema (suave)", "sup": "", "qty": 64.0, "u": "oz", "price": 8.98, "eq": 1.0},
+ {"id": "p123", "n": "Calabaza Molida", "sup": "", "qty": 32.0, "u": "oz", "price": 1.78, "eq": 1.0},
+ {"id": "p124", "n": "Pumpkin Spice", "sup": "", "qty": 4.0, "u": "oz", "price": 2.39, "eq": 1.0},
+ {"id": "p125", "n": "Matcha", "sup": "", "qty": 100.0, "u": "g", "price": 28.95, "eq": 1.0},
+ {"id": "p126", "n": "Agua caliente (170°F)", "sup": "", "qty": 1, "u": "ozfl", "price": 0.0, "eq": 1.0},
+ {"id": "p127", "n": "Mangó congelado", "sup": "", "qty": 80.0, "u": "oz", "price": 12.96, "eq": 1.0},
+ {"id": "p128", "n": "Fresas congeladas", "sup": "", "qty": 48.0, "u": "oz", "price": 10.99, "eq": 1.0},
+ {"id": "p129", "n": "Avena, quick oats", "sup": "", "qty": 32.0, "u": "oz", "price": 4.98, "eq": 1.0},
+ {"id": "p130", "n": "Leche de avena", "sup": "", "qty": 192.0, "u": "oz", "price": 12.49, "eq": 1.0},
+ {"id": "p131", "n": "Leche evaporada", "sup": "", "qty": 144.0, "u": "oz", "price": 14.99, "eq": 1.0},
+ {"id": "p132", "n": "Leche de coco", "sup": "", "qty": 81.0, "u": "oz", "price": 7.78, "eq": 1.0},
+ {"id": "p133", "n": "Crema de coco", "sup": "", "qty": 57.5, "u": "oz", "price": 7.88, "eq": 1.0},
+ {"id": "p134", "n": "Canela, molida", "sup": "", "qty": 18.0, "u": "oz", "price": 7.98, "eq": 1.0},
+ {"id": "p135", "n": "Nuez moscada, molida", "sup": "", "qty": 9.0, "u": "tsp", "price": 2.98},
+ {"id": "p136", "n": "Jengibre, molido", "sup": "", "qty": 9.0, "u": "tsp", "price": 2.82},
+ {"id": "p137", "n": "Queso mixto, rallado", "sup": "", "qty": 42.64, "u": "oz", "price": 7.16, "eq": 1.0},
+ {"id": "p138", "n": "Jamón, picado en cubitos", "sup": "", "qty": 40.0, "u": "oz", "price": 8.96, "eq": 1.0},
+ {"id": "p139", "n": "Espinaca fresca, picada", "sup": "", "qty": 112.0, "u": "oz", "price": 5.27, "eq": 1.0},
+ {"id": "p140", "n": "Pimientos rostizados, picados en cubitos", "sup": "", "qty": 24.0, "u": "oz", "price": 5.32, "eq": 1.0},
+ {"id": "p141", "n": "Mantequilla (para engrasar)", "sup": "", "qty": 64.0, "u": "oz", "price": 12.96, "eq": 1.0},
+ {"id": "p142", "n": "Mantequilla (Sam's)", "sup": "", "qty": 4.0, "u": "lb", "price": 11.96, "eq": 1.0},
+ {"id": "p143", "n": "Cilantrillo fresco, picado", "sup": "", "qty": 8.0, "u": "oz", "price": 2.96, "eq": 1.0},
+ {"id": "p144", "n": "Cebolla lila, picada en cubitos", "sup": "", "qty": 72.0, "u": "oz", "price": 9.62, "eq": 1.0},
+ {"id": "p145", "n": "Vinagre de manzana", "sup": "", "qty": 64.0, "u": "oz", "price": 9.98, "eq": 1.0},
+ {"id": "p146", "n": "Orégano seco, molido", "sup": "", "qty": 33.0, "u": "tsp", "price": 5.98},
+ {"id": "p147", "n": "Aceite, vegetal", "sup": "", "qty": 160.0, "u": "oz", "price": 13.48, "eq": 1.0},
+ {"id": "p148", "n": "Mayonesa", "sup": "", "qty": 128.0, "u": "oz", "price": 11.98, "eq": 1.0},
+ {"id": "p149", "n": "Limón verde, jugo", "sup": "", "qty": 19.2, "u": "ozfl", "price": 6.47, "eq": 1.0},
+ {"id": "p150", "n": "Cebolla lila, en julienne", "sup": "", "qty": 72.0, "u": "oz", "price": 9.62, "eq": 1.0},
+ {"id": "p151", "n": "Hoja de laurel, unidad", "sup": "", "qty": 142, "u": "ea", "price": 8.54},
+ {"id": "p152", "n": "Pimienta negra, en granos", "sup": "", "qty": 42.0, "u": "oz", "price": 7.98, "eq": 1.0},
+ {"id": "p153", "n": "Huevo, hervido", "sup": "", "qty": 24.0, "u": "ea", "price": 6.17},
+ {"id": "p154", "n": "Pimiento morrón, picado", "sup": "", "qty": 56.0, "u": "oz", "price": 4.98, "eq": 1.0},
+ {"id": "p155", "n": "Pimentón seco, molido", "sup": "", "qty": 108.0, "u": "tsp", "price": 8.94},
+ {"id": "p156", "n": "Sundried tomatoes", "sup": "", "qty": 24.0, "u": "oz", "price": 9.98, "eq": 1.0},
+ {"id": "p157", "n": "Aceite de oliva", "sup": "", "qty": 101.0, "u": "oz", "price": 22.98, "eq": 1.0},
+ {"id": "p158", "n": "Perejil fresco/Albahaca fresca", "sup": "", "qty": 1.75, "u": "oz", "price": 5.67, "eq": 1.0},
+ {"id": "p159", "n": "Limón amarillo, jugo", "sup": "", "qty": 19.2, "u": "ozfl", "price": 6.47, "eq": 1.0},
+ {"id": "p160", "n": "Queso parmesano, rallado", "sup": "", "qty": 24.0, "u": "oz", "price": 7.42, "eq": 1.0},
+ {"id": "p161", "n": "Miel", "sup": "", "qty": 96.0, "u": "tbsp", "price": 7.98},
+ {"id": "p162", "n": "Pimiento morrón, picado en cubitos", "sup": "", "qty": 56.0, "u": "oz", "price": 4.98, "eq": 1.0},
+ {"id": "p163", "n": "Cebolla lila, picada", "sup": "", "qty": 72.0, "u": "oz", "price": 9.62, "eq": 1.0},
+ {"id": "p164", "n": "Perejil fresco", "sup": "", "qty": 8.0, "u": "oz", "price": 1.77, "eq": 1.0},
+ {"id": "p165", "n": "Limón verde, ralladura", "sup": "", "qty": 15.0, "u": "tbsp", "price": 6.47},
+],
+recipes:[
+ {"id": "r1", "n": "Mermelada de Tocineta y Café", "app": "Seasonal", "equipo": "Estufa", "yield": 34.0, "yu": "oz", "eq": 1.0, "lines": [{"t": "p", "r": "p97", "p": "p97", "q": 32.0, "u": "oz"}, {"t": "p", "r": "p98", "p": "p98", "q": 8.0, "u": "oz"}, {"t": "p", "r": "p99", "p": "p99", "q": 2.0, "u": "oz"}, {"t": "p", "r": "p100", "p": "p100", "q": 1.0, "u": "tsp"}, {"t": "p", "r": "p101", "p": "p101", "q": 0.5, "u": "tsp"}], "proc": "1. Colocar la tocineta cocida en sartén a fuego medio.\n2. Cocinar 3–4 minutos para liberar grasa.\n3. Añadir la azúcar hasta que derrita.\n4. Añadir café espresso, ajo seco y sal.\n5. Reducir a fuego bajo y cocinar 8–10 minutos, moviendo cada 2 minutos.\n6. Retirar cuando tenga textura tipo mermelada.\n7. Enfriar a temperatura ambiente antes de refrigerar.", "alm": "Refrigeración ≤ 40°F · 5 días · recipiente hermético. Recalentar 10–15 seg en microondas o sartén a baja temperatura."},
+ {"id": "r2", "n": "Pasta de Almendras", "app": "Sweets", "equipo": "N/A", "yield": 32.0, "yu": "oz", "eq": 1.0, "lines": [{"t": "p", "r": "p102", "p": "p102", "q": 32.0, "u": "oz"}, {"t": "p", "r": "p103", "p": "p103", "q": 32.0, "u": "oz"}, {"t": "p", "r": "p104", "p": "p104", "q": 2.0, "u": "ea"}, {"t": "p", "r": "p105", "p": "p105", "q": 2.0, "u": "tbsp"}, {"t": "p", "r": "p106", "p": "p106", "q": 0.5, "u": "tsp"}], "proc": "1. Colocar la harina de almendras, azúcar en polvo y sal en un bowl.\n2. Mezclar hasta integrar los ingredientes secos.\n3. Añadir la clara de huevo y el extracto de almendras.\n4. Mezclar hasta formar una pasta uniforme.\n5. Amasar ligeramente hasta que quede compacta y manejable.\n6. Cubrir y refrigerar antes de usar.", "alm": "Recipiente con tapa. Nevera hasta 7 días o freezer hasta 30 días."},
+ {"id": "r3", "n": "Mezcla para French Toasts", "app": "Menú de Niños", "equipo": "N/A", "yield": 32.0, "yu": "oz", "eq": 1.0, "lines": [{"t": "p", "r": "p107", "p": "p107", "q": 16.0, "u": "oz"}, {"t": "p", "r": "p108", "p": "p108", "q": 12.0, "u": "oz"}, {"t": "p", "r": "p109", "p": "p109", "q": 1.0, "u": "tsp"}, {"t": "p", "r": "p105", "p": "p105", "q": 1.0, "u": "tsp"}, {"t": "p", "r": "p110", "p": "p110", "q": 4.0, "u": "ea"}], "proc": "1. Colocar la mezcla de pancakes en un bowl.\n2. Añadir la leche de almendras poco a poco mientras mezcla, para evitar grumos.\n3. Añadir los huevos, extracto de vainilla y extracto de almendras.\n4. Mezclar hasta que quede homogénea.\n5. Mantener refrigerada hasta el momento de usar.\n6. Antes de usar, mezclar nuevamente.", "alm": "Recipiente con tapa. Nevera hasta 24 horas."},
+ {"id": "r4", "n": "Ginger Drop", "app": "Drinks", "equipo": "Máquina de jugos", "yield": 128.0, "yu": "oz", "eq": 1.0, "lines": [{"t": "p", "r": "p111", "p": "p111", "q": 8.0, "u": "oz"}, {"t": "p", "r": "p112", "p": "p112", "q": 12.0, "u": "oz"}, {"t": "p", "r": "p113", "p": "p113", "q": 7.0, "u": "oz"}, {"t": "p", "r": "p114", "p": "p114", "q": 100.0, "u": "oz"}], "proc": "1. Lavar bien el jengibre y los limones verdes.\n2. Extraer el jugo del jengibre y el limón en la máquina de jugos.\n3. Colar si es necesario para retirar exceso de fibra.\n4. Colocar el jugo en un recipiente o jarra limpia.\n5. Añadir la miel y mezclar hasta disolver completamente.\n6. Añadir el agua fría y mezclar bien.\n7. Probar y ajustar si es necesario.\n8. Refrigerar antes de servir.", "alm": "Botella o envase con tapa. Nevera hasta 3 días. Mezclar antes de usar."},
+ {"id": "r5", "n": "Green Juice", "app": "Drinks", "equipo": "Máquina de jugos", "yield": 128.0, "yu": "oz", "eq": 1.0, "lines": [{"t": "p", "r": "p115", "p": "p115", "q": 2.0, "u": "ea"}, {"t": "p", "r": "p116", "p": "p116", "q": 2.0, "u": "ea"}, {"t": "p", "r": "p117", "p": "p117", "q": 4.0, "u": "oz"}, {"t": "p", "r": "p118", "p": "p118", "q": 8.0, "u": "ea"}, {"t": "p", "r": "p111", "p": "p111", "q": 12.0, "u": "oz"}, {"t": "p", "r": "p114", "p": "p114", "q": 32.0, "u": "oz"}], "proc": "1. Lavar y desinfectar la piña, pepinillos, espinaca, limones y jengibre.\n2. Pelar y cortar la piña en pedazos que pasen por la máquina de jugos.\n3. Cortar los pepinillos y el jengibre según sea necesario.\n4. Extraer el jugo de todo en la máquina de jugos.\n5. Colar si es necesario.\n6. Añadir el agua fría y mezclar bien.\n7. Refrigerar antes de servir.", "alm": "Botella o envase con tapa. Nevera hasta 2 días. Mezclar antes de usar."},
+ {"id": "r6", "n": "Jugo de China Natural", "app": "Drinks", "equipo": "Máquina de jugos", "yield": 160.0, "yu": "oz", "eq": 1.0, "lines": [{"t": "p", "r": "p119", "p": "p119", "q": 128.0, "u": "oz"}, {"t": "p", "r": "p114", "p": "p114", "q": 32.0, "u": "oz"}, {"t": "p", "r": "p120", "p": "p120", "q": 1.0, "u": "tbsp"}], "proc": "1. Lavar las chinas antes de exprimir.\n2. Extraer el jugo en la máquina de jugos.\n3. Colar si es necesario para retirar semillas o exceso de pulpa.\n4. Colocar el jugo en una jarra o recipiente limpio.\n5. Añadir el agua fría y mezclar bien.\n6. Añadir el azúcar y mezclar hasta disolver completamente.\n7. Probar y ajustar si es necesario.\n8. Refrigerar antes de servir.", "alm": "Botella o envase con tapa. Nevera hasta 3 días. Mezclar antes de usar."},
+ {"id": "r7", "n": "Cold Foam (Base)", "app": "Matcha", "equipo": "Licuadora", "yield": 44.0, "yu": "oz", "eq": 1.0, "lines": [{"t": "p", "r": "p121", "p": "p121", "q": 32.0, "u": "oz"}, {"t": "p", "r": "p39", "p": "p39", "q": 4.0, "u": "oz"}, {"t": "p", "r": "p122", "p": "p122", "q": 8.0, "u": "oz"}, {"t": "p", "r": "p120", "p": "p120", "q": 4.0, "u": "oz"}, {"t": "p", "r": "p109", "p": "p109", "q": 1.0, "u": "oz"}], "proc": "1. Colocar el queso crema en la licuadora.\n2. Añadir una parte del heavy cream y licuar hasta suavizar el queso crema.\n3. Añadir el resto del heavy cream, azúcar y extracto de vainilla.\n4. Licuar hasta que la mezcla quede suave y homogénea.\n5. No sobrelicuar para evitar que espese demasiado.\n6. Colocar en botella squeeze o recipiente con tapa.\n7. Refrigerar antes de usar.", "alm": "Botella squeeze o recipiente con tapa. Nevera hasta 3 días. Mezclar antes de usar."},
+ {"id": "r8", "n": "Cold Foam Strawberry", "app": "Matcha", "equipo": "Licuadora", "yield": 40.0, "yu": "oz", "eq": 1.0, "lines": [{"t": "r", "r": "r7", "q": 32.0, "u": "oz"}, {"t": "r", "r": "r12", "q": 8.0, "u": "oz"}], "proc": "1. Colocar la salsa de fresa en la licuadora con un poco de base y licuar.\n2. Añadir la mezcla al resto de la base y mezclar a mano.", "alm": "Botella squeeze o recipiente con tapa. Nevera hasta 3 días. Mezclar antes de usar."},
+ {"id": "r9", "n": "Cold Foam Pumpkin Spice", "app": "Matcha", "equipo": "Licuadora", "yield": 36.0, "yu": "oz", "eq": 1.0, "lines": [{"t": "r", "r": "r7", "q": 24.0, "u": "oz"}, {"t": "p", "r": "p123", "p": "p123", "q": 12.0, "u": "oz"}, {"t": "p", "r": "p124", "p": "p124", "q": 2.0, "u": "oz"}], "proc": "1. Colocar la calabaza molida en la base y mezclar hasta integrar.\n2. Añadir 4 cucharadas (tbsp) de pumpkin spice y mezclar a mano.", "alm": "Botella squeeze o recipiente con tapa. Nevera hasta 3 días. Mezclar antes de usar."},
+ {"id": "r10", "n": "Matcha Batch", "app": "Bebidas de Matcha", "equipo": "Licuadora", "yield": 60.0, "yu": "oz", "eq": 1.0, "lines": [{"t": "p", "r": "p125", "p": "p125", "q": 14.0, "u": "g"}, {"t": "p", "r": "p126", "p": "p126", "q": 4.0, "u": "oz"}, {"t": "p", "r": "p114", "p": "p114", "q": 10.0, "u": "oz"}], "proc": "1. En la licuadora, mezclar el matcha con el agua caliente hasta que no queden grumos.\n2. Añadir el agua fría y enfriar inmediatamente.", "alm": "Botella tapada. Nevera 24–48 horas máximo."},
+ {"id": "r11", "n": "Salsa de Mangó", "app": "Drop Matcha", "equipo": "Estufa", "yield": 32.0, "yu": "oz", "eq": 1.0, "lines": [{"t": "p", "r": "p127", "p": "p127", "q": 40.0, "u": "oz"}, {"t": "p", "r": "p120", "p": "p120", "q": 20.0, "u": "oz"}], "proc": "1. Colocar todos los ingredientes en una olla mediana a fuego medio bajo.\n2. Cocinar 20–45 minutos hasta que espese.\n3. Dejar enfriar y licuar hasta textura homogénea.", "alm": "Recipiente con tapa. Nevera hasta 7 días o freezer hasta 30 días."},
+ {"id": "r12", "n": "Salsa de Fresa", "app": "Drop Matcha", "equipo": "Estufa", "yield": 32.0, "yu": "oz", "eq": 1.0, "lines": [{"t": "p", "r": "p128", "p": "p128", "q": 40.0, "u": "oz"}, {"t": "p", "r": "p120", "p": "p120", "q": 20.0, "u": "oz"}], "proc": "1. Colocar todos los ingredientes en una olla mediana a fuego medio bajo.\n2. Cocinar 20–45 minutos hasta que espese.\n3. Dejar enfriar y licuar hasta textura homogénea.", "alm": "Recipiente con tapa. Nevera hasta 7 días o freezer hasta 30 días."},
+ {"id": "r13", "n": "Crema de Desayuno (Avena)", "app": "Crema de Desayuno", "equipo": "N/A", "yield": 256.0, "yu": "oz", "eq": 1.0, "lines": [{"t": "p", "r": "p129", "p": "p129", "q": 40.0, "u": "oz"}, {"t": "p", "r": "p130", "p": "p130", "q": 128.0, "u": "oz"}, {"t": "p", "r": "p131", "p": "p131", "q": 48.0, "u": "oz"}, {"t": "p", "r": "p132", "p": "p132", "q": 40.5, "u": "oz"}, {"t": "p", "r": "p133", "p": "p133", "q": 14.0, "u": "oz"}, {"t": "p", "r": "p109", "p": "p109", "q": 2.0, "u": "oz"}, {"t": "p", "r": "p98", "p": "p98", "q": 16.0, "u": "oz"}, {"t": "p", "r": "p134", "p": "p134", "q": 1.0, "u": "oz"}, {"t": "p", "r": "p135", "p": "p135", "q": 0.5, "u": "tsp"}, {"t": "p", "r": "p136", "p": "p136", "q": 1.0, "u": "tsp"}, {"t": "p", "r": "p106", "p": "p106", "q": 3.0, "u": "tsp"}], "proc": "Mise en place:\n1. Porcionar en bolsitas Ziploc los ingredientes secos para un batch de 2 galones: avena, azúcar, especias y sal.\n2. Opcional: dejar los líquidos medidos (leches y vainilla) refrigerados en envase con tapa.\n\nAl cocinar:\n1. Calentar los líquidos en una olla grande a fuego medio.\n2. Añadir el contenido de la bolsita poco a poco mientras mezcla constantemente.\n3. Cocinar a fuego medio-bajo hasta que la avena esté suave y espesa.\n4. Probar y ajustar con más sal y/o azúcar.", "alm": "Bolsitas de secos en área fresca, seca y rotulada. Líquidos medidos en refrigeración. Ya cocida: mantener caliente para servicio o enfriar rápido y refrigerar en envases con tapa."},
+ {"id": "r14", "n": "Egg Bites", "app": "Bites", "equipo": "Muffin pan + horno", "yield": 24.0, "yu": "ea", "eq": null, "lines": [{"t": "p", "r": "p110", "p": "p110", "q": 18.0, "u": "ea"}, {"t": "p", "r": "p39", "p": "p39", "q": 12.0, "u": "oz"}, {"t": "p", "r": "p137", "p": "p137", "q": 6.0, "u": "oz"}, {"t": "p", "r": "p138", "p": "p138", "q": 12.0, "u": "oz"}, {"t": "p", "r": "p139", "p": "p139", "q": 4.0, "u": "oz"}, {"t": "p", "r": "p140", "p": "p140", "q": 4.0, "u": "oz"}, {"t": "p", "r": "p106", "p": "p106", "q": 2.0, "u": "tsp"}, {"t": "p", "r": "p141", "p": "p141", "q": 2.0, "u": "oz"}], "proc": "1. Precalentar el horno a 300°F.\n2. Engrasar bien el muffin pan con mantequilla.\n3. Mezclar en un bowl los huevos, la leche y la sal hasta integrar.\n4. Añadir el jamón, la espinaca, los pimientos y el queso. Mezclar hasta distribuir parejo.\n5. Porcionar 2 oz de mezcla en cada espacio del muffin pan.\n6. Hornear 15 a 20 minutos, o hasta que estén firmes en el centro.\n7. Dejar reposar unos minutos antes de desmoldar.", "alm": "Enfriar antes de guardar. Envases con tapa, refrigerados. Recalentar solo la cantidad necesaria. Consumir dentro de 3 días."},
+ {"id": "r15", "n": "Mantequilla de Cilantrillo", "app": "The Simple Drop", "equipo": "N/A", "yield": 40.0, "yu": "oz", "eq": 1.0, "lines": [{"t": "p", "r": "p142", "p": "p142", "q": 2.0, "u": "lb"}, {"t": "p", "r": "p143", "p": "p143", "q": 4.0, "u": "oz"}, {"t": "p", "r": "p100", "p": "p100", "q": 1.0, "u": "tbsp"}], "proc": "1. Dejar la mantequilla a temperatura ambiente 15 minutos (70°F).\n2. Picar el cilantrillo finamente.\n3. Mezclar mantequilla + cilantrillo + ajo seco hasta formar una mezcla homogénea.\n4. Se puede mantener a temperatura ambiente durante el servicio.", "alm": "Refrigeración ≤ 38°F · 7 días · mantener cubierta. Puede congelarse hasta 30 días."},
+ {"id": "r16", "n": "Jalea de Cebolla y Guayaba", "app": "Hatillo Melt", "equipo": "Estufa", "yield": 20.0, "yu": "oz", "eq": 1.0, "lines": [{"t": "p", "r": "p144", "p": "p144", "q": 32.0, "u": "oz"}, {"t": "p", "r": "p80", "p": "p80", "q": 16.0, "u": "oz"}, {"t": "p", "r": "p145", "p": "p145", "q": 0.5, "u": "oz"}, {"t": "p", "r": "p100", "p": "p100", "q": 1.0, "u": "tsp"}, {"t": "p", "r": "p146", "p": "p146", "q": 0.5, "u": "tsp"}, {"t": "p", "r": "p101", "p": "p101", "q": 1.0, "u": "tsp"}, {"t": "p", "r": "p147", "p": "p147", "q": 2.0, "u": "oz"}], "proc": "1. Calentar el aceite a fuego medio.\n2. Añadir la cebolla picada y cocinar 6–8 minutos hasta translúcida.\n3. Añadir pasta de guayaba, vinagre, ajo, orégano y sal.\n4. Reducir a fuego bajo.\n5. Cocinar 5–7 minutos hasta espesar.\n6. Enfriar antes de refrigerar.", "alm": "Refrigeración ≤ 40°F · 7 días · recipiente hermético. No congelar."},
+ {"id": "r17", "n": "Aioli de Ajo", "app": "Four Nine Three", "equipo": "N/A", "yield": 68.0, "yu": "oz", "eq": 1.0, "lines": [{"t": "p", "r": "p148", "p": "p148", "q": 64.0, "u": "oz"}, {"t": "p", "r": "p100", "p": "p100", "q": 1.0, "u": "tbsp"}, {"t": "p", "r": "p143", "p": "p143", "q": 2.0, "u": "oz"}, {"t": "p", "r": "p149", "p": "p149", "q": 2.0, "u": "oz"}, {"t": "p", "r": "p101", "p": "p101", "q": 1.0, "u": "tsp"}], "proc": "1. Colocar la mayonesa en un recipiente para mezclar.\n2. Añadir ajo seco, jugo de limón y cilantrillo picado; mezclar hasta homogéneo.\n3. Refrigerar 30 minutos antes de usar.", "alm": "Refrigeración ≤ 38°F · 5 días · tapado o en botella squeeze. No congelar."},
+ {"id": "r18", "n": "Cebolla Encurtida", "app": "BPT", "equipo": "Estufa", "yield": 48.0, "yu": "oz", "eq": 1.0, "lines": [{"t": "p", "r": "p150", "p": "p150", "q": 64.0, "u": "oz"}, {"t": "p", "r": "p145", "p": "p145", "q": 24.0, "u": "oz"}, {"t": "p", "r": "p120", "p": "p120", "q": 12.0, "u": "oz"}, {"t": "p", "r": "p101", "p": "p101", "q": 2.0, "u": "tsp"}, {"t": "p", "r": "p151", "p": "p151", "q": 2.0, "u": "ea"}, {"t": "p", "r": "p152", "p": "p152", "q": 0.5, "u": "tsp"}], "proc": "1. Calentar vinagre, azúcar y sal a fuego medio.\n2. No hervir. Solo disolver el azúcar (2–3 minutos).\n3. Retirar del calor y añadir laurel y pimienta.\n4. Añadir el brine a las cebollas en julienne.\n5. Cubrir y dejar reposar 30 minutos.\n6. Refrigerar antes de usar.", "alm": "Refrigeración ≤ 38°F · 10 días · mantener sumergida en líquido. Mejor sabor después de 24 horas."},
+ {"id": "r19", "n": "Ensalada de Huevo", "app": "Power Drop", "equipo": "Procesador", "yield": 36.0, "yu": "oz", "eq": 1.0, "lines": [{"t": "p", "r": "p153", "p": "p153", "q": 12.0, "u": "ea"}, {"t": "p", "r": "p148", "p": "p148", "q": 8.0, "u": "oz"}, {"t": "r", "r": "r18", "q": 3.0, "u": "oz"}, {"t": "p", "r": "p143", "p": "p143", "q": 1.0, "u": "oz"}, {"t": "p", "r": "p154", "p": "p154", "q": 2.0, "u": "oz"}, {"t": "p", "r": "p155", "p": "p155", "q": 0.5, "u": "tsp"}, {"t": "p", "r": "p149", "p": "p149", "q": 1.0, "u": "tbsp"}, {"t": "p", "r": "p101", "p": "p101", "q": 0.5, "u": "tsp"}], "proc": "1. Hervir los huevos 10 minutos.\n2. Transferir a baño de hielo por 5 minutos.\n3. Pelar y picar los huevos.\n4. Mezclar con mayonesa, cebolla encurtida picada, cilantrillo, pimiento morrón picado y pimentón.\n5. Ajustar el sazón con jugo de limón (o el jugo de las cebollas) y sal.\n6. Mezclar suavemente.\n7. Refrigerar 60 minutos antes de usar.", "alm": "Refrigeración ≤ 38°F · 3 días · mantener tapado. No congelar."},
+ {"id": "r20", "n": "Sundried Tomato Pesto", "app": "Seasonal", "equipo": "Procesador", "yield": 32.0, "yu": "oz", "eq": 1.0, "lines": [{"t": "p", "r": "p156", "p": "p156", "q": 20.0, "u": "oz"}, {"t": "p", "r": "p157", "p": "p157", "q": 6.0, "u": "oz"}, {"t": "p", "r": "p158", "p": "p158", "q": 2.0, "u": "oz"}, {"t": "p", "r": "p159", "p": "p159", "q": 2.0, "u": "oz"}, {"t": "p", "r": "p160", "p": "p160", "q": 2.0, "u": "oz"}, {"t": "p", "r": "p100", "p": "p100", "q": 1.0, "u": "tbsp"}, {"t": "p", "r": "p161", "p": "p161", "q": 1.0, "u": "tbsp"}, {"t": "p", "r": "p101", "p": "p101", "q": 0.5, "u": "tsp"}], "proc": "1. Colocar los sundried tomatoes en el procesador.\n2. Añadir aceite de oliva, perejil o albahaca, jugo de limón amarillo, queso parmesano, ajo seco, miel y sal.\n3. Procesar hasta obtener una mezcla uniforme.\n4. Detener y raspar los lados si es necesario.\n5. Procesar nuevamente hasta lograr la textura deseada.\n6. Probar y ajustar sal o limón si hace falta.\n7. Refrigerar antes de usar.", "alm": "Recipiente con tapa. Nevera hasta 7 días. No congelar."},
+ {"id": "r21", "n": "Chutney de Pimiento Morrón", "app": "Seasonal", "equipo": "N/A", "yield": 32.0, "yu": "oz", "eq": 1.0, "lines": [{"t": "p", "r": "p162", "p": "p162", "q": 20.0, "u": "oz"}, {"t": "p", "r": "p163", "p": "p163", "q": 2.0, "u": "oz"}, {"t": "p", "r": "p157", "p": "p157", "q": 6.0, "u": "oz"}, {"t": "p", "r": "p164", "p": "p164", "q": 2.0, "u": "oz"}, {"t": "p", "r": "p159", "p": "p159", "q": 2.0, "u": "oz"}, {"t": "p", "r": "p100", "p": "p100", "q": 1.0, "u": "tbsp"}, {"t": "p", "r": "p161", "p": "p161", "q": 1.0, "u": "tbsp"}, {"t": "p", "r": "p101", "p": "p101", "q": 0.5, "u": "tsp"}], "proc": "1. Colocar el pimiento morrón picado, cebolla lila, perejil, jugo de limón amarillo, ajo seco, miel y sal en un bowl.\n2. Mezclar hasta integrar todos los ingredientes.\n3. Añadir el aceite de oliva poco a poco mientras mezcla.\n4. Probar y ajustar sal o limón si hace falta.\n5. Refrigerar antes de usar para que los sabores se integren.", "alm": "Recipiente con tapa. Nevera hasta 5 días. Mezclar antes de usar."},
+ {"id": "r22", "n": "Adobo de la Casa", "app": "Varios", "equipo": "N/A", "yield": 22.0, "yu": "oz", "eq": 1.0, "lines": [{"t": "p", "r": "p101", "p": "p101", "q": 16.0, "u": "oz"}, {"t": "p", "r": "p100", "p": "p100", "q": 2.5, "u": "oz"}, {"t": "p", "r": "p146", "p": "p146", "q": 1.5, "u": "oz"}, {"t": "p", "r": "p155", "p": "p155", "q": 2.0, "u": "oz"}, {"t": "p", "r": "p165", "p": "p165", "q": 2.0, "u": "tbsp"}, {"t": "p", "r": "p120", "p": "p120", "q": 1.0, "u": "tbsp"}], "proc": "", "alm": ""},
+],
+cats:[{"n": "Bebidas calientes", "min": 15, "max": 25}, {"n": "Bebidas frías", "min": 15, "max": 25}, {"n": "Sándwiches", "min": 25, "max": 35}, {"n": "Empanadas", "min": 25, "max": 38}, {"n": "Bites", "min": 25, "max": 35}, {"n": "Sweets", "min": 20, "max": 32}, {"n": "Kids", "min": 25, "max": 35}],
+dishes:[
+ {"id": "d1", "n": "Simple Drop", "cat": "Sándwiches", "tam": "", "pNow": 7.75, "pNew": 7.75, "lines": [{"t": "p", "r": "p1", "p": "p1", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p2", "p": "p2", "q": 2.0, "u": "oz"}, {"t": "p", "r": "p3", "p": "p3", "q": 0.75, "u": "oz"}, {"t": "r", "r": "r15", "q": 1.0, "u": "oz"}, {"t": "p", "r": "p4", "p": "p4", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p5", "p": "p5", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p6", "p": "p6", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p7", "p": "p7", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p9", "p": "p9", "q": 1.0, "u": "ea"}]},
+ {"id": "d2", "n": "Melty Moo", "cat": "Sándwiches", "tam": "", "pNow": 8.5, "pNew": 8.5, "lines": [{"t": "p", "r": "p10", "p": "p10", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p11", "p": "p11", "q": 2.0, "u": "oz"}, {"t": "p", "r": "p12", "p": "p12", "q": 2.0, "u": "oz"}, {"t": "r", "r": "r16", "q": 1.0, "u": "oz"}, {"t": "p", "r": "p4", "p": "p4", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p5", "p": "p5", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p6", "p": "p6", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p7", "p": "p7", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p9", "p": "p9", "q": 1.0, "u": "ea"}]},
+ {"id": "d3", "n": "Mamma Mia", "cat": "Sándwiches", "tam": "", "pNow": 13.5, "pNew": 13.5, "lines": [{"t": "p", "r": "p13", "p": "p13", "q": 1.0, "u": "ea"}, {"t": "r", "r": "r20", "q": 1.5, "u": "oz"}, {"t": "p", "r": "p14", "p": "p14", "q": 1.0, "u": "oz"}, {"t": "p", "r": "p15", "p": "p15", "q": 2.0, "u": "oz"}, {"t": "p", "r": "p16", "p": "p16", "q": 0.5, "u": "oz"}, {"t": "p", "r": "p17", "p": "p17", "q": 1.0, "u": "tbsp"}, {"t": "p", "r": "p4", "p": "p4", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p5", "p": "p5", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p6", "p": "p6", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p7", "p": "p7", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p9", "p": "p9", "q": 1.0, "u": "ea"}]},
+ {"id": "d4", "n": "BPT", "cat": "Sándwiches", "tam": "", "pNow": 11.0, "pNew": 11.0, "lines": [{"t": "p", "r": "p10", "p": "p10", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p18", "p": "p18", "q": 1.0, "u": "oz"}, {"t": "p", "r": "p19", "p": "p19", "q": 1.0, "u": "oz"}, {"t": "p", "r": "p20", "p": "p20", "q": 0.5, "u": "oz"}, {"t": "p", "r": "p21", "p": "p21", "q": 1.5, "u": "oz"}, {"t": "r", "r": "r17", "q": 1.0, "u": "oz"}, {"t": "r", "r": "r18", "q": 1.0, "u": "oz"}, {"t": "p", "r": "p4", "p": "p4", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p5", "p": "p5", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p6", "p": "p6", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p7", "p": "p7", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p9", "p": "p9", "q": 1.0, "u": "ea"}]},
+ {"id": "d5", "n": "Power Drop", "cat": "Sándwiches", "tam": "", "pNow": 9.25, "pNew": 9.25, "lines": [{"t": "p", "r": "p1", "p": "p1", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p22", "p": "p22", "q": 1.5, "u": "oz"}, {"t": "r", "r": "r19", "q": 3.0, "u": "oz"}, {"t": "p", "r": "p21", "p": "p21", "q": 0.75, "u": "oz"}, {"t": "p", "r": "p23", "p": "p23", "q": 1.0, "u": "oz"}, {"t": "p", "r": "p4", "p": "p4", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p5", "p": "p5", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p6", "p": "p6", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p7", "p": "p7", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p9", "p": "p9", "q": 1.0, "u": "ea"}]},
+ {"id": "d6", "n": "Verde Luz", "cat": "Sándwiches", "tam": "", "pNow": 9.75, "pNew": 9.75, "lines": [{"t": "p", "r": "p13", "p": "p13", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p24", "p": "p24", "q": 2.0, "u": "oz"}, {"t": "p", "r": "p25", "p": "p25", "q": 2.0, "u": "oz"}, {"t": "p", "r": "p26", "p": "p26", "q": 1.0, "u": "oz"}, {"t": "p", "r": "p27", "p": "p27", "q": 1.0, "u": "oz"}, {"t": "p", "r": "p28", "p": "p28", "q": 1.0, "u": "oz"}, {"t": "p", "r": "p29", "p": "p29", "q": 1.0, "u": "oz"}, {"t": "p", "r": "p17", "p": "p17", "q": 1.0, "u": "tbsp"}, {"t": "p", "r": "p4", "p": "p4", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p5", "p": "p5", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p6", "p": "p6", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p7", "p": "p7", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p9", "p": "p9", "q": 1.0, "u": "ea"}]},
+ {"id": "d7", "n": "Seasonal Drop", "cat": "Sándwiches", "tam": "", "pNow": 11.0, "pNew": 11.0, "lines": [{"t": "p", "r": "p10", "p": "p10", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p30", "p": "p30", "q": 3.0, "u": "oz"}, {"t": "p", "r": "p31", "p": "p31", "q": 1.5, "u": "oz"}, {"t": "r", "r": "r21", "q": 1.0, "u": "oz"}, {"t": "r", "r": "r17", "q": 1.0, "u": "oz"}, {"t": "p", "r": "p16", "p": "p16", "q": 0.5, "u": "oz"}, {"t": "p", "r": "p4", "p": "p4", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p5", "p": "p5", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p6", "p": "p6", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p7", "p": "p7", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p9", "p": "p9", "q": 1.0, "u": "ea"}]},
+ {"id": "d8", "n": "Verde Luz (Croissant)", "cat": "Sándwiches", "tam": "", "pNow": 8.75, "pNew": 8.75, "lines": [{"t": "p", "r": "p32", "p": "p32", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p24", "p": "p24", "q": 1.5, "u": "oz"}, {"t": "p", "r": "p25", "p": "p25", "q": 1.5, "u": "oz"}, {"t": "p", "r": "p26", "p": "p26", "q": 0.5, "u": "oz"}, {"t": "p", "r": "p27", "p": "p27", "q": 0.5, "u": "oz"}, {"t": "p", "r": "p28", "p": "p28", "q": 0.75, "u": "oz"}, {"t": "p", "r": "p29", "p": "p29", "q": 1.0, "u": "oz"}, {"t": "p", "r": "p17", "p": "p17", "q": 1.0, "u": "tbsp"}, {"t": "p", "r": "p4", "p": "p4", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p5", "p": "p5", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p6", "p": "p6", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p7", "p": "p7", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 3.0, "u": "ea"}, {"t": "p", "r": "p33", "p": "p33", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p9", "p": "p9", "q": 1.0, "u": "ea"}]},
+ {"id": "d9", "n": "Simple Drop (Croissant)", "cat": "Sándwiches", "tam": "", "pNow": 6.75, "pNew": 6.75, "lines": [{"t": "p", "r": "p32", "p": "p32", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p2", "p": "p2", "q": 2.0, "u": "oz"}, {"t": "p", "r": "p3", "p": "p3", "q": 0.75, "u": "oz"}, {"t": "r", "r": "r15", "q": 0.5, "u": "oz"}, {"t": "p", "r": "p4", "p": "p4", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p5", "p": "p5", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p6", "p": "p6", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p7", "p": "p7", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 3.0, "u": "ea"}, {"t": "p", "r": "p33", "p": "p33", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p9", "p": "p9", "q": 1.0, "u": "ea"}]},
+ {"id": "d10", "n": "BPT (Croissant)", "cat": "Sándwiches", "tam": "", "pNow": 9.75, "pNew": 9.75, "lines": [{"t": "p", "r": "p32", "p": "p32", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p18", "p": "p18", "q": 1.0, "u": "oz"}, {"t": "p", "r": "p22", "p": "p22", "q": 1.0, "u": "oz"}, {"t": "p", "r": "p20", "p": "p20", "q": 0.5, "u": "oz"}, {"t": "p", "r": "p21", "p": "p21", "q": 0.75, "u": "oz"}, {"t": "r", "r": "r17", "q": 1.0, "u": "oz"}, {"t": "r", "r": "r18", "q": 0.5, "u": "oz"}, {"t": "p", "r": "p4", "p": "p4", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p5", "p": "p5", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p6", "p": "p6", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p7", "p": "p7", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 3.0, "u": "ea"}, {"t": "p", "r": "p33", "p": "p33", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p9", "p": "p9", "q": 1.0, "u": "ea"}]},
+ {"id": "d11", "n": "Espresso (Sencillo)", "cat": "Bebidas calientes", "tam": "", "pNow": 1.5, "pNew": 1.5, "lines": [{"t": "p", "r": "p34", "p": "p34", "q": 9.0, "u": "g"}, {"t": "p", "r": "p35", "p": "p35", "q": 2.0, "u": "ea"}, {"t": "p", "r": "p36", "p": "p36", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p37", "p": "p37", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p38", "p": "p38", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}]},
+ {"id": "d12", "n": "Espresso (Doble)", "cat": "Bebidas calientes", "tam": "", "pNow": 2.75, "pNew": 2.75, "lines": [{"t": "p", "r": "p34", "p": "p34", "q": 18.5, "u": "g"}, {"t": "p", "r": "p35", "p": "p35", "q": 2.0, "u": "ea"}, {"t": "p", "r": "p36", "p": "p36", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p37", "p": "p37", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p38", "p": "p38", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}]},
+ {"id": "d13", "n": "Cortadito (Sencillo)", "cat": "Bebidas calientes", "tam": "", "pNow": 1.75, "pNew": 1.75, "lines": [{"t": "p", "r": "p34", "p": "p34", "q": 9.0, "u": "g"}, {"t": "p", "r": "p39", "p": "p39", "q": 2.0, "u": "oz"}, {"t": "p", "r": "p35", "p": "p35", "q": 2.0, "u": "ea"}, {"t": "p", "r": "p36", "p": "p36", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p37", "p": "p37", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p38", "p": "p38", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}]},
+ {"id": "d14", "n": "Cortadito (Doble)", "cat": "Bebidas calientes", "tam": "", "pNow": 2.5, "pNew": 2.5, "lines": [{"t": "p", "r": "p34", "p": "p34", "q": 18.0, "u": "g"}, {"t": "p", "r": "p39", "p": "p39", "q": 2.0, "u": "oz"}, {"t": "p", "r": "p35", "p": "p35", "q": 2.0, "u": "ea"}, {"t": "p", "r": "p40", "p": "p40", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p41", "p": "p41", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p38", "p": "p38", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}]},
+ {"id": "d15", "n": "Americano (6 oz)", "cat": "Bebidas calientes", "tam": "", "pNow": 2.0, "pNew": 2.0, "lines": [{"t": "p", "r": "p34", "p": "p34", "q": 9.0, "u": "g"}, {"t": "p", "r": "p42", "p": "p42", "q": 5.0, "u": "oz"}, {"t": "p", "r": "p35", "p": "p35", "q": 2.0, "u": "ea"}, {"t": "p", "r": "p40", "p": "p40", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p41", "p": "p41", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p38", "p": "p38", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}]},
+ {"id": "d16", "n": "Americano (8 oz)", "cat": "Bebidas calientes", "tam": "", "pNow": 2.75, "pNew": 2.75, "lines": [{"t": "p", "r": "p34", "p": "p34", "q": 18.0, "u": "g"}, {"t": "p", "r": "p42", "p": "p42", "q": 6.0, "u": "oz"}, {"t": "p", "r": "p35", "p": "p35", "q": 2.0, "u": "ea"}, {"t": "p", "r": "p43", "p": "p43", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p44", "p": "p44", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p38", "p": "p38", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}]},
+ {"id": "d17", "n": "Americano (12 oz)", "cat": "Bebidas calientes", "tam": "", "pNow": 3.25, "pNew": 3.25, "lines": [{"t": "p", "r": "p34", "p": "p34", "q": 18.0, "u": "g"}, {"t": "p", "r": "p42", "p": "p42", "q": 10.0, "u": "oz"}, {"t": "p", "r": "p35", "p": "p35", "q": 2.0, "u": "ea"}, {"t": "p", "r": "p45", "p": "p45", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p46", "p": "p46", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p38", "p": "p38", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}]},
+ {"id": "d18", "n": "Latte (6 oz)", "cat": "Bebidas calientes", "tam": "", "pNow": 2.5, "pNew": 2.5, "lines": [{"t": "p", "r": "p34", "p": "p34", "q": 9.0, "u": "g"}, {"t": "p", "r": "p39", "p": "p39", "q": 5.0, "u": "oz"}, {"t": "p", "r": "p35", "p": "p35", "q": 2.0, "u": "ea"}, {"t": "p", "r": "p40", "p": "p40", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p41", "p": "p41", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p38", "p": "p38", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}]},
+ {"id": "d19", "n": "Latte (8 oz)", "cat": "Bebidas calientes", "tam": "", "pNow": 3.5, "pNew": 3.5, "lines": [{"t": "p", "r": "p34", "p": "p34", "q": 18.0, "u": "g"}, {"t": "p", "r": "p39", "p": "p39", "q": 6.0, "u": "oz"}, {"t": "p", "r": "p35", "p": "p35", "q": 2.0, "u": "ea"}, {"t": "p", "r": "p43", "p": "p43", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p44", "p": "p44", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p38", "p": "p38", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}]},
+ {"id": "d20", "n": "Latte (12 oz)", "cat": "Bebidas calientes", "tam": "", "pNow": 4.25, "pNew": 4.25, "lines": [{"t": "p", "r": "p34", "p": "p34", "q": 18.0, "u": "g"}, {"t": "p", "r": "p39", "p": "p39", "q": 10.0, "u": "oz"}, {"t": "p", "r": "p35", "p": "p35", "q": 2.0, "u": "ea"}, {"t": "p", "r": "p45", "p": "p45", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p46", "p": "p46", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p38", "p": "p38", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}]},
+ {"id": "d21", "n": "Moccachino (6 oz)", "cat": "Bebidas calientes", "tam": "", "pNow": 3.5, "pNew": 3.5, "lines": [{"t": "p", "r": "p34", "p": "p34", "q": 9.0, "u": "g"}, {"t": "p", "r": "p39", "p": "p39", "q": 5.0, "u": "oz"}, {"t": "p", "r": "p47", "p": "p47", "q": 0.5, "u": "oz"}, {"t": "p", "r": "p35", "p": "p35", "q": 2.0, "u": "ea"}, {"t": "p", "r": "p40", "p": "p40", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p41", "p": "p41", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p38", "p": "p38", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}]},
+ {"id": "d22", "n": "Moccachino (8 oz)", "cat": "Bebidas calientes", "tam": "", "pNow": 3.75, "pNew": 3.75, "lines": [{"t": "p", "r": "p34", "p": "p34", "q": 18.0, "u": "g"}, {"t": "p", "r": "p39", "p": "p39", "q": 6.0, "u": "oz"}, {"t": "p", "r": "p47", "p": "p47", "q": 0.5, "u": "oz"}, {"t": "p", "r": "p35", "p": "p35", "q": 2.0, "u": "ea"}, {"t": "p", "r": "p43", "p": "p43", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p44", "p": "p44", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p38", "p": "p38", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}]},
+ {"id": "d23", "n": "Moccachino (12 oz)", "cat": "Bebidas calientes", "tam": "", "pNow": 4.75, "pNew": 4.75, "lines": [{"t": "p", "r": "p34", "p": "p34", "q": 18.0, "u": "g"}, {"t": "p", "r": "p39", "p": "p39", "q": 10.0, "u": "oz"}, {"t": "p", "r": "p47", "p": "p47", "q": 1.0, "u": "oz"}, {"t": "p", "r": "p35", "p": "p35", "q": 2.0, "u": "ea"}, {"t": "p", "r": "p45", "p": "p45", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p46", "p": "p46", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p38", "p": "p38", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}]},
+ {"id": "d24", "n": "Cappuccino (6 oz)", "cat": "Bebidas calientes", "tam": "", "pNow": 2.5, "pNew": 2.5, "lines": [{"t": "p", "r": "p34", "p": "p34", "q": 9.0, "u": "g"}, {"t": "p", "r": "p39", "p": "p39", "q": 4.0, "u": "oz"}, {"t": "p", "r": "p48", "p": "p48", "q": 0.5, "u": "oz"}, {"t": "p", "r": "p35", "p": "p35", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p40", "p": "p40", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p41", "p": "p41", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p38", "p": "p38", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}]},
+ {"id": "d25", "n": "Cappuccino (8 oz)", "cat": "Bebidas calientes", "tam": "", "pNow": 3.5, "pNew": 3.5, "lines": [{"t": "p", "r": "p34", "p": "p34", "q": 18.0, "u": "g"}, {"t": "p", "r": "p39", "p": "p39", "q": 5.0, "u": "oz"}, {"t": "p", "r": "p35", "p": "p35", "q": 2.0, "u": "ea"}, {"t": "p", "r": "p43", "p": "p43", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p44", "p": "p44", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p38", "p": "p38", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}]},
+ {"id": "d26", "n": "Cappuccino (12 oz)", "cat": "Bebidas calientes", "tam": "", "pNow": 4.25, "pNew": 4.25, "lines": [{"t": "p", "r": "p34", "p": "p34", "q": 18.0, "u": "g"}, {"t": "p", "r": "p39", "p": "p39", "q": 8.0, "u": "oz"}, {"t": "p", "r": "p35", "p": "p35", "q": 2.0, "u": "ea"}, {"t": "p", "r": "p45", "p": "p45", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p46", "p": "p46", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p38", "p": "p38", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}]},
+ {"id": "d27", "n": "Flat White (6 oz)", "cat": "Bebidas calientes", "tam": "", "pNow": 2.75, "pNew": 2.75, "lines": [{"t": "p", "r": "p34", "p": "p34", "q": 18.0, "u": "g"}, {"t": "p", "r": "p39", "p": "p39", "q": 4.0, "u": "oz"}, {"t": "p", "r": "p35", "p": "p35", "q": 2.0, "u": "ea"}, {"t": "p", "r": "p40", "p": "p40", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p41", "p": "p41", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p38", "p": "p38", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}]},
+ {"id": "d28", "n": "Flat White (8 oz)", "cat": "Bebidas calientes", "tam": "", "pNow": 3.75, "pNew": 3.75, "lines": [{"t": "p", "r": "p34", "p": "p34", "q": 18.0, "u": "g"}, {"t": "p", "r": "p39", "p": "p39", "q": 6.0, "u": "oz"}, {"t": "p", "r": "p35", "p": "p35", "q": 2.0, "u": "ea"}, {"t": "p", "r": "p43", "p": "p43", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p44", "p": "p44", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p38", "p": "p38", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}]},
+ {"id": "d29", "n": "Flat White (12 oz)", "cat": "Bebidas calientes", "tam": "", "pNow": 4.25, "pNew": 4.25, "lines": [{"t": "p", "r": "p34", "p": "p34", "q": 18.0, "u": "g"}, {"t": "p", "r": "p39", "p": "p39", "q": 10.0, "u": "oz"}, {"t": "p", "r": "p35", "p": "p35", "q": 2.0, "u": "ea"}, {"t": "p", "r": "p45", "p": "p45", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p46", "p": "p46", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p38", "p": "p38", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}]},
+ {"id": "d30", "n": "Salted Caramel Oat Latte (6 oz)", "cat": "Bebidas calientes", "tam": "", "pNow": 3.5, "pNew": 3.5, "lines": [{"t": "p", "r": "p34", "p": "p34", "q": 9.0, "u": "g"}, {"t": "p", "r": "p49", "p": "p49", "q": 4.0, "u": "oz"}, {"t": "p", "r": "p50", "p": "p50", "q": 1.0, "u": "oz"}, {"t": "p", "r": "p48", "p": "p48", "q": 0.5, "u": "oz"}, {"t": "p", "r": "p40", "p": "p40", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p41", "p": "p41", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p38", "p": "p38", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}]},
+ {"id": "d31", "n": "Salted Caramel Oat Latte (8 oz)", "cat": "Bebidas calientes", "tam": "", "pNow": 4.5, "pNew": 4.5, "lines": [{"t": "p", "r": "p34", "p": "p34", "q": 18.0, "u": "g"}, {"t": "p", "r": "p49", "p": "p49", "q": 5.0, "u": "oz"}, {"t": "p", "r": "p51", "p": "p51", "q": 2.0, "u": "oz"}, {"t": "p", "r": "p48", "p": "p48", "q": 0.5, "u": "oz"}, {"t": "p", "r": "p43", "p": "p43", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p44", "p": "p44", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p38", "p": "p38", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}]},
+ {"id": "d32", "n": "Salted Caramel Oat Latte (12 oz)", "cat": "Bebidas calientes", "tam": "", "pNow": 5.25, "pNew": 5.25, "lines": [{"t": "p", "r": "p34", "p": "p34", "q": 27.0, "u": "g"}, {"t": "p", "r": "p49", "p": "p49", "q": 8.0, "u": "oz"}, {"t": "p", "r": "p51", "p": "p51", "q": 2.0, "u": "oz"}, {"t": "p", "r": "p48", "p": "p48", "q": 0.5, "u": "oz"}, {"t": "p", "r": "p45", "p": "p45", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p46", "p": "p46", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p38", "p": "p38", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}]},
+ {"id": "d33", "n": "Matcha Latte (6 oz)", "cat": "Bebidas calientes", "tam": "", "pNow": 4.0, "pNew": 4.0, "lines": [{"t": "r", "r": "r10", "q": 1.0, "u": "oz"}, {"t": "p", "r": "p39", "p": "p39", "q": 5.0, "u": "oz"}, {"t": "p", "r": "p35", "p": "p35", "q": 2.0, "u": "ea"}, {"t": "p", "r": "p40", "p": "p40", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p41", "p": "p41", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p38", "p": "p38", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}]},
+ {"id": "d34", "n": "Matcha Latte (8 oz)", "cat": "Bebidas calientes", "tam": "", "pNow": 4.5, "pNew": 4.5, "lines": [{"t": "r", "r": "r10", "q": 1.5, "u": "oz"}, {"t": "p", "r": "p39", "p": "p39", "q": 7.0, "u": "oz"}, {"t": "p", "r": "p35", "p": "p35", "q": 2.0, "u": "ea"}, {"t": "p", "r": "p43", "p": "p43", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p44", "p": "p44", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p38", "p": "p38", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}]},
+ {"id": "d35", "n": "Matcha Latte (12 oz)", "cat": "Bebidas calientes", "tam": "", "pNow": 6.0, "pNew": 6.0, "lines": [{"t": "r", "r": "r10", "q": 2.0, "u": "oz"}, {"t": "p", "r": "p39", "p": "p39", "q": 11.0, "u": "oz"}, {"t": "p", "r": "p35", "p": "p35", "q": 2.0, "u": "ea"}, {"t": "p", "r": "p45", "p": "p45", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p46", "p": "p46", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p38", "p": "p38", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}]},
+ {"id": "d36", "n": "Chai Latte (8 oz)", "cat": "Bebidas calientes", "tam": "", "pNow": 3.75, "pNew": 3.75, "lines": [{"t": "p", "r": "p52", "p": "p52", "q": 1.0, "u": "oz"}, {"t": "p", "r": "p39", "p": "p39", "q": 6.0, "u": "oz"}, {"t": "p", "r": "p35", "p": "p35", "q": 2.0, "u": "ea"}, {"t": "p", "r": "p53", "p": "p53", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p54", "p": "p54", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}]},
+ {"id": "d37", "n": "Chai Latte (12 oz)", "cat": "Bebidas calientes", "tam": "", "pNow": 5.0, "pNew": 5.0, "lines": [{"t": "p", "r": "p52", "p": "p52", "q": 1.5, "u": "oz"}, {"t": "p", "r": "p39", "p": "p39", "q": 8.0, "u": "oz"}, {"t": "p", "r": "p35", "p": "p35", "q": 2.0, "u": "ea"}, {"t": "p", "r": "p55", "p": "p55", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p54", "p": "p54", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}]},
+ {"id": "d38", "n": "Iced Americano (12 oz)", "cat": "Bebidas frías", "tam": "", "pNow": 3.5, "pNew": 3.5, "lines": [{"t": "p", "r": "p34", "p": "p34", "q": 18.0, "u": "g"}, {"t": "p", "r": "p42", "p": "p42", "q": 4.0, "u": "oz"}, {"t": "p", "r": "p56", "p": "p56", "q": 4.0, "u": "oz"}, {"t": "p", "r": "p35", "p": "p35", "q": 2.0, "u": "ea"}, {"t": "p", "r": "p57", "p": "p57", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p54", "p": "p54", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}]},
+ {"id": "d39", "n": "Iced Americano (16 oz)", "cat": "Bebidas frías", "tam": "", "pNow": 4.25, "pNew": 4.25, "lines": [{"t": "p", "r": "p34", "p": "p34", "q": 27.0, "u": "g"}, {"t": "p", "r": "p42", "p": "p42", "q": 6.0, "u": "oz"}, {"t": "p", "r": "p56", "p": "p56", "q": 6.0, "u": "oz"}, {"t": "p", "r": "p35", "p": "p35", "q": 2.0, "u": "ea"}, {"t": "p", "r": "p58", "p": "p58", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p54", "p": "p54", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}]},
+ {"id": "d40", "n": "Iced Latte (12 oz)", "cat": "Bebidas frías", "tam": "", "pNow": 4.25, "pNew": 4.25, "lines": [{"t": "p", "r": "p34", "p": "p34", "q": 18.0, "u": "g"}, {"t": "p", "r": "p39", "p": "p39", "q": 4.0, "u": "oz"}, {"t": "p", "r": "p56", "p": "p56", "q": 4.0, "u": "oz"}, {"t": "p", "r": "p35", "p": "p35", "q": 2.0, "u": "ea"}, {"t": "p", "r": "p57", "p": "p57", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p54", "p": "p54", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}]},
+ {"id": "d41", "n": "Iced Latte (16 oz)", "cat": "Bebidas frías", "tam": "", "pNow": 5.0, "pNew": 5.0, "lines": [{"t": "p", "r": "p34", "p": "p34", "q": 27.0, "u": "g"}, {"t": "p", "r": "p39", "p": "p39", "q": 6.0, "u": "oz"}, {"t": "p", "r": "p56", "p": "p56", "q": 6.0, "u": "oz"}, {"t": "p", "r": "p35", "p": "p35", "q": 2.0, "u": "ea"}, {"t": "p", "r": "p58", "p": "p58", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p54", "p": "p54", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}]},
+ {"id": "d42", "n": "Iced Matcha Latte (12 oz)", "cat": "Bebidas frías", "tam": "", "pNow": 6.5, "pNew": 6.5, "lines": [{"t": "r", "r": "r10", "q": 1.5, "u": "oz"}, {"t": "p", "r": "p39", "p": "p39", "q": 4.0, "u": "oz"}, {"t": "p", "r": "p56", "p": "p56", "q": 4.0, "u": "oz"}, {"t": "p", "r": "p35", "p": "p35", "q": 2.0, "u": "ea"}, {"t": "p", "r": "p57", "p": "p57", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p54", "p": "p54", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}]},
+ {"id": "d43", "n": "Iced Matcha Latte (16 oz)", "cat": "Bebidas frías", "tam": "", "pNow": 7.5, "pNew": 7.5, "lines": [{"t": "r", "r": "r10", "q": 2.0, "u": "oz"}, {"t": "p", "r": "p39", "p": "p39", "q": 6.0, "u": "oz"}, {"t": "p", "r": "p56", "p": "p56", "q": 6.0, "u": "oz"}, {"t": "p", "r": "p35", "p": "p35", "q": 2.0, "u": "ea"}, {"t": "p", "r": "p58", "p": "p58", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p54", "p": "p54", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}]},
+ {"id": "d44", "n": "Iced Drop Matcha (12 oz)", "cat": "Bebidas frías", "tam": "", "pNow": 7.5, "pNew": 7.5, "lines": [{"t": "r", "r": "r10", "q": 1.5, "u": "oz"}, {"t": "p", "r": "p39", "p": "p39", "q": 3.0, "u": "oz"}, {"t": "p", "r": "p56", "p": "p56", "q": 4.0, "u": "oz"}, {"t": "r", "r": "r11", "q": 1.5, "u": "oz"}, {"t": "p", "r": "p57", "p": "p57", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p54", "p": "p54", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}]},
+ {"id": "d45", "n": "Iced Drop Matcha (16 oz)", "cat": "Bebidas frías", "tam": "", "pNow": 8.5, "pNew": 8.5, "lines": [{"t": "r", "r": "r10", "q": 2.0, "u": "oz"}, {"t": "p", "r": "p39", "p": "p39", "q": 5.0, "u": "oz"}, {"t": "p", "r": "p56", "p": "p56", "q": 6.0, "u": "oz"}, {"t": "r", "r": "r11", "q": 1.5, "u": "oz"}, {"t": "p", "r": "p58", "p": "p58", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p54", "p": "p54", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}]},
+ {"id": "d46", "n": "Iced Salted Caramel Oat Latte (12 oz)", "cat": "Bebidas frías", "tam": "", "pNow": 5.5, "pNew": 5.5, "lines": [{"t": "p", "r": "p34", "p": "p34", "q": 18.0, "u": "g"}, {"t": "p", "r": "p49", "p": "p49", "q": 4.0, "u": "oz"}, {"t": "p", "r": "p56", "p": "p56", "q": 4.0, "u": "oz"}, {"t": "p", "r": "p51", "p": "p51", "q": 1.0, "u": "oz"}, {"t": "p", "r": "p57", "p": "p57", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p38", "p": "p38", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}]},
+ {"id": "d47", "n": "Iced Salted Caramel Oat Latte (16 oz)", "cat": "Bebidas frías", "tam": "", "pNow": 6.5, "pNew": 6.5, "lines": [{"t": "p", "r": "p34", "p": "p34", "q": 27.0, "u": "g"}, {"t": "p", "r": "p49", "p": "p49", "q": 6.0, "u": "oz"}, {"t": "p", "r": "p56", "p": "p56", "q": 6.0, "u": "oz"}, {"t": "p", "r": "p51", "p": "p51", "q": 1.0, "u": "oz"}, {"t": "p", "r": "p58", "p": "p58", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p38", "p": "p38", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}]},
+ {"id": "d48", "n": "Iced Chai Latte (12 oz)", "cat": "Bebidas frías", "tam": "", "pNow": 3.75, "pNew": 3.75, "lines": [{"t": "p", "r": "p52", "p": "p52", "q": 1.0, "u": "oz"}, {"t": "p", "r": "p39", "p": "p39", "q": 6.0, "u": "oz"}, {"t": "p", "r": "p56", "p": "p56", "q": 6.0, "u": "oz"}, {"t": "p", "r": "p35", "p": "p35", "q": 2.0, "u": "ea"}, {"t": "p", "r": "p57", "p": "p57", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p54", "p": "p54", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}]},
+ {"id": "d49", "n": "Iced Chai Latte (16 oz)", "cat": "Bebidas frías", "tam": "", "pNow": 6.0, "pNew": 6.0, "lines": [{"t": "p", "r": "p52", "p": "p52", "q": 1.0, "u": "oz"}, {"t": "p", "r": "p39", "p": "p39", "q": 6.0, "u": "oz"}, {"t": "p", "r": "p56", "p": "p56", "q": 6.0, "u": "oz"}, {"t": "p", "r": "p35", "p": "p35", "q": 2.0, "u": "ea"}, {"t": "p", "r": "p58", "p": "p58", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p54", "p": "p54", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}]},
+ {"id": "d50", "n": "Fruit Refresher (16 oz)", "cat": "Bebidas frías", "tam": "", "pNow": 6.5, "pNew": 6.5, "lines": [{"t": "p", "r": "p59", "p": "p59", "q": 2.0, "u": "oz"}, {"t": "p", "r": "p60", "p": "p60", "q": 2.0, "u": "oz"}, {"t": "p", "r": "p61", "p": "p61", "q": 2.0, "u": "oz"}, {"t": "p", "r": "p62", "p": "p62", "q": 2.0, "u": "oz"}, {"t": "p", "r": "p56", "p": "p56", "q": 6.0, "u": "oz"}, {"t": "p", "r": "p58", "p": "p58", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p54", "p": "p54", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}]},
+ {"id": "d51", "n": "Fruit Refresher (12 oz) - sin hielo", "cat": "Bebidas frías", "tam": "", "pNow": 8.0, "pNew": 8.0, "lines": [{"t": "p", "r": "p59", "p": "p59", "q": 3.0, "u": "oz"}, {"t": "p", "r": "p60", "p": "p60", "q": 3.0, "u": "oz"}, {"t": "p", "r": "p61", "p": "p61", "q": 3.0, "u": "oz"}, {"t": "p", "r": "p62", "p": "p62", "q": 3.0, "u": "oz"}, {"t": "p", "r": "p58", "p": "p58", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p54", "p": "p54", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}]},
+ {"id": "d52", "n": "Jugo de China (16 oz)", "cat": "Bebidas frías", "tam": "", "pNow": 5.75, "pNew": 5.75, "lines": [{"t": "r", "r": "r6", "q": 7.0, "u": "oz"}, {"t": "p", "r": "p56", "p": "p56", "q": 7.0, "u": "oz"}, {"t": "p", "r": "p58", "p": "p58", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p54", "p": "p54", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}]},
+ {"id": "d53", "n": "Jugo de China (12 oz)", "cat": "Bebidas frías", "tam": "", "pNow": 5.5, "pNew": 5.5, "lines": [{"t": "r", "r": "r6", "q": 6.0, "u": "oz"}, {"t": "p", "r": "p56", "p": "p56", "q": 4.0, "u": "oz"}, {"t": "p", "r": "p57", "p": "p57", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p54", "p": "p54", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}]},
+ {"id": "d54", "n": "Jugo de China (12 oz) - comprado", "cat": "Bebidas frías", "tam": "", "pNow": 5.5, "pNew": 5.5, "lines": [{"t": "p", "r": "p63", "p": "p63", "q": 6.0, "u": "oz"}, {"t": "p", "r": "p56", "p": "p56", "q": 4.0, "u": "oz"}, {"t": "p", "r": "p57", "p": "p57", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p54", "p": "p54", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}]},
+ {"id": "d55", "n": "Green Juice (16 oz)", "cat": "Bebidas frías", "tam": "", "pNow": 6.75, "pNew": 6.75, "lines": [{"t": "r", "r": "r5", "q": 7.0, "u": "oz"}, {"t": "p", "r": "p56", "p": "p56", "q": 7.0, "u": "oz"}, {"t": "p", "r": "p58", "p": "p58", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p54", "p": "p54", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}]},
+ {"id": "d56", "n": "Ginger Drop (16 oz)", "cat": "Bebidas frías", "tam": "", "pNow": 4.5, "pNew": 4.5, "lines": [{"t": "r", "r": "r4", "q": 7.0, "u": "oz"}, {"t": "p", "r": "p56", "p": "p56", "q": 7.0, "u": "oz"}, {"t": "p", "r": "p58", "p": "p58", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p54", "p": "p54", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}]},
+ {"id": "d57", "n": "Agua mineral (Perrier)", "cat": "Bebidas frías", "tam": "", "pNow": 3.0, "pNew": 3.0, "lines": [{"t": "p", "r": "p64", "p": "p64", "q": 1.0, "u": "ea"}]},
+ {"id": "d58", "n": "Agua de coco (Nutra Coco)", "cat": "Bebidas frías", "tam": "", "pNow": 2.75, "pNew": 2.75, "lines": [{"t": "p", "r": "p65", "p": "p65", "q": 1.0, "u": "ea"}]},
+ {"id": "d59", "n": "Empanadas 1041 Gastro", "cat": "Bites", "tam": "", "pNow": 3.75, "pNew": 3.75, "lines": [{"t": "p", "r": "p66", "p": "p66", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p67", "p": "p67", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 2.0, "u": "ea"}]},
+ {"id": "d60", "n": "Egg Bites", "cat": "Bites", "tam": "", "pNow": 3.5, "pNew": 3.5, "lines": [{"t": "r", "r": "r14", "q": 2.0, "u": "ea"}, {"t": "p", "r": "p67", "p": "p67", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p6", "p": "p6", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 2.0, "u": "ea"}]},
+ {"id": "d61", "n": "Crema del Día", "cat": "Bites", "tam": "", "pNow": 3.25, "pNew": 3.25, "lines": [{"t": "r", "r": "r13", "q": 7.0, "u": "oz"}, {"t": "p", "r": "p68", "p": "p68", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p69", "p": "p69", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p70", "p": "p70", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 2.0, "u": "ea"}]},
+ {"id": "d62", "n": "Soup of the Day", "cat": "Bites", "tam": "", "pNow": 5.0, "pNew": 5.0, "lines": [{"t": "p", "r": "p71", "p": "p71", "q": 7.0, "u": "oz"}, {"t": "p", "r": "p68", "p": "p68", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p69", "p": "p69", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p70", "p": "p70", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 2.0, "u": "ea"}]},
+ {"id": "d63", "n": "Empanada Revoltillo", "cat": "Empanadas", "tam": "", "pNow": 4.25, "pNew": 4.25, "lines": [{"t": "p", "r": "p72", "p": "p72", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p73", "p": "p73", "q": 0.75, "u": "ea"}, {"t": "p", "r": "p74", "p": "p74", "q": 0.5, "u": "oz"}, {"t": "p", "r": "p75", "p": "p75", "q": 0.5, "u": "oz"}, {"t": "p", "r": "p76", "p": "p76", "q": 0.5, "u": "ea"}, {"t": "p", "r": "p77", "p": "p77", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 2.0, "u": "ea"}]},
+ {"id": "d64", "n": "Empanada Cerdo", "cat": "Empanadas", "tam": "", "pNow": 4.25, "pNew": 4.25, "lines": [{"t": "p", "r": "p72", "p": "p72", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p78", "p": "p78", "q": 1.0, "u": "oz"}, {"t": "p", "r": "p79", "p": "p79", "q": 0.25, "u": "oz"}, {"t": "p", "r": "p80", "p": "p80", "q": 0.25, "u": "oz"}, {"t": "p", "r": "p81", "p": "p81", "q": 0.5, "u": "oz"}, {"t": "p", "r": "p77", "p": "p77", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 2.0, "u": "ea"}]},
+ {"id": "d65", "n": "Empanada Matcha/Fresa", "cat": "Empanadas", "tam": "", "pNow": 4.25, "pNew": 4.25, "lines": [{"t": "p", "r": "p72", "p": "p72", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p82", "p": "p82", "q": 1.5, "u": "oz"}, {"t": "p", "r": "p83", "p": "p83", "q": 1.0, "u": "tsp"}, {"t": "p", "r": "p84", "p": "p84", "q": 1.0, "u": "oz"}, {"t": "p", "r": "p85", "p": "p85", "q": 0.5, "u": "oz"}, {"t": "p", "r": "p77", "p": "p77", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 2.0, "u": "ea"}]},
+ {"id": "d66", "n": "Ballester (JQ, Espinaca, Carne, Pollo)", "cat": "Empanadas", "tam": "", "pNow": 3.5, "pNew": 3.5, "lines": [{"t": "p", "r": "p66", "p": "p66", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p77", "p": "p77", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 2.0, "u": "ea"}]},
+ {"id": "d67", "n": "1041 Gastro", "cat": "Empanadas", "tam": "", "pNow": 3.75, "pNew": 3.75, "lines": [{"t": "p", "r": "p66", "p": "p66", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p77", "p": "p77", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 2.0, "u": "ea"}]},
+ {"id": "d68", "n": "Cookies", "cat": "Sweets", "tam": "", "pNow": 3.75, "pNew": 3.75, "lines": [{"t": "p", "r": "p86", "p": "p86", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p67", "p": "p67", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 2.0, "u": "ea"}]},
+ {"id": "d69", "n": "Croissant", "cat": "Sweets", "tam": "", "pNow": 4.5, "pNew": 4.5, "lines": [{"t": "p", "r": "p32", "p": "p32", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p87", "p": "p87", "q": 3.0, "u": "oz"}, {"t": "p", "r": "p4", "p": "p4", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p6", "p": "p6", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p7", "p": "p7", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 2.0, "u": "ea"}]},
+ {"id": "d70", "n": "Muffins", "cat": "Sweets", "tam": "", "pNow": 3.0, "pNew": 3.0, "lines": [{"t": "p", "r": "p88", "p": "p88", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p89", "p": "p89", "q": 2.0, "u": "sqft"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}]},
+ {"id": "d71", "n": "Brownies", "cat": "Sweets", "tam": "", "pNow": 3.0, "pNew": 3.0, "lines": [{"t": "p", "r": "p90", "p": "p90", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p89", "p": "p89", "q": 2.0, "u": "sqft"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}]},
+ {"id": "d72", "n": "Grilled Cheese", "cat": "Kids", "tam": "", "pNow": 5.0, "pNew": 5.0, "lines": [{"t": "p", "r": "p91", "p": "p91", "q": 3.0, "u": "ea"}, {"t": "p", "r": "p92", "p": "p92", "q": 1.5, "u": "ea"}, {"t": "p", "r": "p93", "p": "p93", "q": 2.0, "u": "tsp"}, {"t": "p", "r": "p4", "p": "p4", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p5", "p": "p5", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p9", "p": "p9", "q": 1.0, "u": "ea"}]},
+ {"id": "d73", "n": "French Toast Sticks", "cat": "Kids", "tam": "", "pNow": 5.0, "pNew": 5.0, "lines": [{"t": "p", "r": "p91", "p": "p91", "q": 2.0, "u": "ea"}, {"t": "r", "r": "r3", "q": 2.0, "u": "oz"}, {"t": "p", "r": "p94", "p": "p94", "q": 2.0, "u": "oz"}, {"t": "p", "r": "p4", "p": "p4", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p95", "p": "p95", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p96", "p": "p96", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p5", "p": "p5", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p6", "p": "p6", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p7", "p": "p7", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p9", "p": "p9", "q": 1.0, "u": "ea"}]},
+]};
+
+var products, recipes, dishes, cats, curDish, curRec;
+function loadSeed(){
+  products=JSON.parse(JSON.stringify(SEED.products));
+  recipes =JSON.parse(JSON.stringify(SEED.recipes));
+  dishes  =JSON.parse(JSON.stringify(SEED.dishes));
+  cats    =JSON.parse(JSON.stringify(SEED.cats));
+  curDish=dishes[0]&&dishes[0].id; curRec=recipes[0]&&recipes[0].id; invIdx=0; invLog=[];
+}
+loadSeed();
+function P(id){for(var i=0;i<products.length;i++)if(products[i].id===id)return products[i]}
+function R(id){for(var i=0;i<recipes.length;i++)if(recipes[i].id===id)return recipes[i]}
+function D(id){for(var i=0;i<dishes.length;i++)if(dishes[i].id===id)return dishes[i]}
+function byName(a,b){return a.n.localeCompare(b.n,'es')}
+
+/* ============ cálculo ============ */
+var _recGuard=[];
+function recCost(rid){
+  var r=R(rid), tot=0;
+  if(!r) return {total:0, perUnit:0};
+  if(_recGuard.indexOf(rid)>=0) return {total:0, perUnit:0};  /* receta circular */
+  _recGuard.push(rid);
+  r.lines.forEach(function(l){
+    if(l.t==='r'){ var c=lineInfo(l); if(!c.bad) tot+=c.v; return }
+    var p=P(l.t==='p'?l.r:l.p); if(!p) return;
+    var c2=convert(l.q,l.u,p.u,p.eq);
+    if(c2!==null&&p.qty>0) tot+=c2/p.qty*p.price;});
+  _recGuard.pop();
+  return {total:tot, perUnit:r.yield>0?tot/r.yield:0};
+}
+function lineInfo(l){
+  if(l.t==='p'){
+    var p=P(l.r);
+    if(!p) return {name:'(producto borrado)',isRec:false,pack:'—',packCost:0,v:0,bad:true};
+    var c=convert(l.q,l.u,p.u,p.eq);
+    return {name:p.n,isRec:false,pack:p.qty.toLocaleString()+' '+LBL[p.u],packCost:p.price,
+      v:(c===null||p.qty<=0)?0:c/p.qty*p.price, bad:c===null};
+  }
+  var r=R(l.r);
+  if(!r) return {name:'(receta borrada)',isRec:true,pack:'—',packCost:0,v:0,bad:true};
+  var rc=recCost(l.r), cc=convert(l.q,l.u,r.yu,r.eq);
+  return {name:r.n,isRec:true,pack:r.yield+' '+LBL[r.yu],packCost:rc.total,
+    v:cc===null?0:cc*rc.perUnit, bad:cc===null};
+}
+function dishCost(d){var s=0;d.lines.forEach(function(l){s+=lineInfo(l).v});return s}
+function fcPct(c,p){return p>0?c/p*100:0}
+function mkPct(c,p){return c>0?p/c*100:0}
+function CAT(n){for(var i=0;i<cats.length;i++)if(cats[i].n===n)return cats[i];
+  return {n:n,min:25,max:32}}
+function fcState(v,catName){var c=CAT(catName);
+  return (v>=c.min&&v<=c.max)?'ok':(v<c.min?'warn':'bad')}
+function rangeTxt(catName){var c=CAT(catName);return c.min+'–'+c.max+'%'}
+function unitsFor(l){
+  var fams;
+  if(l.t==='p'){var p=P(l.r); if(!p) return ['oz'];
+    fams=[famOf(p.u)]; if(p.eq) fams.push(famOf(p.u)==='peso'?'vol':'peso');}
+  else {var r=R(l.r); if(!r) return ['ozfl'];
+    fams=[famOf(r.yu)]; if(r.eq) fams.push(famOf(r.yu)==='peso'?'vol':'peso');}
+  var out=[]; fams.forEach(function(f){for(var u in FAM[f]) out.push(u)});
+  return out;
+}
+function unitSel(l,cur,attr){
+  var us=unitsFor(l), h='<select '+attr+' aria-label="Unidad">';
+  if(us.indexOf(cur)<0) us=us.concat([cur]);
+  us.forEach(function(u){h+='<option value="'+u+'"'+(u===cur?' selected':'')+'>'+LBL[u]+'</option>'});
+  return h+'</select>';
+}
+
+/* ============ combobox ============ */
+var comboOpen=null;
+function combo(id,label,items,code,nuevoCode){
+  var h='<div class="combo" id="'+id+'"><button type="button" data-combo="'+id+'">'+label+'</button>'+
+    '<div class="pop" hidden><input type="text" placeholder="Buscar…" aria-label="Buscar"><div class="opts">';
+  if(nuevoCode){
+    h+='<div class="opt nuevo" data-t="nuevo producto crear añadir" data-code="'+esc(nuevoCode)+'" '+
+       'style="color:var(--verde);font-weight:700;border:1px dashed var(--verde);margin-bottom:6px">'+
+       '+ Crear un producto nuevo<small style="color:var(--tx2);font-weight:500">'+
+       'Se añade al catálogo maestro y queda en esta línea</small></div>';
+  }
+  items.forEach(function(it){
+    h+='<div class="opt" data-t="'+esc(it.t.toLowerCase())+'" data-code="'+esc(code.replace(/%v%/g,it.v))+'">'+
+       esc(it.t)+(it.s?'<small>'+esc(it.s)+'</small>':'')+'</div>';
+  });
+  return h+'</div><div class="none" hidden>Nada con ese nombre.</div></div></div>';
+}
+function openCombo(id){
+  closeCombo();
+  var el=document.getElementById(id); if(!el)return;
+  el.querySelector('.pop').hidden=false;
+  var q=el.querySelector('input'); q.value=''; filterCombo(el); q.focus(); comboOpen=id;
+}
+function closeCombo(){
+  if(!comboOpen)return;
+  var el=document.getElementById(comboOpen); if(el) el.querySelector('.pop').hidden=true;
+  comboOpen=null;
+}
+function filterCombo(el){
+  var q=el.querySelector('input').value.toLowerCase().trim(), n=0;
+  el.querySelectorAll('.opt').forEach(function(o){
+    var show=!q||o.dataset.t.indexOf(q)>=0; o.hidden=!show; if(show)n++;});
+  el.querySelector('.none').hidden=n>0;
+}
+
+/* ============ resumen ============ */
+/* reparte el costo de un plato entre productos, atravesando las recetas */
+function recPerUnitByProduct(rid){
+  var r=R(rid), m={};
+  r.lines.forEach(function(l){
+    var p=P(l.p); if(!p) return;
+    var c=convert(l.q,l.u,p.u,p.eq);
+    if(c===null||p.qty<=0) return;
+    m[l.p]=(m[l.p]||0)+(c/p.qty*p.price)/(r.yield>0?r.yield:1);
+  });
+  return m;
+}
+function costByProduct(){
+  var m={};
+  dishes.forEach(function(d){
+    d.lines.forEach(function(l){
+      if(l.t==='p'){ var inf=lineInfo(l); if(!inf.bad) m[l.r]=(m[l.r]||0)+inf.v; }
+      else {
+        var r=R(l.r), f=convert(l.q,l.u,r.yu,r.eq); if(f===null) return;
+        var per=recPerUnitByProduct(l.r);
+        for(var pid in per) m[pid]=(m[pid]||0)+per[pid]*f;
+      }
+    });
+  });
+  return m;
+}
+function menuTotals(){
+  var cost=0, now=0, nw=0, fueraNow=0, fueraNew=0;
+  dishes.forEach(function(d){
+    var c=dishCost(d); cost+=c; now+=d.pNow; nw+=d.pNew;
+    if(fcState(fcPct(c,d.pNow),d.cat)!=='ok') fueraNow++;
+    if(fcState(fcPct(c,d.pNew),d.cat)!=='ok') fueraNew++;
+  });
+  return {cost:cost, now:now, nw:nw, fueraNow:fueraNow, fueraNew:fueraNew};
+}
+function barColorFor(s){
+  return s==='ok'?'var(--verde)':(s==='bad'?'var(--naranja)':'var(--dorado)');
+}
+function renderResumen(){
+  var t=menuTotals();
+
+  /* el food cost del menú NO incluye las categorías de reventa (meta alta):
+     ahí no se cocina nada, se revende producto y el margen se mide distinto. */
+  var reventa=cats.filter(function(c){return c.min>=40}).map(function(c){return c.n});
+  var cc=0, pp=0, nItems=0;
+  dishes.forEach(function(d){ if(reventa.indexOf(d.cat)<0){ cc+=dishCost(d); pp+=d.pNow; nItems++ } });
+  var fcNow=fcPct(cc,pp);
+
+  document.getElementById('heroes').innerHTML=
+   '<div class="hero"><div class="k">Food cost del menú</div>'+
+     '<div class="v">'+fcNow.toFixed(1)+'%</div>'+
+     '<div class="s">'+nItems+' ítems de cocina y barra, por precio de lista.'+
+     (reventa.length?'<br><b style="color:var(--tx)">No incluye '+esc(reventa.join(' ni '))+'</b>'+
+        ': es reventa de producto y su margen se mide aparte.':'')+'</div></div>'+
+   '<div class="hero"><div class="k">Fuera de meta</div>'+
+     '<div class="v" style="color:'+(t.fueraNow?'var(--naranja)':'var(--verde)')+'">'+t.fueraNow+'</div>'+
+     '<div class="s">'+(t.fueraNow
+        ? 'Con los precios sugeridos bajan a '+t.fueraNew+'.'
+        : 'Todo el menú está dentro de su meta.')+'</div></div>'+
+   '<div class="hero"><div class="k">Ganancia del ajuste</div>'+
+     '<div class="v" style="color:var(--verde)">'+money(t.nw-t.now)+'</div>'+
+     '<div class="s">Por cada ronda completa del menú, si aplicas los precios sugeridos.</div></div>'+
+   '<div class="hero"><div class="k">Catálogo</div>'+
+     '<div class="v">'+products.length+'</div>'+
+     '<div class="s">productos · '+recipes.length+' recetas · '+dishes.length+' ítems</div></div>';
+
+  /* --- food cost por categoría --- */
+  var maxX=Math.max(70, Math.ceil(Math.max.apply(null, cats.map(function(c){return c.max}))/10)*10+10);
+  document.getElementById('catRows').innerHTML=cats.map(function(cat){
+    var inCat=dishes.filter(function(d){return d.cat===cat.n});
+    if(!inCat.length) return '';
+    var cc=0, pp=0, fuera=0;
+    inCat.forEach(function(d){var c=dishCost(d); cc+=c; pp+=d.pNow;
+      if(fcState(fcPct(c,d.pNow),cat.n)!=='ok') fuera++;});
+    var v=fcPct(cc,pp), st=fcState(v,cat.n);
+    return '<div class="row"><div class="nm">'+esc(cat.n)+
+      '<small>'+inCat.length+' ítems'+(fuera?' · '+fuera+' fuera':'')+'</small></div>'+
+      '<div class="track" role="img" aria-label="'+esc(cat.n)+': '+v.toFixed(1)+'%, meta '+cat.min+' a '+cat.max+' por ciento">'+
+        '<div class="band" style="left:'+(cat.min/maxX*100)+'%;width:'+((cat.max-cat.min)/maxX*100)+'%"></div>'+
+        '<div class="barv" style="width:'+Math.min(v/maxX*100,100)+'%;background:'+barColorFor(st)+'"></div>'+
+      '</div><div class="val" style="color:'+barColorFor(st)+'">'+v.toFixed(1)+'%</div></div>';
+  }).join('');
+  document.getElementById('catNota').innerHTML = reventa.length
+    ? 'Cada categoría se mide contra su propia meta. <b>'+esc(reventa.join(' y '))+
+      '</b> aparece aquí para que lo veas, pero no entra en el food cost del menú de arriba.'
+    : '';
+
+  /* --- lo que hay que atender --- */
+  var malos=dishes.map(function(d){
+    var c=dishCost(d), v=fcPct(c,d.pNow), cat=CAT(d.cat);
+    var exceso = v>cat.max ? v-cat.max : (v<cat.min ? cat.min-v : 0);
+    return {d:d,c:c,v:v,st:fcState(v,d.cat),exceso:exceso};
+  }).filter(function(x){return x.st!=='ok'})
+    .sort(function(a,b){ if(a.st!==b.st) return a.st==='bad'?-1:1; return b.exceso-a.exceso});
+
+  document.getElementById('alertCount').textContent = malos.length
+    ? malos.length+' de '+dishes.length+' ítems están fuera de su meta.'
+    : 'Nada fuera de meta ahora mismo.';
+  document.getElementById('alertas').innerHTML = malos.length
+    ? malos.slice(0,8).map(function(x){
+        var sube=x.d.pNew-x.d.pNow;
+        return '<div class="alerta"><div class="nm" style="min-width:0">'+
+          '<b>'+esc(x.d.n)+'</b><small style="display:block;font-size:11.5px;color:var(--tx2)">'+
+          esc(x.d.cat)+' · cuesta '+money(x.c)+' y se vende a '+money(x.d.pNow)+'</small></div>'+
+          '<span class="pill '+x.st+'">'+x.v.toFixed(1)+'%</span>'+
+          '<span class="tiny" style="white-space:nowrap;color:var(--tx2)">'+
+            (Math.abs(sube)<0.005 ? 'sin sugerencia'
+              : 'a '+money(x.d.pNew)+' → '+fcPct(x.c,x.d.pNew).toFixed(1)+'%')+'</span></div>';
+      }).join('') + (malos.length>8
+        ? '<p class="tiny muted" style="margin:12px 0 0">Y '+(malos.length-8)+' más en la pestaña Menú.</p>' : '')
+    : '<div class="empty"><div class="big">Todo en meta</div>'+
+      '<div class="tiny">Ningún ítem se salió del rango de su categoría.</div></div>';
+
+  /* --- dónde está el costo --- */
+  var m=costByProduct(), arr=[];
+  for(var pid in m){ var p=P(pid); if(p) arr.push({p:p,v:m[pid]}); }
+  arr.sort(function(a,b){return b.v-a.v});
+  var tot=arr.reduce(function(s,x){return s+x.v},0) || 1;
+  var top=arr.slice(0,8), maxV=top.length?top[0].v:1;
+  document.getElementById('costRows').innerHTML=top.map(function(x){
+    return '<div class="row"><div class="nm">'+esc(x.p.n)+
+      '<small>'+esc(x.p.sup)+'</small></div>'+
+      '<div class="track" role="img" aria-label="'+esc(x.p.n)+': '+(x.v/tot*100).toFixed(1)+' por ciento del costo">'+
+        '<div class="barv" style="width:'+(x.v/maxV*100)+'%;background:var(--verde)"></div></div>'+
+      '<div class="val">'+(x.v/tot*100).toFixed(1)+'%</div></div>';
+  }).join('');
+
+  /* --- recetas y su alcance --- */
+  var rr=recipes.map(function(r){
+    var usan=dishes.filter(function(d){return d.lines.some(function(l){return l.t==='r'&&l.r===r.id})});
+    return {r:r, n:usan.length, c:recCost(r.id)};
+  }).sort(function(a,b){return b.n-a.n});
+  var maxN=Math.max.apply(null, rr.map(function(x){return x.n})) || 1;
+  document.getElementById('recRows').innerHTML=rr.map(function(x){
+    return '<div class="row"><div class="nm">'+esc(x.r.n)+
+      '<small>'+cents(x.c.perUnit)+' por '+LBL[x.r.yu]+'</small></div>'+
+      '<div class="track" role="img" aria-label="'+esc(x.r.n)+': la usan '+x.n+' ítems">'+
+        '<div class="barv" style="width:'+(x.n/maxN*100)+'%;background:var(--azul)"></div></div>'+
+      '<div class="val">'+x.n+(x.n===1?' ítem':' ítems')+'</div></div>';
+  }).join('');
+}
+
+/* ============ platos ============ */
+function renderDishList(){
+  var g={}, order=[];
+  cats.forEach(function(c){ order.push(c.n) });
+  dishes.forEach(function(d){ if(!g[d.cat]){g[d.cat]=[]; if(order.indexOf(d.cat)<0) order.push(d.cat)}
+    g[d.cat].push(d)});
+  order=order.filter(function(c){return g[c]});
+  var h='';
+  order.forEach(function(cat){
+    h+='<div class="sechd">'+esc(cat)+'</div>';
+    g[cat].forEach(function(d){
+      var c=dishCost(d), a=fcPct(c,d.pNow), b=fcPct(c,d.pNew);
+      h+='<button class="li" aria-current="'+(d.id===curDish)+'" data-dish="'+d.id+'">'+esc(d.n)+
+         '<small>'+money(c)+' · '+a.toFixed(1)+'% → '+b.toFixed(1)+'%</small></button>';
+    });
+  });
+  document.getElementById('dishList').innerHTML=h;
+}
+function renderDish(){
+  var d=D(curDish);
+  if(!d){
+    document.getElementById('dishName').textContent='No hay platos';
+    document.getElementById('dishBody').innerHTML=
+      '<tr><td colspan="7"><div class="empty"><div class="big">El menú está vacío</div>'+
+      '<div class="tiny">Créalo con «+ Nuevo plato».</div></div></td></tr>';
+    document.getElementById('stats').innerHTML='';
+    document.getElementById('dishList').innerHTML='';
+    return;
+  }
+  document.getElementById('dishName').textContent=d.n;
+  document.getElementById('dishCat').textContent=d.cat;
+  document.getElementById('dishTam').textContent=d.tam||'';
+  document.getElementById('catMin').value=CAT(d.cat).min;
+  document.getElementById('catMax').value=CAT(d.cat).max;
+  document.getElementById('pNow').value=d.pNow.toFixed(2);
+  document.getElementById('pNew').value=d.pNew.toFixed(2);
+  var h='';
+  d.lines.forEach(function(l,i){
+    var info=lineInfo(l), items;
+    if(l.t==='p') items=products.slice().sort(byName).map(function(p){return {v:p.id,t:p.n,s:p.sup}});
+    else items=recipes.slice().sort(byName).map(function(r){return {v:r.id,t:r.n,s:'rinde '+r.yield+' '+LBL[r.yu]}});
+    var lab=esc(info.name)+(info.isRec?' <span class="pill rec">receta</span>':'');
+    h+='<tr>'+
+      '<td>'+combo('cb'+i,lab,items,"setLine("+i+",'r','%v%')",
+        l.t==='p'?"crearProductoEn('dish',"+i+")":null)+'</td>'+
+      '<td class="n"><input type="number" step="any" value="'+l.q+'" data-act="lineQ" data-i="'+i+'" aria-label="Porción"></td>'+
+      '<td>'+unitSel(l,l.u,'data-act="lineU" data-i="'+i+'"')+'</td>'+
+      '<td class="n calc">'+info.pack+'</td>'+
+      '<td class="n calc">'+money(info.packCost)+'</td>'+
+      '<td class="n '+(info.bad?'flagtx':'cost')+'">'+(info.bad?'falta equivalencia':cents(info.v))+'</td>'+
+      '<td><button class="btn x" data-act="lineDel" data-i="'+i+'" aria-label="Quitar">✕</button></td></tr>';
+  });
+  document.getElementById('dishBody').innerHTML = h ||
+    '<tr><td colspan="7"><div class="empty"><div class="big">Este plato no tiene ingredientes</div>'+
+    '<div class="tiny">Añádelos con los botones de abajo.</div></div></td></tr>';
+
+  var c=dishCost(d), a=fcPct(c,d.pNow), b=fcPct(c,d.pNew), sa=fcState(a,d.cat), sb=fcState(b,d.cat);
+  function barColor(s){return s==='ok'?'var(--verde)':(s==='bad'?'var(--naranja)':'var(--dorado)')}
+  document.getElementById('stats').innerHTML=
+   '<div class="stat"><div class="k">Costo del plato</div><div class="v">'+money(c)+'</div>'+
+     '<div class="s">'+d.lines.length+' líneas</div></div>'+
+   '<div class="stat '+(sa==='ok'?'good':(sa==='bad'?'flag':''))+'"><div class="k">Food cost actual</div>'+
+     '<div class="v">'+a.toFixed(2)+'%</div><div class="s">a '+money(d.pNow)+' · markup '+mkPct(c,d.pNow).toFixed(0)+'%</div>'+
+     '<div class="meter"><i style="width:'+Math.min(a/50*100,100)+'%;background:'+barColor(sa)+'"></i>'+
+     '<u style="left:50%"></u><u style="left:64%"></u></div></div>'+
+   '<div class="stat prop"><div class="k">Food cost sugerido</div><div class="v">'+b.toFixed(2)+'%</div>'+
+     '<div class="s">a '+money(d.pNew)+' · '+(sb==='ok'?'dentro de la meta '+rangeTxt(d.cat):
+       (b>CAT(d.cat).max?'sobre la meta '+rangeTxt(d.cat):'bajo la meta '+rangeTxt(d.cat)))+'</div>'+
+     '<div class="meter"><i style="width:'+Math.min(b/50*100,100)+'%;background:'+barColor(sb)+'"></i>'+
+     '<u style="left:50%"></u><u style="left:64%"></u></div></div>'+
+   '<div class="stat"><div class="k">Ganancia por plato</div><div class="v">'+money(d.pNew-c)+'</div>'+
+     '<div class="s">hoy '+money(d.pNow-c)+' · sube '+money(d.pNew-d.pNow)+'</div></div>';
+  renderDishList();
+}
+function setLine(i,k,v){
+  var d=D(curDish);
+  if(k==='r'){ closeCombo(); d.lines[i].r=v;
+    var need=unitsFor(d.lines[i]); if(need.indexOf(d.lines[i].u)<0) d.lines[i].u=need[0];
+  } else d.lines[i][k]= (k==='q')?(parseFloat(v)||0):v;
+  renderAll();
+}
+
+/* ============ menú ============ */
+function renderMenu(){
+  var tc=0,to=0,tn=0,h='';
+  cats.forEach(function(cat){
+    var inCat=dishes.filter(function(d){return d.cat===cat.n});
+    if(!inCat.length) return;
+    h+='<tr class="grp"><td colspan="6">'+esc(cat.n)+'</td>'+
+       '<td class="n" style="text-transform:none;letter-spacing:0">meta '+cat.min+'–'+cat.max+'%</td>'+
+       '<td></td></tr>';
+    inCat.forEach(function(d){
+      var c=dishCost(d), a=fcPct(c,d.pNow), b=fcPct(c,d.pNew), diff=d.pNew-d.pNow;
+      tc+=c; to+=d.pNow; tn+=d.pNew;
+      h+='<tr><td><b>'+esc(d.n)+'</b><br><span class="tiny muted">'+esc(d.tam||'')+'</span></td>'+
+        '<td class="n cost">'+money(c)+'</td><td class="n">'+money(d.pNow)+'</td>'+
+        '<td class="n"><span class="pill '+fcState(a,d.cat)+'">'+a.toFixed(1)+'%</span></td>'+
+        '<td class="n"><b>'+money(d.pNew)+'</b></td>'+
+        '<td class="n"><span class="pill '+fcState(b,d.cat)+'">'+b.toFixed(1)+'%</span></td>'+
+        '<td class="n '+(diff>0?'gain':(diff<0?'up':''))+'">'+
+          (Math.abs(diff)<0.005?'—':(diff>0?'+':'−')+money(Math.abs(diff)))+'</td>'+
+        '<td><button class="btn x" data-act="delDish" data-id="'+d.id+'" aria-label="Borrar '+
+          esc(d.n)+'">✕</button></td></tr>';
+    });
+  });
+  document.getElementById('menuBody').innerHTML=h;
+  document.getElementById('menuFoot').innerHTML=
+    '<tr style="border-top:2px solid var(--tx2)"><td><b>'+dishes.length+' platos</b></td>'+
+    '<td class="n cost">'+money(tc)+'</td><td class="n">'+money(to)+'</td>'+
+    '<td class="n"><span class="pill q">'+fcPct(tc,to).toFixed(1)+'%</span></td>'+
+    '<td class="n"><b>'+money(tn)+'</b></td>'+
+    '<td class="n"><span class="pill q">'+fcPct(tc,tn).toFixed(1)+'%</span></td>'+
+    '<td class="n gain">+'+money(tn-to)+'</td><td></td></tr>';
+}
+
+/* ============ recetas ============ */
+function renderRecList(){
+  var h='<div class="sechd">Recetas</div>';
+  recipes.slice().sort(byName).forEach(function(r){
+    var c=recCost(r.id);
+    h+='<button class="li" aria-current="'+(r.id===curRec)+'" data-rec="'+r.id+'">'+esc(r.n)+
+       '<small>'+money(c.total)+' · '+cents(c.perUnit)+'/'+LBL[r.yu]+'</small></button>';
+  });
+  document.getElementById('recList').innerHTML=h;
+}
+function renderRec(){
+  var r=R(curRec);
+  if(!r){
+    document.getElementById('recName').textContent='No hay recetas';
+    document.getElementById('recBody').innerHTML=
+      '<tr><td colspan="7"><div class="empty"><div class="big">Todavía no hay recetas</div>'+
+      '<div class="tiny">Créala con «+ Nueva receta».</div></div></td></tr>';
+    document.getElementById('recStats').innerHTML='';
+    document.getElementById('recList').innerHTML='';
+    document.getElementById('recUsed').innerHTML='';
+    document.getElementById('recProc').textContent='';
+    document.getElementById('recAlm').textContent='';
+    return;
+  }
+  document.getElementById('recName').textContent=r.n;
+  document.getElementById('recYield').value=r.yield;
+  var uh='';
+  ['peso','vol','ea'].forEach(function(f){for(var u in FAM[f]){
+    uh+='<option value="'+u+'"'+(u===r.yu?' selected':'')+'>'+LBL[u]+'</option>'}});
+  document.getElementById('recYieldU').innerHTML=uh;
+  var h='';
+  r.lines.forEach(function(l,i){
+    var inf=lineInfo(l);
+    var items=products.slice().sort(byName).map(function(x){return {v:x.id,t:x.n,s:x.sup}});
+    h+='<tr><td>'+combo('rb'+i,esc(inf.name)+(inf.isRec?' <span class="pill rec">receta</span>':''),
+        items,"setRec("+i+",'p','%v%')","crearProductoEn('rec',"+i+")")+'</td>'+
+      '<td class="n"><input type="number" step="any" value="'+l.q+'" data-act="recQ" data-i="'+i+'" aria-label="Porción"></td>'+
+      '<td>'+unitSel(l,l.u,'data-act="recU" data-i="'+i+'"')+'</td>'+
+      '<td class="n calc">'+inf.pack+'</td>'+
+      '<td class="n calc">'+money(inf.packCost)+'</td>'+
+      '<td class="n '+(inf.bad?'flagtx':'cost')+'">'+(inf.bad?'falta equivalencia':cents(inf.v))+'</td>'+
+      '<td><button class="btn x" data-act="recDel" data-i="'+i+'" aria-label="Quitar">✕</button></td></tr>';
+  });
+  document.getElementById('recBody').innerHTML = h ||
+    '<tr><td colspan="7"><div class="empty"><div class="big">Esta receta no tiene ingredientes</div>'+
+    '<div class="tiny">Añádelos con el botón de abajo.</div></div></td></tr>';
+  var c=recCost(curRec);
+  document.getElementById('recStats').innerHTML=
+   '<div class="stat"><div class="k">Costo total</div><div class="v">'+money(c.total)+'</div>'+
+     '<div class="s">rinde '+r.yield+' '+LBL[r.yu]+'</div></div>'+
+   '<div class="stat"><div class="k">Costo por '+LBL[r.yu]+'</div><div class="v">'+cents(c.perUnit)+'</div>'+
+     '<div class="s">esto es lo que usan los platos</div></div>'+
+   '<div class="stat"><div class="k">Aplicación</div><div class="v" style="font-size:17px;padding-top:7px">'+
+     esc(r.app)+'</div><div class="s">Equipo: '+esc(r.equipo)+'</div></div>';
+  document.getElementById('recProc').textContent=r.proc;
+  document.getElementById('recAlm').textContent=r.alm;
+  var used=[];
+  dishes.forEach(function(d){ d.lines.forEach(function(l){
+    if(l.t==='r'&&l.r===curRec) used.push({d:d,l:l}) })});
+  document.getElementById('recUsed').innerHTML = used.length
+    ? used.map(function(x){ return '<div class="lead"><b>'+esc(x.d.n)+'</b><span class="muted tiny">'+
+        x.l.q+' '+LBL[x.l.u]+'</span><span class="grow"></span><span class="cost">'+
+        cents(lineInfo(x.l).v)+'</span></div>'}).join('')
+    : '<p class="muted tiny">Ningún plato la usa todavía.</p>';
+  renderRecList();
+}
+function setRec(i,k,v){
+  var r=R(curRec);
+  if(k==='p'){ closeCombo(); r.lines[i].p=v;
+    var need=unitsFor({t:'p',r:v}); if(need.indexOf(r.lines[i].u)<0) r.lines[i].u=need[0];
+  } else r.lines[i][k]= (k==='q')?(parseFloat(v)||0):v;
+  renderAll();
+}
+
+/* ============ productos ============ */
+var pGroup='none', pQuery='';
+function dishesUsing(pid){
+  var out=[];
+  dishes.forEach(function(d){ if(d.lines.some(function(l){return l.t==='p'&&l.r===pid})) out.push(d.n) });
+  recipes.forEach(function(r){
+    if(!r.lines.some(function(l){return l.p===pid})) return;
+    var usedBy=dishes.filter(function(d){return d.lines.some(function(l){return l.t==='r'&&l.r===r.id})});
+    if(usedBy.length) usedBy.forEach(function(d){ out.push(d.n+' (vía '+r.n+')') });
+    else out.push(r.n+' (receta)');
+  });
+  return out.filter(function(v,i,a){return a.indexOf(v)===i});
+}
+function eqLabel(p){
+  if(!p.eq) return '<span class="muted tiny">—</span>';
+  return '<span class="tiny calc">1 '+LBL[p.u]+' = '+(p.eq*6).toFixed(1)+' tsp</span>';
+}
+function prodRow(p){
+  var used=dishesUsing(p.id);
+  var ver = used.length
+    ? '<span class="verwrap"><button class="verbtn" data-ver="'+p.id+'" aria-expanded="false">Ver</button></span>'
+    : '<span class="muted">—</span>';
+  return '<tr><td><b>'+esc(p.n)+'</b></td><td class="muted">'+esc(p.sup)+'</td>'+
+    '<td class="n calc">'+p.qty.toLocaleString()+'</td><td class="muted">'+LBL[p.u]+'</td>'+
+    '<td>'+eqLabel(p)+'</td>'+
+    '<td class="n"><input type="number" step="0.01" value="'+p.price.toFixed(2)+'" data-act="price" data-id="'+
+      p.id+'" aria-label="Precio de '+esc(p.n)+'"></td>'+
+    '<td class="n calc">'+cents(p.price/p.qty)+'</td><td class="n">'+ver+'</td>'+
+    '<td><button class="btn x" data-act="delProd" data-id="'+p.id+'" aria-label="Borrar '+
+      esc(p.n)+'">✕</button></td></tr>';
+}
+function renderProds(){
+  var q=pQuery.toLowerCase().trim();
+  var rows=products.filter(function(p){
+    return !q || p.n.toLowerCase().indexOf(q)>=0 || p.sup.toLowerCase().indexOf(q)>=0;
+  }).sort(byName);
+  document.getElementById('pcount').textContent=rows.length+' de '+products.length+' productos';
+  var h='';
+  if(!rows.length){
+    h='<tr><td colspan="9"><div class="empty"><div class="big">Ningún producto con ese nombre</div>'+
+      '<div class="tiny">Prueba con parte del nombre o con el suplidor.</div></div></td></tr>';
+  } else if(pGroup==='none'){ h=rows.map(prodRow).join('') }
+  else {
+    var g={}, keys=[];
+    rows.forEach(function(p){ var k = pGroup==='sup'?p.sup:p.n.charAt(0).toUpperCase();
+      if(!g[k]){g[k]=[];keys.push(k)} g[k].push(p)});
+    keys.sort(function(a,b){return a.localeCompare(b,'es')});
+    h=keys.map(function(k){
+      return '<tr class="grp"><td colspan="9">'+esc(k)+' · '+g[k].length+'</td></tr>'+g[k].map(prodRow).join('');
+    }).join('');
+  }
+  document.getElementById('prodBody').innerHTML=h;
+}
+function setPrice(pid,v){
+  var before=dishes.map(function(d){return fcPct(dishCost(d),d.pNew)});
+  P(pid).price=parseFloat(v)||0;
+  var moved=[];
+  dishes.forEach(function(d,i){
+    var now=fcPct(dishCost(d),d.pNew);
+    if(Math.abs(now-before[i])>0.004) moved.push(esc(d.n)+': '+before[i].toFixed(2)+'% → <b>'+now.toFixed(2)+'%</b>');
+  });
+  renderAll();
+  if(moved.length) toast('Se recalcularon '+moved.length+' plato'+(moved.length>1?'s':''), moved);
+}
+
+/* ============ facturas (simuladas) ============ */
+var INVOICES=[];
+var invIdx=0, invLog=[], invPend=0, undoStack=[];
+var actStack=[{fecha:'2 de diciembre de 2026', txt:'costeo cargado desde el Excel de Drop Coffee'}];
+function ultimaAct(){ return actStack[actStack.length-1] }
+function textoAct(){
+  var u=ultimaAct();
+  return u ? 'Última actualización: <b>'+esc(u.fecha)+'</b> · '+esc(u.txt)
+           : 'Todavía no se ha subido ninguna factura.';
+}
+function renderFechas(){
+  ['actResumen','actMenu'].forEach(function(id){
+    var e=document.getElementById(id); if(e) e.innerHTML=textoAct();
+  });
+}
+function pickInvoice(nombreArchivo){
+  var f=(nombreArchivo||'').toLowerCase();
+  for(var i=0;i<INVOICES.length;i++){ if(f.indexOf(INVOICES[i].clave)>=0) return i }
+  var i2=invIdx % INVOICES.length; invIdx++; return i2;
+}
+function readInvoice(nombreArchivo){
+  var idx=pickInvoice(nombreArchivo); invPend=idx;
+  var inv=INVOICES[idx];
+  var rows=inv.lines.map(function(l,i){
+    if(!l.id) return '<tr><td colspan="3"><span class="tiny muted">'+esc(l.raw)+'</span><br>'+
+      '<span class="pill warn">producto nuevo</span></td><td class="n"><b>'+money(l.price)+'</b></td>'+
+      '<td class="n muted">—</td><td class="n"><label class="chk"><input type="checkbox" checked> crear</label></td></tr>';
+    var p=P(l.id), diff=l.price-p.price, pct=p.price>0?diff/p.price*100:0;
+    return '<tr><td><b>'+esc(p.n)+'</b><br><span class="tiny muted">'+esc(l.raw)+'</span></td>'+
+      '<td class="n calc">'+l.qty.toLocaleString()+' '+LBL[l.u]+'</td>'+
+      '<td class="n calc">'+money(p.price)+'</td><td class="n"><b>'+money(l.price)+'</b></td>'+
+      '<td class="n '+(diff>0?'up':'gain')+'">'+(diff>0?'+':'')+pct.toFixed(1)+'%</td>'+
+      '<td class="n"><label class="chk"><input type="checkbox" data-i="'+i+'" checked> aplicar</label></td></tr>';
+  }).join('');
+  var supNote = inv.supChange
+    ? '<div class="note" style="margin:0 0 15px"><b>Cambio de suplidor detectado.</b> '+
+      'La factura viene de <b>'+esc(inv.sup)+'</b> y estos productos están guardados con <b>'+
+      esc(inv.supAnterior||'otro suplidor')+'</b>. '+
+      '<label class="chk"><input type="checkbox" id="chgSup" checked> Actualizar el suplidor</label></div>' : '';
+  modal('Factura leída — '+esc(inv.sup),
+    '<p class="tiny muted" style="margin:0 0 13px">Factura '+esc(inv.num)+' · '+esc(inv.date)+' · '+
+      inv.lines.length+' líneas reconocidas'+
+      (nombreArchivo?' · <b>'+esc(nombreArchivo)+'</b>':'')+'</p>'+supNote+
+    '<div class="scroll"><table><thead><tr><th>Producto en la factura</th><th class="n">Cantidad</th>'+
+    '<th class="n">Precio guardado</th><th class="n">Precio en factura</th><th class="n">Cambio</th>'+
+    '<th class="n">Acción</th></tr></thead><tbody>'+rows+'</tbody></table></div>',
+    '<button class="btn" data-act="closeModal">Cancelar</button>'+
+    '<button class="btn p" data-act="applyInv" data-i="'+idx+'">Aplicar cambios</button>');
+}
+function applyInvoice(idx){
+  var inv=INVOICES[idx % INVOICES.length], changes=[], antes=[];
+  var chg=document.getElementById('chgSup');
+  document.querySelectorAll('.modal input[type=checkbox][data-i]').forEach(function(b){
+    if(!b.checked) return;
+    var l=inv.lines[+b.dataset.i], p=P(l.id); if(!p) return;
+    antes.push({id:p.id, price:p.price, sup:p.sup});
+    var old=p.price; p.price=l.price;
+    if(inv.supChange && chg && chg.checked) p.sup=inv.sup;
+    changes.push(esc(p.n)+': '+money(old)+' → <b>'+money(l.price)+'</b>');
+  });
+  if(antes.length){ undoStack.push({num:inv.num, sup:inv.sup, antes:antes});
+    actStack.push({fecha:inv.date, txt:esc(inv.sup)+' · factura '+esc(inv.num)}); }
+  invLog.unshift(esc(inv.num)+' — '+esc(inv.sup)+' · '+changes.length+' producto'+(changes.length!==1?'s':''));
+  closeModal(); renderAll();
+  toast('Factura aplicada', changes.length?changes:['No había nada que cambiar.']);
+}
+function revertInvoice(){
+  var u=undoStack.pop();
+  if(!u){ toast('No hay ninguna factura que revertir'); return }
+  u.antes.forEach(function(a){ var p=P(a.id); if(p){ p.price=a.price; p.sup=a.sup } });
+  invLog.shift(); if(actStack.length>1) actStack.pop();
+  renderAll();
+  toast('Factura revertida',[esc(u.num)+' — '+esc(u.sup)+' · '+u.antes.length+
+    ' producto'+(u.antes.length!==1?'s':'')+' de vuelta a su precio anterior']);
+}
+function renderInvLog(){
+  var e=document.getElementById('invLog'); if(!e) return;
+  e.innerHTML = invLog.length
+    ? invLog.map(function(x){return '<div style="padding:4px 0">🧾 '+x+'</div>'}).join('')
+    : 'Ninguna todavía. Sube una para ver cómo funciona.';
+  var r=document.getElementById('btnRevertir'); if(r) r.disabled=!undoStack.length;
+}
+
+/* ============ exportar ============ */
+function csvCell(s){ s=String(s); return /[",\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s }
+function buildCsv(){
+  var L=[];
+  L.push(['FoodBranding — Costeo de menú','Drop Coffee'].map(csvCell).join(','));
+  L.push('');
+  dishes.forEach(function(d){
+    var c=dishCost(d);
+    L.push([d.cat,d.n].map(csvCell).join(','));
+    L.push(['Ingrediente','Porción','Unidad','Cantidad empaque','Unidad','Costo empaque','Costo en el plato']
+      .map(csvCell).join(','));
+    d.lines.forEach(function(l){
+      var info=lineInfo(l), ref = l.t==='p'?P(l.r):R(l.r);
+      L.push([info.name+(info.isRec?' (receta)':''), l.q, LBL[l.u],
+        l.t==='p'?ref.qty:ref.yield, l.t==='p'?LBL[ref.u]:LBL[ref.yu],
+        info.packCost.toFixed(2), info.v.toFixed(4)].map(csvCell).join(','));
+    });
+    L.push(['','','','','Costo del plato',c.toFixed(2),''].map(csvCell).join(','));
+    L.push(['','','','','Precio actual',d.pNow.toFixed(2),fcPct(c,d.pNow).toFixed(2)+'%'].map(csvCell).join(','));
+    L.push(['','','','','Precio propuesto',d.pNew.toFixed(2),fcPct(c,d.pNew).toFixed(2)+'%'].map(csvCell).join(','));
+    L.push(['','','','','Markup propuesto',mkPct(c,d.pNew).toFixed(0)+'%',''].map(csvCell).join(','));
+    L.push('');
+  });
+  return '﻿'+L.join('\r\n');
+}
+function recetasCsv(){
+  var L=[];
+  L.push(['FoodBranding — Recetas estandarizadas','Drop Coffee'].map(csvCell).join(','));
+  L.push('');
+  recipes.forEach(function(r){
+    var c=recCost(r.id);
+    L.push([r.n].map(csvCell).join(','));
+    L.push(['Aplicación',r.app||'','Equipo',r.equipo||''].map(csvCell).join(','));
+    L.push(['Rendimiento',r.yield+' '+LBL[r.yu],'Costo total',c.total.toFixed(2),
+            'Costo por '+LBL[r.yu],c.perUnit.toFixed(4)].map(csvCell).join(','));
+    L.push(['Ingrediente','Porción','Unidad','Cantidad empaque','Unidad','Costo empaque',
+            'Costo en la receta'].map(csvCell).join(','));
+    r.lines.forEach(function(l){
+      var inf=lineInfo(l);
+      L.push([inf.name+(inf.isRec?' (receta)':''),l.q,LBL[l.u],inf.pack,'',
+              inf.packCost.toFixed(2),inf.bad?'falta equivalencia':inf.v.toFixed(4)]
+             .map(csvCell).join(','));
+    });
+    var usan=dishes.filter(function(d){return d.lines.some(function(l){return l.t==='r'&&l.r===r.id})})
+      .map(function(d){return d.n});
+    L.push(['Se usa en', usan.length?usan.join(' · '):'—'].map(csvCell).join(','));
+    if(r.proc){ L.push(['Procedimiento'].map(csvCell).join(','));
+      r.proc.split('\n').forEach(function(x){ L.push(['',x].map(csvCell).join(',')) }); }
+    if(r.alm){ L.push(['Almacenamiento',r.alm].map(csvCell).join(',')); }
+    L.push('');
+  });
+  return '\ufeff'+L.join('\r\n');
+}
+function leadsCsv(){
+  var L=[['Nombre','Negocio','Correo','Teléfono','Nota','Guardado'].map(csvCell).join(',')];
+  leads.forEach(function(l){
+    L.push([l.nombre||'',l.negocio||'',l.correo||'',l.telefono||'',l.nota||'',l.creado||''].map(csvCell).join(','));
+  });
+  return '﻿'+L.join('\r\n');
+}
+var dl=null;
+function download(filename,data,okMsg){
+  if(!dl){ toast('La descarga no está disponible aquí',
+    ['Abre la página en claude.ai y vuelve a intentarlo.']); return; }
+  dl.save({filename:filename,data:data}).then(function(){ toast(okMsg) })
+    .catch(function(e){
+      if(e&&e.code==='declined') return;
+      toast('No se pudo guardar el archivo',[e&&e.message?esc(e.message):'Intenta de nuevo.']);
+    });
+}
+
+/* ============ crear productos, platos y recetas ============ */
+function nuevoId(pre,lista){
+  var n=1; while(lista.some(function(x){return x.id===pre+n})) n++;
+  return pre+n;
+}
+function campo(id,lbl,tipo,val,extra){
+  return '<div class="field"><label class="lbl" for="'+id+'">'+lbl+'</label>'+
+    '<input id="'+id+'" type="'+tipo+'" value="'+(val===undefined?'':val)+'" '+(extra||'')+'></div>';
+}
+function selUnidades(id,lbl,cur){
+  var h='<div class="field"><label class="lbl" for="'+id+'">'+lbl+'</label><select id="'+id+'">';
+  ['peso','vol','ea'].forEach(function(f){for(var u in FAM[f]){
+    h+='<option value="'+u+'"'+(u===cur?' selected':'')+'>'+LBL[u]+'</option>'}});
+  return h+'</select></div>';
+}
+function val(id){var e=document.getElementById(id);return e?e.value.trim():''}
+function num(id){var v=parseFloat(val(id));return isNaN(v)?0:v}
+
+var prodDestino=null;
+function crearProductoEn(ctx,i){ closeCombo(); prodDestino={ctx:ctx,i:i}; formProducto(); }
+function formProducto(){
+  modal(prodDestino?'Nuevo producto para esta línea':'Nuevo producto',
+    '<div class="two">'+
+      '<div>'+campo('npN','Nombre','text','','placeholder="Queso mozzarella, rallado"')+
+        campo('npS','Suplidor','text','','placeholder="Suplidor Isla"')+'</div>'+
+      '<div>'+campo('npQ','Cantidad del empaque','number','1','step="any" min="0"')+
+        selUnidades('npU','Unidad del empaque','oz')+
+        campo('npP','Precio del empaque','number','0.00','step="0.01" min="0"')+
+        campo('npE','Equivalencia: cuántas tsp trae 1 unidad de peso','number','',
+              'step="any" min="0" placeholder="opcional — déjalo vacío si no se mide por volumen"')+
+      '</div></div>'+
+      '<p class="tiny muted" style="margin:4px 0 0">La equivalencia solo hace falta cuando el '+
+      'producto se compra por peso y se usa por volumen, como las especias.</p>',
+    '<button class="btn" data-act="cancelProd">Cancelar</button>'+
+    '<button class="btn p" data-act="saveProd">Guardar producto</button>');
+  setTimeout(function(){var e=document.getElementById('npN'); if(e) e.focus()},60);
+}
+function saveProd(){
+  var n=val('npN');
+  if(!n){ toast('Ponle nombre al producto'); return }
+  var eq=num('npE'), id=nuevoId('np',products), u=val('npU');
+  products.push({id:id, n:n, sup:val('npS')||'Sin suplidor',
+    qty:num('npQ')||1, u:u, price:num('npP'), eq: eq>0 ? eq/6 : undefined});
+  var dest=prodDestino; prodDestino=null;
+  closeModal();
+  if(dest && dest.ctx==='rec'){
+    var r=R(curRec); if(r && r.lines[dest.i]){ r.lines[dest.i].p=id; r.lines[dest.i].u=u }
+    renderAll();
+    toast('Producto añadido al catálogo',[esc(n)+' — ya está en esta receta']);
+    return;
+  }
+  if(dest && dest.ctx==='dish'){
+    var d=D(curDish); if(d && d.lines[dest.i]){ d.lines[dest.i].r=id; d.lines[dest.i].u=u }
+    renderAll();
+    toast('Producto añadido al catálogo',[esc(n)+' — ya está en este plato']);
+    return;
+  }
+  pQuery=''; var q=document.getElementById('pq'); if(q) q.value='';
+  renderAll(); show('productos');
+  toast('Producto añadido',[esc(n)]);
+}
+
+function formPlato(){
+  var opts=cats.map(function(c){return '<option value="'+esc(c.n)+'">'+esc(c.n)+'</option>'}).join('');
+  modal('Nuevo plato',
+    '<div class="two">'+
+      '<div>'+campo('ndN','Nombre','text','','placeholder="Latte de avellana"')+
+        '<div class="field"><label class="lbl" for="ndC">Categoría</label>'+
+        '<select id="ndC">'+opts+'</select></div>'+
+        campo('ndT','Tamaño','text','','placeholder="12 oz"')+'</div>'+
+      '<div>'+campo('ndP','Precio actual','number','0.00','step="0.25" min="0"')+
+        campo('ndS','Precio sugerido','number','0.00','step="0.25" min="0"')+
+      '</div></div>'+
+      '<p class="tiny muted" style="margin:4px 0 0">Se crea vacío. Después le añades los '+
+      'ingredientes y las recetas desde la pantalla del plato.</p>',
+    '<button class="btn" data-act="closeModal">Cancelar</button>'+
+    '<button class="btn p" data-act="saveDish">Guardar plato</button>');
+  setTimeout(function(){var e=document.getElementById('ndN'); if(e) e.focus()},60);
+}
+function saveDish(){
+  var n=val('ndN');
+  if(!n){ toast('Ponle nombre al plato'); return }
+  var pn=num('ndP'), ps=num('ndS');
+  var id=nuevoId('nd',dishes);
+  dishes.push({id:id, n:n, cat:val('ndC')||cats[0].n, tam:val('ndT'),
+    pNow:pn, pNew:ps||pn, lines:[]});
+  curDish=id; closeModal(); renderAll(); show('platos');
+  toast('Plato creado',['Añádele los ingredientes abajo.']);
+}
+
+function formReceta(){
+  modal('Nueva receta',
+    '<div class="two">'+
+      '<div>'+campo('nrN','Nombre','text','','placeholder="Salsa de la casa"')+
+        campo('nrA','Aplicación','text','','placeholder="Sándwiches"')+
+        campo('nrE','Equipo','text','','placeholder="Procesador"')+'</div>'+
+      '<div>'+campo('nrY','Rendimiento','number','1','step="any" min="0"')+
+        selUnidades('nrU','Unidad del rendimiento','ozfl')+
+        '<label class="chk" style="margin-top:6px"><input type="checkbox" id="nrP" checked> '+
+        'Se prepara por adelantado</label>'+
+      '</div></div>'+
+      '<p class="tiny muted" style="margin:4px 0 0">Si se hace por orden, como un shot de espresso, '+
+      'desmarca la casilla y no saldrá en la lista de preparación.</p>',
+    '<button class="btn" data-act="closeModal">Cancelar</button>'+
+    '<button class="btn p" data-act="saveRec">Guardar receta</button>');
+  setTimeout(function(){var e=document.getElementById('nrN'); if(e) e.focus()},60);
+}
+function saveRec(){
+  var n=val('nrN');
+  if(!n){ toast('Ponle nombre a la receta'); return }
+  var pre=document.getElementById('nrP');
+  var id=nuevoId('nr',recipes);
+  recipes.push({id:id, n:n, app:val('nrA')||'—', equipo:val('nrE')||'Sin equipo',
+    yield:num('nrY')||1, yu:val('nrU'), lines:[], proc:'', alm:'',
+    prep: pre ? pre.checked : true});
+  curRec=id; closeModal(); renderAll(); show('recetas');
+  toast('Receta creada',['Añádele los ingredientes abajo.']);
+}
+
+/* ============ borrar ============ */
+function usosProducto(pid){
+  var dd=dishes.filter(function(d){return d.lines.some(function(l){return l.t==='p'&&l.r===pid})})
+    .map(function(d){return d.n});
+  var rr=recipes.filter(function(r){return r.lines.some(function(l){return l.p===pid})})
+    .map(function(r){return r.n+' (receta)'});
+  return dd.concat(rr);
+}
+function usosReceta(rid){
+  return dishes.filter(function(d){return d.lines.some(function(l){return l.t==='r'&&l.r===rid})})
+    .map(function(d){return d.n});
+}
+function confirmar(titulo, cuerpo, codigo, etiqueta){
+  modal(titulo, cuerpo,
+    '<button class="btn" data-act="closeModal">Cancelar</button>'+
+    '<button class="btn" style="background:var(--naranja);border-color:var(--naranja);color:#fff" '+
+    'data-act="doDel" data-code="'+esc(codigo)+'">'+(etiqueta||'Borrar')+'</button>');
+}
+function avisoUsos(usos, que){
+  if(!usos.length) return '<p class="tiny muted" style="margin:0">No se usa en ningún sitio.</p>';
+  return '<div class="note" style="margin:0"><b>Ojo: '+que+' se usa en '+usos.length+
+    (usos.length===1?' sitio':' sitios')+'.</b> Esas líneas van a quedar marcadas y su costo baja a cero '+
+    'hasta que pongas otra cosa.<div class="tiny" style="margin-top:8px">'+
+    usos.map(esc).join(' · ')+'</div></div>';
+}
+function pedirBorrarProducto(pid){
+  var p=P(pid); if(!p) return;
+  confirmar('Borrar «'+esc(p.n)+'»',
+    '<p style="margin:0 0 13px">Se quita del catálogo maestro.</p>'+avisoUsos(usosProducto(pid),'el producto'),
+    "borrarProducto('"+pid+"')", 'Borrar producto');
+}
+function borrarProducto(pid){
+  var p=P(pid); if(!p) return;
+  products=products.filter(function(x){return x.id!==pid});
+  closeModal(); renderAll(); toast('Producto borrado',[esc(p.n)]);
+}
+function pedirBorrarReceta(rid){
+  var r=R(rid); if(!r) return;
+  confirmar('Borrar la receta «'+esc(r.n)+'»',
+    '<p style="margin:0 0 13px">Se borra la receta con su procedimiento y su almacenamiento. '+
+    'Los productos que usa se quedan en el catálogo.</p>'+avisoUsos(usosReceta(rid),'la receta'),
+    "borrarReceta('"+rid+"')", 'Borrar receta');
+}
+function borrarReceta(rid){
+  var r=R(rid); if(!r) return;
+  recipes=recipes.filter(function(x){return x.id!==rid});
+  if(curRec===rid) curRec = recipes.length?recipes[0].id:null;
+  closeModal(); renderAll(); toast('Receta borrada',[esc(r.n)]);
+}
+function pedirBorrarPlato(did){
+  var d=D(did); if(!d) return;
+  confirmar('Borrar «'+esc(d.n)+'» del menú',
+    '<p style="margin:0">Se quita del menú con todas sus líneas. Los productos y las recetas que '+
+    'usaba se quedan donde están.</p>',
+    "borrarPlato('"+did+"')", 'Borrar del menú');
+}
+function borrarPlato(did){
+  var d=D(did); if(!d) return;
+  dishes=dishes.filter(function(x){return x.id!==did});
+  delete plan[did];
+  if(curDish===did) curDish = dishes.length?dishes[0].id:null;
+  closeModal(); renderAll(); toast('Ítem borrado del menú',[esc(d.n)]);
+}
+
+/* ============ compras y preparación ============ */
+var plan={};
+var PARSTOCK={"d1":6,"d2":6,"d3":6,"d4":6,"d5":6,"d6":6,"d7":6,"d8":6,"d9":6,"d10":6,"d11":12,"d12":12,"d13":12,"d14":12,"d15":12,"d16":12,"d17":12,"d18":12,"d19":12,"d20":12,"d21":12,"d22":12,"d23":12,"d24":12,"d25":12,"d26":12,"d27":12,"d28":12,"d29":12,"d30":12,"d31":12,"d32":12,"d33":12,"d34":12,"d35":12,"d36":12,"d37":12,"d38":8,"d39":8,"d40":8,"d41":8,"d42":8,"d43":8,"d44":8,"d45":8,"d46":8,"d47":8,"d48":8,"d49":8,"d50":8,"d51":8,"d52":8,"d53":8,"d54":8,"d55":8,"d56":8,"d57":8,"d58":8,"d59":8,"d60":8,"d61":8,"d62":8,"d63":10,"d64":10,"d65":10,"d66":10,"d67":10,"d68":6,"d69":6,"d70":6,"d71":6,"d72":3,"d73":3};
+function planTotal(){var n=0;for(var k in plan)n+=plan[k]||0;return n}
+function fmtQ(n){
+  if(n>=100) return n.toLocaleString('en-US',{maximumFractionDigits:0});
+  if(n>=10)  return n.toLocaleString('en-US',{maximumFractionDigits:1});
+  return n.toLocaleString('en-US',{maximumFractionDigits:2});
+}
+
+/* cuánto hace falta de cada receta, en su unidad de rendimiento */
+function recipeNeeds(){
+  var need={};
+  dishes.forEach(function(d){
+    var n=plan[d.id]||0; if(!n) return;
+    d.lines.forEach(function(l){
+      if(l.t!=='r') return;
+      var r=R(l.r), q=convert(l.q*n,l.u,r.yu,r.eq);
+      if(q===null) return;
+      need[l.r]=(need[l.r]||0)+q;
+    });
+  });
+  return need;
+}
+/* lotes completos de cada receta: no se prepara media receta */
+function recipeBatches(){
+  var need=recipeNeeds(), out={};
+  for(var rid in need){
+    var r=R(rid), b=r.yield>0 ? Math.ceil(need[rid]/r.yield) : 0;
+    out[rid]={need:need[rid], batches:Math.max(b,need[rid]>0?1:0)};
+  }
+  return out;
+}
+/* cuánto hace falta de cada producto, en la unidad del empaque */
+function productNeeds(){
+  var need={}, add=function(pid,q){ if(q!==null&&q>0) need[pid]=(need[pid]||0)+q };
+  dishes.forEach(function(d){
+    var n=plan[d.id]||0; if(!n) return;
+    d.lines.forEach(function(l){
+      if(l.t!=='p') return;
+      var p=P(l.r); if(!p) return; add(l.r, convert(l.q*n,l.u,p.u,p.eq));
+    });
+  });
+  var b=recipeBatches();
+  /* explota la receta y, si usa otra receta, también esa */
+  function explota(rid, k, prof){
+    if(prof>6) return;
+    var r=R(rid); if(!r) return;
+    r.lines.forEach(function(l){
+      if(l.t==='r'){
+        var sub=R(l.r); if(!sub||!(sub.yield>0)) return;
+        var q=convert(l.q*k,l.u,sub.yu,sub.eq); if(q===null) return;
+        explota(l.r, q/sub.yield, prof+1); return;
+      }
+      var p=P(l.t==='p'?l.r:l.p); if(!p) return;
+      add(p.id, convert(l.q*k,l.u,p.u,p.eq));
+    });
+  }
+  for(var rid in b) explota(rid, b[rid].batches, 0);
+  return need;
+}
+
+function renderPlanList(){
+  var g={}, order=[];
+  cats.forEach(function(c){ order.push(c.n) });
+  dishes.forEach(function(d){ if(!g[d.cat]){g[d.cat]=[]; if(order.indexOf(d.cat)<0) order.push(d.cat)}
+    g[d.cat].push(d)});
+  order=order.filter(function(c){return g[c]});
+  var h='<div class="sechd">Qué se va a producir · '+planTotal()+' unidades</div>';
+  order.forEach(function(cat){
+    h+='<div class="sechd" style="padding-top:6px">'+esc(cat)+'</div>';
+    g[cat].forEach(function(d){
+      h+='<div style="display:flex;gap:9px;align-items:center;padding:4px 11px">'+
+         '<span style="flex:1;min-width:0;font-size:13.5px">'+esc(d.n)+'</span>'+
+         '<input type="number" min="0" step="1" value="'+(plan[d.id]||0)+'" data-act="plan" data-id="'+
+           d.id+'" style="width:72px;min-height:38px;padding:5px 7px" aria-label="Unidades de '+esc(d.n)+'"></div>';
+    });
+  });
+  document.getElementById('planList').innerHTML=h;
+}
+
+function renderCompras(){
+  var need=productNeeds(), bySup={}, nLineas=0, total=0;
+  for(var pid in need){
+    var p=P(pid); if(!p) continue;
+    if(p.price<=0) continue;            /* agua de la planta: no se compra */
+    var paq = p.qty>0 ? Math.ceil(need[pid]/p.qty) : 0;
+    if(paq<=0) continue;
+    var costo = paq*p.price;
+    (bySup[p.sup]=bySup[p.sup]||[]).push({p:p, need:need[pid], paq:paq, costo:costo});
+    nLineas++; total+=costo;
+  }
+  var sups=Object.keys(bySup).sort(function(a,b){return a.localeCompare(b,'es')});
+  document.getElementById('poNota').textContent = nLineas
+    ? nLineas+' productos · '+sups.length+' suplidores · '+money(total)
+    : 'Pon cantidades a la izquierda.';
+  if(!nLineas){
+    document.getElementById('poBody').innerHTML=
+      '<div class="empty"><div class="big">Todavía no hay nada que comprar</div>'+
+      '<div class="tiny">Pon cuántas unidades vas a producir y la lista sale sola.</div></div>';
+    return;
+  }
+  var h='';
+  sups.forEach(function(sup){
+    var filas=bySup[sup].sort(function(a,b){return b.costo-a.costo});
+    var sub=filas.reduce(function(s,x){return s+x.costo},0);
+    h+='<div class="scroll"><table style="min-width:560px"><thead><tr>'+
+       '<th style="width:38%">'+esc(sup)+'</th><th class="n">Hace falta</th>'+
+       '<th class="n">Empaque</th><th class="n">Comprar</th><th class="n">Costo</th></tr></thead><tbody>';
+    filas.forEach(function(x){
+      h+='<tr><td>'+esc(x.p.n)+'</td>'+
+        '<td class="n calc">'+fmtQ(x.need)+' '+LBL[x.p.u]+'</td>'+
+        '<td class="n calc">'+fmtQ(x.p.qty)+' '+LBL[x.p.u]+'</td>'+
+        '<td class="n cost">'+x.paq+(x.paq===1?' empaque':' empaques')+'</td>'+
+        '<td class="n cost">'+money(x.costo)+'</td></tr>';
+    });
+    h+='<tr><td colspan="4" style="text-align:right;font-weight:700">Subtotal '+esc(sup)+'</td>'+
+       '<td class="n cost">'+money(sub)+'</td></tr></tbody></table></div>';
+  });
+  h+='<div class="alerta" style="border-top:2px solid var(--tx2);margin-top:6px">'+
+     '<b style="font-size:16px">Total de la compra</b><span></span>'+
+     '<b style="font-size:16px;font-variant-numeric:tabular-nums">'+money(total)+'</b></div>';
+  document.getElementById('poBody').innerHTML=h;
+}
+
+function renderPrep(){
+  var b=recipeBatches();
+  /* lo que se hace por orden (un shot de espresso) no entra en el plan de producción */
+  var rids=Object.keys(b).filter(function(rid){return R(rid).prep!==false});
+  var montaje=dishes.filter(function(d){return (plan[d.id]||0)>0});
+  document.getElementById('prepNota').textContent = rids.length||montaje.length
+    ? rids.length+(rids.length===1?' receta':' recetas')+' · '+montaje.length+' ítems a montar'
+    : 'Pon cantidades a la izquierda.';
+  if(!rids.length && !montaje.length){
+    document.getElementById('prepBody').innerHTML=
+      '<div class="empty"><div class="big">Todavía no hay nada que producir</div>'+
+      '<div class="tiny">El plan sale de las mismas recetas que ya están costeadas.</div></div>';
+    return;
+  }
+  var porEquipo={}, orden=[];
+  rids.forEach(function(rid){
+    var r=R(rid), e=r.equipo||'Sin equipo';
+    if(!porEquipo[e]){porEquipo[e]=[];orden.push(e)}
+    porEquipo[e].push({r:r, b:b[rid]});
+  });
+  orden.sort(function(a,x){return a.localeCompare(x,'es')});
+  var h='';
+  orden.forEach(function(e){
+    h+='<div class="sechd" style="padding:12px 0 4px">'+esc(e)+'</div>';
+    porEquipo[e].forEach(function(x){
+      var usan=dishes.filter(function(d){return (plan[d.id]||0)>0 &&
+        d.lines.some(function(l){return l.t==='r'&&l.r===x.r.id})}).map(function(d){return d.n});
+      h+='<div class="alerta" style="grid-template-columns:28px minmax(0,1fr) auto">'+
+        '<input type="checkbox" style="width:22px;height:22px;min-height:22px" aria-label="Marcar '+esc(x.r.n)+'">'+
+        '<div style="min-width:0"><b>'+esc(x.r.n)+'</b>'+
+          '<small style="display:block;font-size:11.5px;color:var(--tx2)">'+
+          'hacen falta '+fmtQ(x.b.need)+' '+LBL[x.r.yu]+
+          (usan.length?' · para '+esc(usan.join(', ')):'')+'</small></div>'+
+        '<b style="white-space:nowrap">'+x.b.batches+(x.b.batches===1?' lote':' lotes')+
+          '<small style="display:block;font-weight:500;font-size:11.5px;color:var(--tx2);text-align:right">'+
+          fmtQ(x.b.batches*x.r.yield)+' '+LBL[x.r.yu]+'</small></b></div>';
+    });
+  });
+  if(montaje.length){
+    h+='<div class="sechd" style="padding:16px 0 4px">Montaje</div>';
+    montaje.forEach(function(d){
+      h+='<div class="alerta" style="grid-template-columns:28px minmax(0,1fr) auto">'+
+        '<input type="checkbox" style="width:22px;height:22px;min-height:22px" aria-label="Marcar '+esc(d.n)+'">'+
+        '<div style="min-width:0"><b>'+esc(d.n)+'</b>'+
+        '<small style="display:block;font-size:11.5px;color:var(--tx2)">'+esc(d.cat)+'</small></div>'+
+        '<b style="white-space:nowrap">'+(plan[d.id]||0)+'</b></div>';
+    });
+  }
+  document.getElementById('prepBody').innerHTML=h;
+}
+function renderProduccion(){ renderPlanList(); renderCompras(); renderPrep(); }
+
+function comprasCsv(){
+  var need=productNeeds(), bySup={}, L=[];
+  for(var pid in need){
+    var p=P(pid); if(!p) continue;
+    if(p.price<=0) continue;
+    var paq=p.qty>0?Math.ceil(need[pid]/p.qty):0; if(paq<=0) continue;
+    (bySup[p.sup]=bySup[p.sup]||[]).push({p:p,need:need[pid],paq:paq,costo:paq*p.price});
+  }
+  L.push(['FoodBranding — Lista de compras','Drop Coffee'].map(csvCell).join(','));
+  L.push(['Qué se va a producir',planTotal()+' unidades'].map(csvCell).join(','));
+  L.push('');
+  var total=0;
+  Object.keys(bySup).sort(function(a,b){return a.localeCompare(b,'es')}).forEach(function(sup){
+    L.push([sup].map(csvCell).join(','));
+    L.push(['Producto','Hace falta','Unidad','Empaque','Comprar (empaques)','Costo'].map(csvCell).join(','));
+    var sub=0;
+    bySup[sup].forEach(function(x){
+      sub+=x.costo;
+      L.push([x.p.n, fmtQ(x.need), LBL[x.p.u], x.p.qty+' '+LBL[x.p.u], x.paq, x.costo.toFixed(2)]
+        .map(csvCell).join(','));
+    });
+    total+=sub;
+    L.push(['','','','','Subtotal',sub.toFixed(2)].map(csvCell).join(','));
+    L.push('');
+  });
+  L.push(['','','','','TOTAL',total.toFixed(2)].map(csvCell).join(','));
+  return '\ufeff'+L.join('\r\n');
+}
+function prepCsv(){
+  var b=recipeBatches(), L=[];
+  L.push(['FoodBranding — Plan de producción','Drop Coffee'].map(csvCell).join(','));
+  L.push(['Qué se va a producir',planTotal()+' unidades'].map(csvCell).join(','));
+  L.push('');
+  L.push(['Equipo','Receta','Hace falta','Unidad','Lotes','Rinde','Hecho'].map(csvCell).join(','));
+  Object.keys(b).forEach(function(rid){
+    var r=R(rid); if(r.prep===false) return;
+    L.push([r.equipo||'', r.n, fmtQ(b[rid].need), LBL[r.yu], b[rid].batches,
+      fmtQ(b[rid].batches*r.yield)+' '+LBL[r.yu], ''].map(csvCell).join(','));
+  });
+  L.push('');
+  L.push(['Montaje','Ítem','Unidades','Hecho'].map(csvCell).join(','));
+  dishes.forEach(function(d){ if(plan[d.id]>0)
+    L.push(['', d.n, plan[d.id], ''].map(csvCell).join(',')) });
+  return '\ufeff'+L.join('\r\n');
+}
+
+/* ============ lista de espera ============ */
+var db=null, uid=null, leads=[], leadsLive=false;
+function renderLeads(){
+  document.getElementById('leadCount').textContent = leads.length ? leads.length+' contactos' : 'vacía';
+  var box=document.getElementById('leadList');
+  if(!leads.length){
+    box.innerHTML='<div class="empty"><div class="big">Todavía no hay contactos</div>'+
+      '<div class="tiny">Llena el formulario y el primer interesado aparece aquí.</div></div>';
+    return;
+  }
+  box.innerHTML=leads.map(function(l){
+    return '<div class="lead"><b>'+esc(l.nombre||'Sin nombre')+'</b>'+
+      '<span class="muted tiny">'+esc(l.negocio||'')+'</span><span class="grow"></span>'+
+      '<span class="tiny">'+esc(l.correo||l.telefono||'')+'</span></div>'+
+      (l.nota?'<div class="tiny muted" style="padding:0 0 8px">'+esc(l.nota)+'</div>':'');
+  }).join('');
+}
+function saveLead(){
+  var d={
+    nombre:  document.getElementById('lNom').value.trim(),
+    negocio: document.getElementById('lNeg').value.trim(),
+    correo:  document.getElementById('lMail').value.trim(),
+    telefono:document.getElementById('lTel').value.trim(),
+    nota:    document.getElementById('lNota').value.trim(),
+    creado:  new Date().toISOString(),
+    evento:  'ASORE 2026'
+  };
+  if(!d.nombre && !d.correo && !d.telefono){
+    document.getElementById('leadState').textContent='Pon al menos un nombre, un correo o un teléfono.';
+    return;
+  }
+  var btn=document.getElementById('btnSaveLead'); btn.disabled=true;
+  function clear(){
+    ['lNom','lNeg','lMail','lTel','lNota'].forEach(function(id){document.getElementById(id).value=''});
+    document.getElementById('lNom').focus(); btn.disabled=false;
+  }
+  if(db){
+    db.collection('waitlist').add(d).then(function(){
+      document.getElementById('leadState').textContent='Guardado. Queda en la lista aunque cierres la página.';
+      clear();
+    }).catch(function(e){
+      leads.unshift(d); renderLeads();
+      document.getElementById('leadState').textContent='Guardado solo en esta tablet (no se pudo guardar en la nube).';
+      clear();
+    });
+  } else {
+    leads.unshift(d); renderLeads();
+    document.getElementById('leadState').textContent='Guardado solo en esta tablet. Expórtalo antes de cerrar.';
+    clear();
+  }
+}
+function startDb(){
+  if(!window.claude||!claude.use) return;
+  claude.use('downloads').then(function(d){ dl=d; }).catch(function(){});
+  claude.use('user').then(function(u){ if(u&&u.id) return u.id() }).then(function(id){ uid=id })
+    .catch(function(){});
+  claude.use('db').then(function(d){
+    if(!d) return;
+    db=d;
+    d.collection('waitlist').orderBy('creado','desc').limit(200).onSnapshot(function(snap){
+      leads=snap.docs.map(function(doc){ return doc.data() }); leadsLive=true; renderLeads();
+    }, function(){ leadsLive=false; });
+  }).catch(function(){});
+}
+
+/* ============ teléfonos ============ */
+/* La persona escribe solo números y sale (787) 555-1234 según va escribiendo. */
+function fmtTel(d){
+  if(!d) return '';
+  if(d.length<=3) return '('+d;
+  if(d.length<=6) return '('+d.slice(0,3)+') '+d.slice(3);
+  return '('+d.slice(0,3)+') '+d.slice(3,6)+'-'+d.slice(6);
+}
+function soloDigitos(v){
+  var d=(v||'').replace(/\D/g,'');
+  if(d.length===11 && d.charAt(0)==='1') d=d.slice(1);   /* pegado con el 1 de país */
+  return d.slice(0,10);
+}
+function activarTel(el){
+  if(!el || el.dataset.telOn) return;
+  el.dataset.telOn='1';
+  el.setAttribute('inputmode','numeric');
+  el.setAttribute('autocomplete','tel');
+  el.setAttribute('maxlength','20');
+  el.setAttribute('placeholder','(787) 555-1234');
+  var prev=el.value||'';
+  el.addEventListener('input',function(e){
+    var d=soloDigitos(el.value), pd=soloDigitos(prev);
+    /* si borró un paréntesis o un guion, se borra el dígito de al lado */
+    if(e.inputType==='deleteContentBackward' && d===pd && d.length) d=d.slice(0,-1);
+    el.value=fmtTel(d); prev=el.value;
+  });
+  el.addEventListener('blur',function(){
+    var d=soloDigitos(el.value);
+    el.value=fmtTel(d); prev=el.value;
+  });
+}
+function activarTelefonos(){
+  document.querySelectorAll('input[type=tel]').forEach(activarTel);
+}
+
+/* ============ avisos y modal ============ */
+function toast(title,items){
+  var el=document.createElement('div'); el.className='toast';
+  el.innerHTML='<b>'+title+'</b>'+(items&&items.length?'<ul><li>'+items.join('</li><li>')+'</li></ul>':'');
+  document.getElementById('toasts').appendChild(el);
+  setTimeout(function(){ el.remove() },7000);
+}
+function modal(title,body,foot){
+  setTimeout(activarTelefonos,0);
+  document.getElementById('modalHost').innerHTML=
+   '<div class="mask" data-act="maskClose"><div class="modal" role="dialog" aria-modal="true">'+
+   '<div class="mh"><h2>'+title+'</h2><div class="grow"></div>'+
+   '<button class="btn x" data-act="closeModal" aria-label="Cerrar">✕</button></div>'+
+   '<div class="mb">'+body+'</div><div class="mf">'+foot+'</div></div></div>';
+}
+function closeModal(){ document.getElementById('modalHost').innerHTML='' }
+
+function loginScreen(){
+  modal('Así entra tu cliente',
+    '<div class="two"><div class="f2"><h3>Enlace al correo</h3>'+
+    '<p class="tiny muted">Sin contraseña. Pone su correo, le llega un enlace y entra.</p>'+
+    '<div class="field" style="margin-top:12px"><label class="lbl" for="dLog1">Correo</label>'+
+    '<input id="dLog1" type="email" value="hola@tazaraiz.com"></div>'+
+    '<button class="btn p" style="width:100%" data-fake="Enviar enlace">Enviar enlace</button></div>'+
+    '<div class="f2"><h3>Correo y contraseña</h3>'+
+    '<p class="tiny muted">Para el que prefiere lo de siempre.</p>'+
+    '<div class="field" style="margin-top:12px"><label class="lbl" for="dLog2">Correo</label>'+
+    '<input id="dLog2" type="email" value="gerencia@fondalaloma.com"></div>'+
+    '<div class="field"><label class="lbl" for="dLog3">Contraseña</label>'+
+    '<input id="dLog3" type="password" value="123456789"></div>'+
+    '<button class="btn p" style="width:100%" data-fake="Entrar">Entrar</button></div></div>'+
+    '<p class="tiny muted" style="margin:15px 0 0">Cada negocio ve solamente lo suyo. '+
+    'Cuando termina el servicio, la cuenta queda en solo lectura: el cliente sigue viendo y exportando su costeo, '+
+    'pero no lo edita.</p>',
+    '<button class="btn" data-act="closeModal">Cerrar</button>');
+}
+
+/* ============ navegación y eventos ============ */
+var VIEWS=['resumen','platos','menu','recetas','productos','fase2','lead'];
+function show(v){
+  VIEWS.forEach(function(x){ document.getElementById('v-'+x).hidden = (x!==v) });
+  document.querySelectorAll('#nav button').forEach(function(b){
+    if(b.dataset.v===v) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current');
+  });
+  window.scrollTo(0,0);
+}
+function renderAll(){ renderDish(); renderRec(); renderProds(); renderMenu(); renderResumen(); renderProduccion(); renderInvLog(); renderFechas(); }
+
+document.addEventListener('click',function(e){
+  var t=e.target, el;
+  if((el=t.closest('[data-combo]'))){ openCombo(el.dataset.combo); return }
+  if((el=t.closest('.opt'))){ new Function(el.dataset.code)(); return }
+  if(comboOpen && !t.closest('#'+comboOpen)) closeCombo();
+
+  if((el=t.closest('[data-ver]'))){
+    var open=el.getAttribute('aria-expanded')==='true';
+    document.querySelectorAll('.verpop').forEach(function(p){p.remove()});
+    document.querySelectorAll('[data-ver]').forEach(function(b){b.setAttribute('aria-expanded','false')});
+    if(!open){
+      var used=dishesUsing(el.dataset.ver), pop=document.createElement('span');
+      pop.className='verpop';
+      pop.innerHTML='<b>'+used.length+' plato'+(used.length>1?'s':'')+'</b>'+
+        used.map(function(u){return '<div>'+esc(u)+'</div>'}).join('');
+      el.parentNode.appendChild(pop); el.setAttribute('aria-expanded','true');
+    }
+    return;
+  }
+  if(!t.closest('.verwrap')){
+    document.querySelectorAll('.verpop').forEach(function(p){p.remove()});
+    document.querySelectorAll('[data-ver]').forEach(function(b){b.setAttribute('aria-expanded','false')});
+  }
+
+  if((el=t.closest('[data-dish]'))){ curDish=el.dataset.dish; renderDish(); return }
+  if((el=t.closest('[data-rec]'))) { curRec =el.dataset.rec;  renderRec();  return }
+  if((el=t.closest('[data-fake]'))){ toast(el.dataset.fake,['En la demostración este botón todavía no hace nada.']); return }
+  if((el=t.closest('#nav button'))){ show(el.dataset.v); return }
+
+  var act=(el=t.closest('[data-act]')) ? el.dataset.act : null;
+  if(act==='lineDel'){ D(curDish).lines.splice(+el.dataset.i,1); renderAll(); return }
+  if(act==='recDel') { R(curRec).lines.splice(+el.dataset.i,1); renderAll(); return }
+  if(act==='closeModal'){ closeModal(); return }
+  if(act==='maskClose'){ if(t.classList.contains('mask')) closeModal(); return }
+  if(act==='applyInv'){ applyInvoice(+el.dataset.i); return }
+  if(act==='saveProd'){ saveProd(); return }
+  if(act==='cancelProd'){ prodDestino=null; closeModal(); return }
+  if(act==='delProd'){ pedirBorrarProducto(el.dataset.id); return }
+  if(act==='delDish'){ pedirBorrarPlato(el.dataset.id); return }
+  if(act==='doDel'){ new Function(el.dataset.code)(); return }
+  if(act==='saveDish'){ saveDish(); return }
+  if(act==='saveRec'){ saveRec(); return }
+
+  if(t.closest('#btnRevertir')){ revertInvoice(); return }
+  if(t.closest('#btnLogin')){ loginScreen(); return }
+  if(t.closest('#btnExport')||t.closest('#btnExport2')||t.closest('#btnExport3')){
+    download('costeo-drop-coffee.csv', buildCsv(), 'Archivo de costeo listo'); return }
+  if(t.closest('#btnLeadExport')){
+    if(!leads.length){ toast('Todavía no hay contactos que exportar'); return }
+    download('lista-de-espera-asore-2026.csv', leadsCsv(), 'Contactos exportados'); return }
+  if(t.closest('#btnLead')){ show('lead'); document.getElementById('lNom').focus(); return }
+  if(t.closest('#btnBack')){ show('resumen'); return }
+  if(t.closest('#btnSaveLead')){ saveLead(); return }
+  if(t.closest('#btnNuevoProd')){ formProducto(); return }
+  if(t.closest('#btnNuevoPlato')){ formPlato(); return }
+  if(t.closest('#btnNuevaRec')){ formReceta(); return }
+  if(t.closest('#btnBorrarPlato')){ if(curDish) pedirBorrarPlato(curDish); return }
+  if(t.closest('#btnBorrarRec')){ if(curRec) pedirBorrarReceta(curRec); return }
+  if(t.closest('#btnExportRec')){
+    download('recetas-drop-coffee.csv', recetasCsv(), 'Recetas exportadas'); return }
+  if(t.closest('#planTipico')){ plan=JSON.parse(JSON.stringify(PARSTOCK)); renderProduccion(); return }
+  if(t.closest('#planCero')){ plan={}; renderProduccion(); return }
+  if(t.closest('#poExport')){
+    if(!planTotal()){ toast('Pon primero cuánto vas a producir'); return }
+    download('lista-de-compras-drop-coffee.csv', comprasCsv(), 'Lista de compras lista'); return }
+  if(t.closest('#prepExport')){
+    if(!planTotal()){ toast('Pon primero cuánto vas a producir'); return }
+    download('plan-de-produccion-drop-coffee.csv', prepCsv(), 'Plan de producción listo'); return }
+  if(t.closest('#addP')){
+    if(!products.length){ toast('Primero crea un producto'); return }
+    var p0=products.slice().sort(byName)[0];
+    D(curDish).lines.push({t:'p',r:p0.id,q:1,u:p0.u}); renderAll(); return }
+  if(t.closest('#addR')){
+    if(!recipes.length){ toast('Primero crea una receta'); return }
+    var r0=recipes.slice().sort(byName)[0];
+    D(curDish).lines.push({t:'r',r:r0.id,q:1,u:r0.yu}); renderAll(); return }
+  if(t.closest('#addRL')){
+    if(!products.length){ toast('Primero crea un producto'); return }
+    var q0=products.slice().sort(byName)[0];
+    R(curRec).lines.push({p:q0.id,q:1,u:q0.u}); renderAll(); return }
+  if((el=t.closest('#pgroup button'))){
+    document.querySelectorAll('#pgroup button').forEach(function(b){b.setAttribute('aria-pressed','false')});
+    el.setAttribute('aria-pressed','true'); pGroup=el.dataset.g; renderProds(); return }
+});
+
+document.addEventListener('change',function(e){
+  var t=e.target, act=t.dataset?t.dataset.act:null;
+  if(act==='lineQ') setLine(+t.dataset.i,'q',t.value);
+  else if(act==='lineU') setLine(+t.dataset.i,'u',t.value);
+  else if(act==='recQ') setRec(+t.dataset.i,'q',t.value);
+  else if(act==='recU') setRec(+t.dataset.i,'u',t.value);
+  else if(act==='price') setPrice(t.dataset.id,t.value);
+  else if(act==='plan'){ plan[t.dataset.id]=Math.max(0,parseInt(t.value,10)||0); renderProduccion() }
+});
+document.addEventListener('input',function(e){
+  var t=e.target;
+  if(t.id==='pNow'){ D(curDish).pNow=parseFloat(t.value)||0; renderDish(); renderMenu() }
+  else if(t.id==='pNew'){ D(curDish).pNew=parseFloat(t.value)||0; renderDish(); renderMenu() }
+  else if(t.id==='pq'){ pQuery=t.value; renderProds() }
+  else if(t.id==='recYield'){ R(curRec).yield=parseFloat(t.value)||0; renderAll() }
+  else if(t.id==='catMin'||t.id==='catMax'){
+    var cc=CAT(D(curDish).cat), v=parseFloat(t.value);
+    if(!isNaN(v)){ if(t.id==='catMin') cc.min=v; else cc.max=v; renderDish(); renderMenu() } }
+  else if(comboOpen && t.closest('#'+comboOpen)) filterCombo(document.getElementById(comboOpen));
+});
+var _invFile=document.getElementById('invFile');
+if(_invFile)_invFile.addEventListener('change',function(e){
+  var f=e.target.files && e.target.files[0];
+  readInvoice(f?f.name:'');
+  e.target.value='';
+});
+document.getElementById('recYieldU').addEventListener('change',function(e){
+  R(curRec).yu=e.target.value; renderAll();
+});
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){ closeCombo(); closeModal() }
+});
+
+plan=JSON.parse(JSON.stringify(PARSTOCK));
+renderAll(); renderLeads(); startDb(); activarTelefonos();
+</script>
+
+</body></html>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+/* ============================================================
+   Entrada, carga y guardado.  Cada negocio ve solo lo suyo:
+   eso lo impone la base de datos, no esta pantalla.
+   ============================================================ */
+var _lib = window.supabase || window.Supabase;
+var SB = (_lib && _lib.createClient) ? _lib.createClient(
+  'https://ehiafyutxvtpsfynbcst.supabase.co', 'sb_publishable_QDCPyylZZr8Mbwk8Tpfolw_2TM19rSe',
+  {auth:{persistSession:true, autoRefreshToken:true}}) : null;
+
+var NEG=null, YO=null, cargando=true, tTimer=null;
+
+function gmsg(t,ok){ var e=document.getElementById('gMsg');
+  if(e){e.textContent=t||''; e.style.color=ok?'var(--ok)':'var(--bad)'} }
+
+function estado(txt,cls){
+  var e=document.getElementById('sbEstado'); if(!e) return;
+  e.textContent=txt; e.className='tiny '+(cls||'muted');
+}
+
+async function entrar(){
+  if(!SB){ gmsg('No se pudo cargar la conexión. Revisa el internet y recarga la página.'); return }
+  var m=document.getElementById('gMail').value.trim();
+  var p=document.getElementById('gPass').value;
+  if(!m||!p){ gmsg('Pon tu correo y tu contraseña.'); return }
+  gmsg('Entrando…', true);
+  var r = await SB.auth.signInWithPassword({email:m, password:p});
+  if(r.error){ gmsg('Correo o contraseña incorrectos.'); return }
+  arrancar();
+}
+
+async function salir(){ await SB.auth.signOut(); location.reload() }
+
+async function arrancar(){
+  if(!SB){ gmsg('No se pudo cargar la conexión. Revisa el internet y recarga la página.'); return }
+  var s = await SB.auth.getSession();
+  if(!s.data.session){ document.getElementById('gate').hidden=false; return }
+  YO = s.data.session.user;
+
+  var mb = await SB.from('miembros').select('negocio_id, rol, negocios(nombre)');
+  if(mb.error || !mb.data || !mb.data.length){
+    gmsg('Tu usuario todavía no está conectado a ningún negocio.');
+    document.getElementById('gate').hidden=false; return;
+  }
+  NEG = mb.data[0];
+  var nom = (NEG.negocios && NEG.negocios.nombre) || 'Negocio';
+  var en=document.getElementById('negNombre'); if(en) en.textContent=nom;
+  var av=document.getElementById('negAva');
+  if(av) av.textContent=nom.split(/\s+/).slice(0,2).map(function(x){return x[0]}).join('').toUpperCase();
+  var eu=document.getElementById('sbUser'); if(eu) eu.textContent=YO.email;
+
+  var c = await SB.from('costeos').select('datos, actualizado')
+            .eq('negocio_id', NEG.negocio_id).maybeSingle();
+  cargando=true;
+  if(c.data && c.data.datos){
+    aplicar(c.data.datos);
+    estado('Guardado ' + new Date(c.data.actualizado).toLocaleString('es-PR'));
+  }else{
+    loadSeed();
+    var ins = await SB.from('costeos').insert({negocio_id:NEG.negocio_id, datos:paquete(),
+                actualizado_por:YO.id});
+    estado(ins.error ? 'No se pudo crear el costeo inicial' : 'Costeo inicial cargado');
+  }
+  renderAll();
+  cargando=false;
+  document.getElementById('gate').hidden=true;
+}
+
+function paquete(){ return {products:products, recipes:recipes, dishes:dishes, cats:cats} }
+function aplicar(d){
+  products = d.products || [];
+  recipes  = d.recipes  || [];
+  dishes   = d.dishes   || [];
+  cats     = d.cats     || [];
+  curDish  = dishes[0]  && dishes[0].id;
+  curRec   = recipes[0] && recipes[0].id;
+}
+
+function marcarCambio(){
+  if(cargando || !NEG) return;
+  estado('Guardando…');
+  clearTimeout(tTimer);
+  tTimer = setTimeout(guardar, 1000);
+}
+
+async function guardar(){
+  if(!NEG) return;
+  var r = await SB.from('costeos')
+    .update({datos:paquete(), actualizado_por:YO.id})
+    .eq('negocio_id', NEG.negocio_id);
+  estado(r.error ? 'No se pudo guardar — revisa tu conexión'
+                 : 'Guardado ' + new Date().toLocaleTimeString('es-PR'),
+         r.error ? 'flagtx' : 'muted');
+}
+
+/* cada vez que la pantalla se vuelve a dibujar es porque algo cambió */
+var _renderAll = renderAll;
+renderAll = function(){ _renderAll(); marcarCambio(); };
+
+document.addEventListener('click', function(e){
+  if(e.target.closest('#gEntrar')){ entrar(); return }
+  if(e.target.closest('#sbSalir')){ salir(); return }
+});
+document.addEventListener('keydown', function(e){
+  if(e.key==='Enter' && document.getElementById('gate') &&
+     !document.getElementById('gate').hidden) entrar();
+});
+window.addEventListener('beforeunload', function(){ if(tTimer){ clearTimeout(tTimer); guardar() } });
+
+arrancar();
+</script>
+
