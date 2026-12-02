@@ -763,7 +763,7 @@ var SEED={products:[
  {"id": "p66", "n": "Empanada", "sup": "1041 Gastro", "qty": 1.0, "u": "ea", "price": 1.83},
  {"id": "p77", "n": "Empaque", "sup": "", "qty": 250.0, "u": "ea", "price": 25.0},
  {"id": "p117", "n": "Espinaca fresca", "sup": "Sam's", "qty": 16.0, "u": "oz", "price": 5.27, "eq": 1.0, "alias": ["Espinaca, fresca", "Espinaca fresca, picada"], "variantes": [{"n": "Espinaca, fresca", "n_orig": "Espinaca, fresca", "id_orig": "p117", "sup": "Sam's", "qty": 16.0, "u": "oz", "price": 5.27, "cu": 0.32937, "cu_u": "oz"}, {"n": "Espinaca fresca, picada", "n_orig": "Espinaca fresca, picada", "id_orig": "p139", "sup": "Sam's", "qty": 112.0, "u": "oz", "price": 5.27, "cu": 0.04705, "cu_u": "oz"}], "preps": ["picada"], "usos_prep": {"fresca": ["Green Juice"], "picada": ["Egg Bites"]}},
- {"id": "p105", "n": "Extracto de almendras", "sup": "Hatillo Kash & Karry", "qty": 4.0, "u": "tbsp", "price": 3.38},
+ {"id": "p105", "n": "Extracto de almendras", "sup": "Hatillo Kash & Karry", "qty": 12.0, "u": "tbsp", "price": 3.38},
  {"id": "p109", "n": "Extracto de vainilla", "sup": "Sam's", "qty": 32.0, "u": "ozfl", "price": 5.92, "eq": 1.0},
  {"id": "p84", "n": "Fresas (para mermelada)", "sup": "Costco", "qty": 64.0, "u": "oz", "price": 13.39, "eq": 1.0},
  {"id": "p128", "n": "Fresas congeladas", "sup": "Costco", "qty": 48.0, "u": "oz", "price": 10.99, "eq": 1.0},
@@ -3609,6 +3609,16 @@ document.addEventListener('input',function(e){
     var cc=CAT(D(curDish).cat), v=parseFloat(t.value);
     if(!isNaN(v)){ if(t.id==='catMin') cc.min=v; else cc.max=v; renderDish(); renderMenu() } }
   else if(comboOpen && t.closest('#'+comboOpen)) filterCombo(document.getElementById(comboOpen));
+});
+/* El reporte de ventas: sin este listener el selector abre y no pasa nada. */
+var _vf=document.getElementById('ventasFile');
+if(_vf) _vf.addEventListener('change', function(e){
+  var f=e.target.files && e.target.files[0]; e.target.value='';
+  if(!f) return;
+  var fr=new FileReader();
+  fr.onerror=function(){ toast('No pude leer ese archivo') };
+  fr.onload=function(){ cargarVentas(String(fr.result)) };
+  fr.readAsText(f, 'utf-8');
 });
 var _invFile=document.getElementById('invFile');
 if(_invFile)_invFile.addEventListener('change',function(e){
