@@ -628,11 +628,11 @@ tr.grp td{background:var(--sunk);font-family:var(--f-ti);font-weight:800;font-si
 
 <!-- ============ RESULTADOS ============ -->
 <section id="v-resultados" hidden>
-  <div class="hd"><h1>Food cost real</h1><div class="grow"></div>
+  <div class="hd"><h1>Food cost</h1><div class="grow"></div>
     <button class="btn sm" id="btnVentasExport">Exportar a Excel</button>
     <button class="btn sm" id="btnVentasQuitar">Quitar reporte</button></div>
   <p class="tiny muted" id="actResultados" style="margin:0 0 14px"></p>
-  <div class="guia"><h3>Food cost real — lo que de verdad pasó</h3>
+  <div class="guia"><h3>Food cost, lo que de verdad pasó</h3>
     <p>El costeo dice lo que <b>debería</b> costar el menú si se vendiera parejo. Esta pestaña
     dice lo que costó <b>según lo que se vendió de verdad</b>: si se vende mucho de lo que deja
     poco margen, el food cost sube aunque cada producto esté bien costeado.</p>
@@ -2711,7 +2711,7 @@ var AREAS = {
   costeo:    {t:'Costeo',    vistas:[['platos','Productos'],['recetas','Recetas'],['productos','Inventario']]},
   menu:      {t:'Menú',      vistas:[['resumen','Resumen'],['menu','Actual vs sugerido']]},
   operacion: {t:'Operación', vistas:[['fase2','Compras y producción'],['diagramas','Diagramas'],['listas','Listas'],['historial','Historial',true]]},
-  resultados:{t:'Resultados',vistas:[['resultados','Food cost real']]}
+  resultados:{t:'Resultados',vistas:[['resultados','Food cost']]}
 };
 var areaActual='menu', vistaActual='resumen';
 function areaDe(v){
@@ -2825,12 +2825,7 @@ function tablaDiagrama(archivo){
 function abrirDiagrama(archivo){
   var nombre=nombreDiag(archivo);
   modal(esc(nombre),
-    tablaDiagrama(archivo)+
-    '<details style="margin-top:18px"><summary style="cursor:pointer;color:var(--tx2);'+
-    'font-size:13px">Ver el diagrama original</summary>'+
-    '<img src="diagramas/'+archivo+'" alt="Diagrama de montaje de '+esc(nombre)+'" '+
-    'style="width:100%;height:auto;display:block;border-radius:10px;margin-top:10px">'+
-    '</details>',
+    tablaDiagrama(archivo),
     '<button class="btn p" data-act="closeModal" style="min-width:120px">Cerrar</button>');
 }
 function renderDiagVista(){
@@ -3161,8 +3156,6 @@ function pintaCuerpoLista(){
     (edita?'<button class="btn sm" data-act="listaAdd" style="margin-top:10px">+ Añadir punto</button>':'')+
     '<div style="margin-top:18px;border-top:1px solid var(--line);padding-top:14px;max-width:420px">'+
       campo('clQuien','Tu nombre','text','','placeholder="Quién llenó la lista" autocomplete="off"')+
-      '<p class="tiny muted" style="margin:2px 0 0">Sin el nombre no se puede completar. '+
-      'Se guarda la fecha y la hora, y le llega un aviso al dueño.</p>'+
     '</div>';
   setTimeout(revisaNombre,0);
 }
@@ -3365,7 +3358,7 @@ function renderResultados(){
 
   caja.innerHTML =
    '<div class="two" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin-bottom:16px">'+
-    '<div class="hero"><div class="k">Food cost real</div>'+
+    '<div class="hero"><div class="k">Food cost</div>'+
       '<div class="v" style="color:'+(dif>1?'var(--naranja)':'var(--verde)')+'">'+fcReal.toFixed(1)+'%</div>'+
       '<div class="s">Según lo que de verdad se vendió'+(ventas.periodo?' · '+esc(ventas.periodo):'')+'.</div></div>'+
     '<div class="hero"><div class="k">Food cost del menú</div>'+
@@ -3418,7 +3411,7 @@ function renderResultados(){
 function ventasCsv(){
   if(!ventas) return '';
   var L=[];
-  L.push(['FoodBranding — Food cost real','Drop Coffee', ventas.periodo||''].map(csvCell).join(','));
+  L.push(['FoodBranding — Food cost','Drop Coffee', ventas.periodo||''].map(csvCell).join(','));
   L.push([]);
   L.push(['Producto','Categoría','Unidades','Ventas','Costo','Food cost %','Margen'].map(csvCell).join(','));
   ventas.filas.forEach(function(f){
@@ -3679,7 +3672,8 @@ async function arrancar(){
   if(!s.data.session){ document.getElementById('gate').hidden=false; return }
   YO = s.data.session.user;
 
-  var mb = await SB.from('miembros').select('negocio_id, rol, negocios(nombre)');
+  var mb = await SB.from('miembros').select('negocio_id, rol, negocios(nombre)')
+                   .eq('user_id', YO.id);
   if(mb.error || !mb.data || !mb.data.length){
     gmsg('Tu usuario todavía no está conectado a ningún negocio.');
     document.getElementById('gate').hidden=false; return;
