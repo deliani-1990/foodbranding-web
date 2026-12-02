@@ -339,8 +339,8 @@ tr.grp td{background:var(--sunk);font-family:var(--f-ti);font-weight:800;font-si
 <div class="bar"><div class="bar-in">
   <a class="logo" href="https://www.foodbrandingpr.com" target="_blank" rel="noopener" aria-label="FoodBranding"><img src="../images/fb_logo.webp" alt="FoodBranding" onerror="this.outerHTML='<span class=\'txt\'>FOOD<em>BRANDING</em></span>'"></a>
   <nav class="nav" id="nav" aria-label="Áreas">
-    <button data-area="costeo">Costeo</button>
     <button data-area="menu" aria-current="page">Menú</button>
+    <button data-area="costeo">Costeo</button>
     <button data-area="operacion">Operación</button>
   </nav>
   <div class="right">
@@ -682,7 +682,7 @@ var SEED={products:[
  {"id": "p66", "n": "Empanada", "sup": "1041 Gastro", "qty": 1.0, "u": "ea", "price": 1.83},
  {"id": "p77", "n": "Empaque", "sup": "", "qty": 250.0, "u": "ea", "price": 25.0},
  {"id": "p117", "n": "Espinaca fresca", "sup": "Sam's", "qty": 16.0, "u": "oz", "price": 5.27, "eq": 1.0, "variantes": [{"n": "Espinaca, fresca", "sup": "Sam's", "qty": 16.0, "u": "oz", "price": 5.27, "cu": 0.32937, "cu_u": "oz"}, {"n": "Espinaca fresca, picada", "sup": "Sam's", "qty": 112.0, "u": "oz", "price": 5.27, "cu": 0.04705, "cu_u": "oz"}], "preps": ["picada"]},
- {"id": "p105", "n": "Extracto de almendras", "sup": "Hatillo Kash & Karry", "qty": 4.0, "u": "tbsp", "price": 3.38},
+ {"id": "p105", "n": "Extracto de almendras", "sup": "Hatillo Kash & Karry", "qty": 12.0, "u": "tbsp", "price": 3.38},
  {"id": "p109", "n": "Extracto de vainilla", "sup": "Sam's", "qty": 32.0, "u": "ozfl", "price": 5.92, "eq": 1.0},
  {"id": "p84", "n": "Fresas (para mermelada)", "sup": "Costco", "qty": 64.0, "u": "oz", "price": 13.39, "eq": 1.0},
  {"id": "p128", "n": "Fresas congeladas", "sup": "Costco", "qty": 48.0, "u": "oz", "price": 10.99, "eq": 1.0},
@@ -2703,7 +2703,8 @@ document.addEventListener('click',function(e){
   if((el=t.closest('[data-dish]'))){ curDish=el.dataset.dish; renderDish(); return }
   if((el=t.closest('[data-rec]'))) { curRec =el.dataset.rec;  renderRec();  return }
   if((el=t.closest('[data-fake]'))){ toast(el.dataset.fake,['En la demostración este botón todavía no hace nada.']); return }
-  if((el=t.closest('#nav button'))){ show(el.dataset.v); return }
+  if((el=t.closest('#nav button[data-area]'))){ irArea(el.dataset.area); return }
+  if((el=t.closest('#subnav button[data-v]'))){ show(el.dataset.v); return }
 
   var act=(el=t.closest('[data-act]')) ? el.dataset.act : null;
   if(act==='lineDel'){ D(curDish).lines.splice(+el.dataset.i,1); renderAll(); return }
@@ -2731,8 +2732,7 @@ document.addEventListener('click',function(e){
   if(t.closest('#btnSaveLead')){ saveLead(); return }
   if((el=t.closest('[data-edit]'))){ fichaProducto(el.dataset.edit); return }
   if((el=t.closest('[data-act="saveFicha"]'))){ guardarFicha(el.dataset.id); return }
-  if((el=t.closest('#nav button[data-area]'))){ irArea(el.dataset.area); return }
-  if((el=t.closest('#subnav button[data-v]'))){ show(el.dataset.v); return }
+
   if((el=t.closest('[data-diag]'))){ diagActual=el.dataset.diag; renderDiagramas();
     document.getElementById('diagVista').scrollIntoView({block:'start'}); return }
   if((el=t.closest('[data-lista]'))){ listaActual=el.dataset.lista; renderListas(); return }
