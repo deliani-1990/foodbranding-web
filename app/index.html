@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script>(function(){try{var t=localStorage.getItem("fb-tema");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script></head><body>
 <title>Costeo — Drop Coffee</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -370,7 +370,7 @@ tr.grp td{background:var(--sunk);font-family:var(--f-ti);font-weight:800;font-si
   </nav>
   <div class="right">
     <span class="negocio">Negocio: <b id="negNombre">—</b></span>
-    <div class="ava" id="negAva" aria-hidden="true">—</div><span class="negocio" id="sbUser"></span><button class="btn sm" id="sbSalir">Salir</button>
+    <div class="ava" id="negAva" aria-hidden="true">—</div><span class="negocio" id="sbUser"></span><button class="btn sm" id="btnTema" aria-label="Cambiar entre claro y oscuro" title="Claro, oscuro o automático"></button><button class="btn sm" id="sbSalir">Salir</button>
     
   </div>
 </div></div>
@@ -528,7 +528,26 @@ tr.grp td{background:var(--sunk);font-family:var(--f-ti);font-weight:800;font-si
 <!-- ============ PRODUCTOS ============ -->
 <section id="v-productos" hidden>
   <div class="hd"><h1>Inventario</h1><div class="grow"></div>
-    <button class="btn p sm" id="btnNuevoProd">+ Nuevo artículo</button></div><p class="tiny muted" id="actProductos" style="margin:0 0 14px"></p><div class="guia"><h3>Artículos — la lista maestra de lo que se compra</h3><p>Es el único sitio donde se tocan los precios. Un artículo se cuenta una sola vez, aunque las recetas lo pidan cortado distinto. Al cambiar un precio aquí se actualizan todos los productos y recetas que lo usan.</p><span class="ins">Instrucciones:</span><ol><li>Se le da click al <b>nombre</b> de un artículo para abrir su ficha y cambiarle nombre, suplidor, empaque, precio o equivalencia.</li><li>El <b>costo por unidad</b> no se escribe: sale de dividir el precio entre la cantidad del empaque.</li><li>La etiqueta <span class="pill warn">2 precios</span> marca un artículo que se ha comprado a más de un precio. Se costea con el <b>más alto</b>, y dentro de la ficha está el detalle de cada compra para decidir con qué suplidor quedarse.</li><li>La etiqueta <span class="pill bad">falta equivalencia</span> marca un artículo cuyo empaque y porción se miden distinto. Hasta que no se resuelva, esas líneas no se costean.</li><li>Los títulos de las columnas ordenan la lista. El buscador filtra por artículo o por suplidor.</li><li>El ancho de las columnas se cambia arrastrando el borde del título. <b>Restablecer ancho de columnas</b> las devuelve a como venían.</li></ol></div>
+    <button class="btn p sm" id="btnNuevoProd">+ Nuevo artículo</button></div>
+  <div class="card pad" style="margin-bottom:16px">
+    <div class="hd" style="margin-bottom:10px"><span class="lbl">Facturas de suplidores</span>
+      <div class="grow"></div>
+      <button class="btn sm" id="btnFacLimpiar" hidden>Empezar de nuevo</button></div>
+    <label class="drop" for="facFile" style="display:block" id="facDrop">
+      <div style="font-size:28px" aria-hidden="true">&#129534;</div>
+      <div class="big">Sube la factura</div>
+      <div class="tiny muted">PDF o foto. El PDF se lee exacto. La foto pasa por
+        lector de texto, que adelanta trabajo pero hay que revisarlo.
+        Nada se guarda hasta que lo apruebes.</div>
+    </label>
+    <input type="file" id="facFile" accept="application/pdf,image/*"
+      style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none"
+      aria-label="Escoger factura">
+    <div id="facPaso" class="tiny muted" style="margin-top:10px"></div>
+    <div id="facTexto"></div>
+    <div id="facTabla"></div>
+  </div>
+<p class="tiny muted" id="actProductos" style="margin:0 0 14px"></p><div class="guia"><h3>Artículos — la lista maestra de lo que se compra</h3><p>Es el único sitio donde se tocan los precios. Un artículo se cuenta una sola vez, aunque las recetas lo pidan cortado distinto. Al cambiar un precio aquí se actualizan todos los productos y recetas que lo usan.</p><span class="ins">Instrucciones:</span><ol><li>Se le da click al <b>nombre</b> de un artículo para abrir su ficha y cambiarle nombre, suplidor, empaque, precio o equivalencia.</li><li>El <b>costo por unidad</b> no se escribe: sale de dividir el precio entre la cantidad del empaque.</li><li>La etiqueta <span class="pill warn">2 precios</span> marca un artículo que se ha comprado a más de un precio. Se costea con el <b>más alto</b>, y dentro de la ficha está el detalle de cada compra para decidir con qué suplidor quedarse.</li><li>La etiqueta <span class="pill bad">falta equivalencia</span> marca un artículo cuyo empaque y porción se miden distinto. Hasta que no se resuelva, esas líneas no se costean.</li><li>Los títulos de las columnas ordenan la lista. El buscador filtra por artículo o por suplidor.</li><li>El ancho de las columnas se cambia arrastrando el borde del título. <b>Restablecer ancho de columnas</b> las devuelve a como venían.</li></ol></div>
   
   <div id="invBarra"></div>
   <div class="toolbar">
@@ -2851,6 +2870,275 @@ function initListas(){
    Para que el empleado NO reciba los costos hay que separarlos
    en la base de datos. Está anotado como pendiente.
    ============================================================ */
+/* ============================================================
+   Claro y oscuro.
+   Tres estados a propósito: "automático" sigue al sistema, que
+   es lo que quiere casi todo el mundo. Los otros dos son para
+   la tablet de la cocina, donde el sistema no sabe si hay luz.
+   Se guarda en el equipo, no en el costeo: es preferencia de
+   pantalla, no dato del negocio.
+   ============================================================ */
+var TEMAS = [
+  ['auto',  'Auto',   'Automático, sigue al sistema'],
+  ['light', 'Claro',  'Claro'],
+  ['dark',  'Oscuro', 'Oscuro']
+];
+var temaActual = 'auto';
+
+function leeTema(){
+  try{ var t = localStorage.getItem('fb-tema'); if(t) temaActual = t }catch(e){}
+}
+function pintaTema(){
+  var raiz = document.documentElement;
+  if(temaActual === 'auto') raiz.removeAttribute('data-theme');
+  else raiz.setAttribute('data-theme', temaActual);
+  var b = document.getElementById('btnTema');
+  if(b){
+    var t = TEMAS.filter(function(x){ return x[0]===temaActual })[0] || TEMAS[0];
+    b.textContent = t[1];
+    b.title = t[2] + '. Dale para cambiar.';
+    b.setAttribute('aria-label', 'Tema: ' + t[2] + '. Cambiar.');
+  }
+}
+function cambiaTema(){
+  var i = 0;
+  TEMAS.forEach(function(x, k){ if(x[0]===temaActual) i = k });
+  temaActual = TEMAS[(i+1) % TEMAS.length][0];
+  try{ localStorage.setItem('fb-tema', temaActual) }catch(e){}
+  pintaTema();
+}
+leeTema();
+/* ============================================================
+   Facturas de suplidores.
+
+   Dos caminos, uno fiable y otro de ayuda:
+     PDF con texto  -> se extrae exacto, al 100%.
+     Foto o escaneo -> Tesseract, OCR libre, dentro del navegador.
+                       No hay servidor, no hay llave, no hay costo.
+
+   El OCR se equivoca con papel térmico arrugado, así que el texto
+   que entendió queda EDITABLE. El que pone el número final es el
+   cliente, que es como debe ser cuando se habla de precios.
+   ============================================================ */
+var PDFJS_URL  = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js';
+var PDFJS_WK   = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+var TESS_URL   = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.0/dist/tesseract.min.js';
+
+var facTexto = '', facFilas = [], facSup = '';
+
+function facPaso(txt, malo){
+  var e=document.getElementById('facPaso'); if(!e) return;
+  e.innerHTML = txt ? (malo ? '<span style="color:var(--bad)">'+txt+'</span>' : esc2(txt)) : '';
+}
+function esc2(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;') }
+
+function cargaScript(url){
+  return new Promise(function(ok, mal){
+    var s=document.createElement('script');
+    s.src=url; s.onload=ok;
+    s.onerror=function(){ mal(new Error('no se pudo cargar '+url)) };
+    document.head.appendChild(s);
+  });
+}
+
+/* ---------- PDF: texto exacto, sin OCR ---------- */
+async function textoDePDF(file){
+  if(!window.pdfjsLib) await cargaScript(PDFJS_URL);
+  if(!window.pdfjsLib) throw new Error('no cargó el lector de PDF');
+  pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WK;
+  var buf = await file.arrayBuffer();
+  var doc = await pdfjsLib.getDocument({data:buf}).promise;
+  var todo = [];
+  for(var n=1; n<=doc.numPages; n++){
+    facPaso('Leyendo el PDF… página '+n+' de '+doc.numPages);
+    var pg = await doc.getPage(n);
+    var tc = await pg.getTextContent();
+    /* se reconstruyen las líneas por su posición vertical, si no
+       el PDF devuelve todo seguido y se pierden las columnas */
+    var lineas = {};
+    tc.items.forEach(function(it){
+      var y = Math.round(it.transform[5]);
+      (lineas[y] = lineas[y] || []).push([it.transform[4], it.str]);
+    });
+    Object.keys(lineas).sort(function(a,b){ return b-a }).forEach(function(y){
+      var l = lineas[y].sort(function(a,b){ return a[0]-b[0] })
+                       .map(function(x){ return x[1] }).join(' ');
+      if(l.trim()) todo.push(l.replace(/\s+/g,' ').trim());
+    });
+  }
+  return todo.join('\n');
+}
+
+/* ---------- Foto: Tesseract ---------- */
+async function textoDeImagen(file){
+  if(!window.Tesseract) await cargaScript(TESS_URL);
+  if(!window.Tesseract) throw new Error('no cargó el lector de texto');
+  facPaso('Leyendo la foto… esto tarda, no cierres la página.');
+  var r = await Tesseract.recognize(file, 'spa+eng', {
+    logger: function(m){
+      if(m.status==='recognizing text')
+        facPaso('Leyendo la foto… '+Math.round(m.progress*100)+'%');
+    }
+  });
+  return (r && r.data && r.data.text) || '';
+}
+
+/* ---------- de texto a líneas de factura ----------
+   Se busca, en cada línea: una descripción y números de dinero.
+   El ÚLTIMO número suele ser el total de la línea y el anterior el
+   precio por unidad. Se propone el precio por unidad y se deja
+   editable, porque cada suplidor imprime distinto.                */
+function parseaFactura(txt){
+  var fuera = /^(sub\s*total|total|tax|impuesto|descuento|balance|gracias|thank|invoice|factura|member|cliente|fecha|date|page|p[áa]gina|tel|www|http)/i;
+  var filas = [];
+  String(txt||'').split(/\r?\n/).forEach(function(linea){
+    var l = linea.trim();
+    if(l.length < 6 || fuera.test(l)) return;
+    var nums = l.match(/\d{1,3}(?:,\d{3})*\.\d{2}/g);
+    if(!nums || !nums.length) return;
+    var desc = l.replace(/\d{1,3}(?:,\d{3})*\.\d{2}/g,' ')
+                .replace(/^[\s\d#*.\-|]+/,'')
+                .replace(/\s+/g,' ').trim()
+                .replace(/\s+\d{1,3}$/,'');   /* la cantidad al final, fuera */
+    if(desc.length < 3) return;
+    var limpia = function(x){ return parseFloat(String(x).replace(/,/g,'')) };
+    var precio = nums.length>1 ? limpia(nums[nums.length-2]) : limpia(nums[0]);
+    var total  = limpia(nums[nums.length-1]);
+    if(!(precio>0)) precio = total;
+    filas.push({raw:l, desc:desc, precio:precio, total:total, aplicar:true});
+  });
+  return filas;
+}
+
+/* ---------- emparejar con el inventario ---------- */
+function tokensInv(s){
+  return claveNombre(s).split(' ').filter(function(w){ return w.length>2 });
+}
+function pareceArticulo(a, b){
+  var ta=tokensInv(a), tb=tokensInv(b);
+  if(!ta.length || !tb.length) return 0;
+  var c = ta.filter(function(x){ return tb.indexOf(x)>=0 }).length;
+  return c / Math.max(ta.length, tb.length);
+}
+function emparejaFila(f){
+  var mejor=null, sc=0;
+  products.forEach(function(p){
+    var s=pareceArticulo(f.desc, p.n);
+    if(f.sup && p.sup && claveNombre(f.sup)===claveNombre(p.sup)) s += 0.05;
+    if(s>sc){ sc=s; mejor=p }
+  });
+  f.score=sc;
+  f.id = (mejor && sc>=0.34) ? mejor.id : null;
+  if(!f.id) f.aplicar=false;
+}
+
+/* ---------- pintar ---------- */
+function renderFactura(){
+  var cajaT=document.getElementById('facTexto'), cajaB=document.getElementById('facTabla');
+  var limpiar=document.getElementById('btnFacLimpiar');
+  if(limpiar) limpiar.hidden = !facTexto;
+  if(!facTexto){ if(cajaT) cajaT.innerHTML=''; if(cajaB) cajaB.innerHTML=''; return }
+
+  cajaT.innerHTML =
+    '<div style="margin-top:14px"><span class="lbl">Lo que se leyó de la factura</span>'+
+    '<p class="tiny muted" style="margin:4px 0 6px">Si algo salió mal, arréglalo aquí y dale a '+
+    '<b>Volver a leer</b>. Lo de abajo se vuelve a armar con lo que escribas.</p>'+
+    '<textarea id="facRaw" rows="8" style="width:100%;font-family:ui-monospace,monospace;'+
+    'font-size:12px;line-height:1.5">'+esc2(facTexto)+'</textarea>'+
+    '<div class="row" style="gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap">'+
+    '<button class="btn sm" id="btnFacReleer">Volver a leer</button>'+
+    '<input id="facSup" class="in" style="max-width:240px" placeholder="Suplidor de esta factura" '+
+    'value="'+esc(facSup)+'"></div></div>';
+
+  if(!facFilas.length){
+    cajaB.innerHTML='<p class="tiny muted" style="margin-top:14px">No encontré líneas con '+
+      'precio en ese texto. Revisa lo de arriba: cada artículo debe estar en su propia línea '+
+      'y llevar un precio con dos decimales.</p>';
+    return;
+  }
+  var reconocidas = facFilas.filter(function(f){ return f.id }).length;
+  cajaB.innerHTML =
+    '<div style="margin-top:18px"><span class="lbl">Cambios que propone</span>'+
+    '<p class="tiny muted" style="margin:4px 0 10px">'+facFilas.length+' línea'+
+    (facFilas.length===1?'':'s')+' con precio, '+reconocidas+' emparejada'+
+    (reconocidas===1?'':'s')+' con el inventario. Revisa y desmarca lo que no quieras.</p>'+
+    '<div class="scroll"><table><thead><tr>'+
+    '<th><input type="checkbox" id="facTodas" checked aria-label="Marcar todas"></th>'+
+    '<th>En la factura</th><th>Artículo en el inventario</th>'+
+    '<th class="n">Precio guardado</th><th class="n">Precio nuevo</th><th class="n">Cambio</th>'+
+    '</tr></thead><tbody>'+
+    facFilas.map(function(f,i){
+      var p = f.id ? P(f.id) : null;
+      var dif = p ? f.precio - p.price : 0;
+      var pct = (p && p.price>0) ? dif/p.price*100 : 0;
+      return '<tr'+(!p?' style="opacity:.6"':'')+'>'+
+        '<td><input type="checkbox" data-fac="'+i+'"'+(f.aplicar?' checked':'')+
+          (p?'':' disabled')+' aria-label="Aplicar"></td>'+
+        '<td><span class="tiny">'+esc(f.desc)+'</span></td>'+
+        '<td>'+(p
+          ? esc(p.n)+(f.score<0.6?' <span class="pill warn">confirmar</span>':'')
+          : '<span class="pill bad">no lo encontré</span>')+'</td>'+
+        '<td class="n calc">'+(p?money(p.price):'—')+'</td>'+
+        '<td class="n"><input class="in" style="width:96px;text-align:right" '+
+          'data-facp="'+i+'" value="'+f.precio.toFixed(2)+'"></td>'+
+        '<td class="n '+(dif>0?'up':'gain')+'">'+(p?((dif>0?'+':'')+pct.toFixed(1)+'%'):'—')+'</td>'+
+      '</tr>';
+    }).join('')+'</tbody></table></div>'+
+    '<div class="row" style="gap:8px;margin-top:12px">'+
+    '<button class="btn p" id="btnFacAplicar">Aplicar los precios marcados</button></div></div>';
+}
+
+/* ---------- aplicar ---------- */
+function aplicaFactura(){
+  var sup = (val('facSup')||'').trim();
+  var n=0, sube=0;
+  facFilas.forEach(function(f){
+    if(!f.aplicar || !f.id) return;
+    var p=P(f.id); if(!p || !(f.precio>0)) return;
+    if(f.precio > p.price) sube++;
+    p.price = f.precio;
+    if(sup) p.sup = sup;
+    n++;
+  });
+  if(!n){ toast('No hay nada marcado para aplicar'); return }
+  actStack.push({fecha: fechaLarga(new Date()),
+                 txt: (sup||'factura')+' · '+n+' precio'+(n===1?'':'s')+' actualizado'+(n===1?'':'s')});
+  facTexto=''; facFilas=[]; facSup='';
+  facPaso(''); renderFactura(); renderAll();
+  toast(n+' precio'+(n===1?'':'s')+' actualizado'+(n===1?'':'s'),
+        [sube+' subieron de precio', 'El costeo ya se recalculó']);
+}
+
+/* ---------- el archivo ---------- */
+async function leeFactura(file){
+  facTexto=''; facFilas=[]; renderFactura();
+  var esPDF = /pdf$/i.test(file.type) || /\.pdf$/i.test(file.name);
+  try{
+    var txt = esPDF ? await textoDePDF(file) : await textoDeImagen(file);
+    if(!txt || !txt.trim()){
+      facPaso(esPDF
+        ? 'Ese PDF no trae texto adentro, es una imagen escaneada. Súbelo como foto (JPG o PNG) y pasa por el lector de texto.'
+        : 'No pude sacar texto de esa foto. Prueba con más luz, de frente y sin arrugas.', true);
+      return;
+    }
+    facPaso(esPDF ? 'PDF leído, texto exacto.' : 'Foto leída. Revisa el texto, el lector se equivoca.');
+    facTexto = txt;
+    facSup = facSup || adivinaSuplidor(txt);
+    facFilas = parseaFactura(txt);
+    facFilas.forEach(function(f){ f.sup=facSup; emparejaFila(f) });
+    renderFactura();
+  }catch(e){
+    facPaso('No se pudo leer la factura: '+(e && e.message || e)+
+            '. Si estás sin internet, el lector no se puede descargar.', true);
+  }
+}
+function adivinaSuplidor(txt){
+  var conocidos = {};
+  products.forEach(function(p){ if(p.sup) conocidos[claveNombre(p.sup)] = p.sup });
+  var k = claveNombre(txt);
+  var hit = Object.keys(conocidos).filter(function(c){ return c.length>3 && k.indexOf(c)>=0 })[0];
+  return hit ? conocidos[hit] : '';
+}
 function aplicaRol(){
   var esEmp = (NEG && NEG.rol === 'empleado');
   document.querySelectorAll('#nav button').forEach(function(b){
@@ -3437,6 +3725,18 @@ function renderAll(){ renderDish(); renderRec(); renderProds(); renderMenu(); re
 
 document.addEventListener('change', function(e){
   if(e.target && /^hist(Lista|Quien|Desde)$/.test(e.target.id)) renderHistorial();
+  if(e.target && e.target.id==='facTodas'){
+    facFilas.forEach(function(f){ if(f.id) f.aplicar = e.target.checked });
+    renderFactura(); return;
+  }
+  if(e.target && e.target.dataset && e.target.dataset.fac !== undefined){
+    facFilas[+e.target.dataset.fac].aplicar = e.target.checked; return;
+  }
+  if(e.target && e.target.dataset && e.target.dataset.facp !== undefined){
+    var v=parseFloat(String(e.target.value).replace(/[^0-9.]/g,''));
+    if(v>0){ facFilas[+e.target.dataset.facp].precio = v; renderFactura() }
+    return;
+  }
 });
 document.addEventListener('click',function(e){
   var t=e.target, el;
@@ -3611,6 +3911,12 @@ document.addEventListener('input',function(e){
   else if(comboOpen && t.closest('#'+comboOpen)) filterCombo(document.getElementById(comboOpen));
 });
 /* El reporte de ventas: sin este listener el selector abre y no pasa nada. */
+pintaTema();
+var _ff=document.getElementById('facFile');
+if(_ff) _ff.addEventListener('change', function(e){
+  var f=e.target.files && e.target.files[0]; e.target.value='';
+  if(f) leeFactura(f);
+});
 var _vf=document.getElementById('ventasFile');
 if(_vf) _vf.addEventListener('change', function(e){
   var f=e.target.files && e.target.files[0]; e.target.value='';
@@ -3982,6 +4288,16 @@ renderAll = function(){ _renderAll(); marcarCambio(); };
 
 document.addEventListener('click', function(e){
   if(e.target.closest('#gEntrar')){ entrar(); return }
+  if(e.target.closest('#btnFacLimpiar')){ facTexto=''; facFilas=[]; facSup=''; facPaso(''); renderFactura(); return }
+  if(e.target.closest('#btnFacReleer')){
+    facTexto = (document.getElementById('facRaw')||{}).value || '';
+    facSup = (val('facSup')||'').trim();
+    facFilas = parseaFactura(facTexto);
+    facFilas.forEach(function(f){ f.sup=facSup; emparejaFila(f) });
+    renderFactura(); return;
+  }
+  if(e.target.closest('#btnFacAplicar')){ aplicaFactura(); return }
+  if(e.target.closest('#btnTema')){ cambiaTema(); return }
   if(e.target.closest('#sbSalir')){ salir(); return }
 });
 document.addEventListener('keydown', function(e){
