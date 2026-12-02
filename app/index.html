@@ -2861,6 +2861,9 @@ function aplicaRol(){
   document.querySelectorAll('#nav button').forEach(function(b){
     b.hidden = esEmp && b.dataset.area !== 'operacion';
   });
+  var bs = document.getElementById('sbSalir') ||
+           document.querySelector('[data-act="salir"],[onclick*="signOut"]');
+  if(bs) bs.hidden = esEmp;
   if(esEmp){
     var n=document.querySelector('.nav'); if(n) n.setAttribute('aria-label','Operación');
     irArea('operacion');
@@ -3733,7 +3736,7 @@ async function arrancar(){
    Las migraciones corrigen; nunca reemplazan lo que el cliente
    haya escrito.
    ============================================================ */
-var SEED_V = 3;
+var SEED_V = 4;
 
 /* Logo por negocio. La clave es el nombre del negocio, normalizado.
    Si no hay logo, el círculo sigue enseñando las iniciales. */
@@ -3831,6 +3834,102 @@ function migrar(d){
       if(m && m.sup && !p.sup){ p.sup = m.sup; nSup3++ }
     });
     if(nSup3) cambios.push('Suplidor puesto en '+nSup3+' artículos');
+  }
+
+
+  /* ============================================================
+     v4 — inventario limpio y los vegetales como receta.
+     Aprobado por Deliani el 2 de diciembre de 2026.
+     ============================================================ */
+  if(v < 4){
+    var n4 = [];
+
+    /* --- 1. Albahaca fresca como artículo propio --------------- */
+    if(!(d.products||[]).some(function(p){ return claveNombre(p.n)===claveNombre('Albahaca fresca') })){
+      d.products.push({id:'p200', n:'Albahaca fresca', sup:'Hatillo Kash & Karry',
+                       qty:1.75, u:'oz', price:5.67, eq:1});
+      n4.push('Albahaca fresca añadida al inventario');
+    }
+
+    /* --- 2. los "esto o esto" se cambian por el artículo real --- */
+    var CAMBIOS = [
+      ['Queso cheddar o suizo*, en lascas', 'Queso suizo, en lascas'],
+      ['Perejil fresco/Albahaca fresca',    'Albahaca fresca']
+    ];
+    function buscaId(nombre){
+      var k = claveNombre(nombre);
+      var p = (d.products||[]).filter(function(x){ return claveNombre(x.n)===k })[0];
+      return p && p.id;
+    }
+    CAMBIOS.forEach(function(par){
+      var viejo = buscaId(par[0]), nuevo = buscaId(par[1]);
+      if(!viejo || !nuevo) return;
+      var tocadas = 0;
+      (d.dishes||[]).concat(d.recipes||[]).forEach(function(x){
+        x.lines.forEach(function(l){
+          if(l.t==='p' && l.r===viejo){ l.r = nuevo; l.p = nuevo; tocadas++ }
+        });
+      });
+      d.products = d.products.filter(function(p){ return p.id !== viejo });
+      n4.push('«'+par[0]+'» eliminado; '+tocadas+' línea'+(tocadas===1?'':'s')+
+              ' ahora usa'+(tocadas===1?'':'n')+' «'+par[1]+'»');
+    });
+
+    /* --- 3. los vegetales se compran crudos, no cocidos -------- */
+    [['Zucchini, cocido','Zucchini'], ['Berenjena, cocida','Berenjena']].forEach(function(par){
+      (d.products||[]).forEach(function(p){
+        if(claveNombre(p.n)===claveNombre(par[0])){ p.n = par[1]; n4.push('«'+par[0]+'» pasa a «'+par[1]+'»') }
+      });
+    });
+
+    /* --- 4. Vegetales rostizados: receta con merma ------------
+       Rendimientos de cocción usados (estándar de cocina):
+         zucchini 60%, berenjena 65%, cebolla lila 70%, pimiento 65%.
+       144 oz en crudo rinden 92 oz rostizados.
+       ---------------------------------------------------------- */
+    var zu = buscaId('Zucchini'), be = buscaId('Berenjena'),
+        ce = buscaId('Cebolla lila'), pi = buscaId('Pimiento morrón');
+    var yaHay = (d.recipes||[]).some(function(r){ return claveNombre(r.n)===claveNombre('Vegetales rostizados') });
+    if(zu && be && ce && pi && !yaHay){
+      d.recipes.push({
+        id:'r40', n:'Vegetales rostizados', app:'Sándwiches', equipo:'Horno',
+        yield:92, yu:'oz', eq:1,
+        nota:'Rinde 92 oz de 144 oz en crudo. La merma de cocción está incluida: '+
+             'zucchini 60%, berenjena 65%, cebolla lila 70%, pimiento 65%. '+
+             'Si Roy mide el rendimiento real, se cambia aquí y se arregla el Verde Luz solo.',
+        lines:[{t:'p',r:zu,p:zu,q:48,u:'oz'}, {t:'p',r:be,p:be,q:48,u:'oz'},
+               {t:'p',r:ce,p:ce,q:24,u:'oz'}, {t:'p',r:pi,p:pi,q:24,u:'oz'}]
+      });
+      n4.push('Receta «Vegetales rostizados» creada, con la merma de cocción incluida');
+
+      /* el Verde Luz deja de pedir cuatro vegetales sueltos */
+      var sueltos = {}; sueltos[zu]=1; sueltos[be]=1; sueltos[ce]=1; sueltos[pi]=1;
+      var rojoAmar = buscaId('Pimiento rojo/amarillo, cocido');
+      if(rojoAmar) sueltos[rojoAmar]=1;
+      (d.dishes||[]).forEach(function(x){
+        if(x.n.indexOf('Verde Luz') !== 0) return;
+        var total = 0;
+        x.lines.forEach(function(l){ if(l.t==='p' && sueltos[l.r]) total += (+l.q||0) });
+        if(!total) return;
+        x.lines = x.lines.filter(function(l){ return !(l.t==='p' && sueltos[l.r]) });
+        x.lines.unshift({t:'r', r:'r40', p:'r40', q:Math.round(total*100)/100, u:'oz'});
+        n4.push(x.n+': los vegetales sueltos pasan a '+total+' oz de la receta');
+      });
+    }
+
+    /* --- 5. fuera el pimiento rojo/amarillo cocido ------------- */
+    var ra = buscaId('Pimiento rojo/amarillo, cocido');
+    if(ra){
+      var quedan = (d.dishes||[]).concat(d.recipes||[]).some(function(x){
+        return x.lines.some(function(l){ return l.t==='p' && l.r===ra });
+      });
+      if(!quedan){
+        d.products = d.products.filter(function(p){ return p.id !== ra });
+        n4.push('«Pimiento rojo/amarillo, cocido» eliminado: es una preparación, no una compra');
+      }
+    }
+
+    cambios = cambios.concat(n4);
   }
 
   d.v = SEED_V;
