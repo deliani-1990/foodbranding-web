@@ -77,8 +77,10 @@ button{font:inherit}
 .bar .right{margin-left:auto;display:flex;align-items:center;gap:8px}
 .negocio{font-size:13px;color:var(--bar-tx);white-space:nowrap}
 .negocio b{color:var(--bar-tx-on);font-weight:600}
-.ava{width:30px;height:30px;border-radius:50%;background:var(--verde);color:#fff;display:grid;place-items:center;
-  font-weight:700;font-size:12px;flex:none}
+.ava{width:32px;height:32px;border-radius:50%;background:var(--verde);color:#fff;display:grid;place-items:center;
+  font-weight:700;font-size:12px;flex:none;overflow:hidden}
+.ava.conlogo{background:#fff;padding:3px}
+.ava.conlogo img{width:100%;height:100%;object-fit:contain;display:block}
 
 /* ---------- base ---------- */
 .wrap{max-width:1340px;margin:0 auto;padding-block:22px 96px;
@@ -115,6 +117,22 @@ th.so:hover{color:var(--tx)}
 th.so .tri{display:inline-block;margin-left:5px;font-size:9px;opacity:.3;vertical-align:1px}
 th.so[aria-sort] .tri{opacity:1;color:var(--azul)}
 th.so:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+/* ---------- columnas que se arrastran ---------- */
+table.rz th{position:relative}
+table.rz th .grip{position:absolute;top:0;right:-4px;width:9px;height:100%;cursor:col-resize;
+  z-index:5;touch-action:none}
+table.rz th .grip::after{content:"";position:absolute;top:22%;bottom:22%;left:4px;width:1px;
+  background:var(--line)}
+table.rz th .grip:hover::after,table.rz th .grip.activo::after{background:var(--azul);width:2px;left:3px}
+table.rz th:last-child .grip{display:none}
+body.rzing{cursor:col-resize;user-select:none}
+/* con anchos a mano la tabla deja de repartir sola */
+table.rz.fijada{table-layout:fixed}
+table.rz.fijada td,table.rz.fijada th{overflow:hidden;text-overflow:ellipsis}
+table.rz.fijada td .combo,table.rz.fijada td input,table.rz.fijada td select{max-width:100%}
+.rzreset{background:none;border:0;color:var(--tx2);font-size:11px;cursor:pointer;padding:4px 7px;
+  border-radius:7px;text-decoration:underline;text-underline-offset:2px}
+.rzreset:hover{color:var(--azul)}
 /* ---------- tablas ---------- */
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;min-width:680px}
@@ -189,6 +207,14 @@ tr.grp td{background:var(--sunk);font-family:var(--f-ti);font-weight:800;font-si
 .verpop b{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--bar-tx);margin-bottom:7px}
 .verpop div{font-size:13px;padding:3px 0;color:#fff}
 
+.guia{background:var(--dorado-sv);border:1px solid var(--dorado);border-radius:12px;
+  padding:14px 16px;font-size:13.5px;margin-bottom:16px;color:var(--tx)}
+.guia h3{font-family:var(--f-ti);font-size:14.5px;margin:0 0 4px}
+.guia p{margin:0 0 8px;color:var(--tx2)}
+.guia .ins{font-weight:700;display:block;margin:10px 0 4px}
+.guia ol{margin:0;padding-left:19px}
+.guia ol li{margin:3px 0}
+.guia b{font-weight:700;color:var(--tx)}
 /* ---------- varios ---------- */
 .note{background:var(--dorado-sv);border:1px solid var(--dorado);border-radius:12px;padding:13px 15px;
   font-size:13.5px;margin-bottom:16px}
@@ -320,7 +346,7 @@ tr.grp td{background:var(--sunk);font-family:var(--f-ti);font-weight:800;font-si
     <h1>Resumen del menú</h1><div class="grow"></div>
     <button class="btn sm" id="btnExport3">Exportar a Excel</button>
   </div>
-  <p class="tiny muted" id="actResumen" style="margin:0 0 14px">Cargando…</p><div class="note" style="margin-bottom:16px"><b>Esta es la foto del menú completo.</b> El food cost es cuántos centavos de cada dólar que entra se van en producto. La franja verde de cada categoría es su meta: si la barra la pasa, ese grupo se está comiendo el margen. La lista de la derecha es por dónde empezar.</div>
+  <p class="tiny muted" id="actResumen" style="margin:0 0 14px">Cargando…</p><div class="guia"><h3>Resumen — la foto del menú completo</h3><p>El food cost dice cuántos centavos de cada dólar vendido se van en producto. Cada categoría tiene su propia meta, porque un café y un sándwich no se miden con la misma vara.</p><span class="ins">Instrucciones:</span><ol><li>Se empieza por el recuadro <b>Se pasaron de la meta</b>: ahí están los ítems donde el producto se está comiendo más margen del que debería.</li><li>La lista <b>Lo que hay que atender</b> los ordena por gravedad y dice a cuánto habría que subirlos.</li><li>Las barras de la izquierda comparan cada categoría con su meta. La franja verde clara es el rango que se busca; la barra, dónde está hoy.</li><li>Los ítems <b>por debajo</b> de la meta no se tocan: eso es margen a favor, no un error.</li><li><b>Dónde está el costo</b> señala los productos que más pesan en el menú. Si uno de esos sube de precio, se siente en todas partes.</li><li>Para cambiar la meta de una categoría se entra a <b>Platos</b> y se edita arriba a la derecha.</li></ol></div>
 
   <div class="two" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin-bottom:16px" id="heroes"></div>
 
@@ -369,8 +395,7 @@ tr.grp td{background:var(--sunk);font-family:var(--f-ti);font-weight:800;font-si
     
     <button class="btn sm" id="btnExport">Exportar a Excel</button>
     <button class="btn p sm" id="btnNuevoPlato">+ Nuevo plato</button>
-  </div>
-<p class="tiny muted" id="actPlatos" style="margin:0 0 14px"></p><div class="note" style="margin-bottom:16px"><b>El costeo de un plato, línea por línea.</b> Cambia una porción y el costo se recalcula al momento. Las líneas con la etiqueta <span class="pill rec">receta</span> traen su costo de la pestaña Recetas. Si una línea dice <b>falta equivalencia</b>, las unidades no cuadran y hay que decidirlo: la plataforma no inventa una conversión.</div>
+  </div><p class="tiny muted" id="actPlatos" style="margin:0 0 14px"></p><div class="guia"><h3>Platos — el costeo línea por línea</h3><p>Cada plato se arma con productos del catálogo y recetas ya costeadas. El costo del plato es la suma de sus líneas, y se recalcula según se escribe.</p><span class="ins">Instrucciones:</span><ol><li>Se escoge el plato en la lista de la izquierda.</li><li>En cada línea se cambia la <b>porción</b> y la <b>unidad</b>; el costo de esa línea y el del plato se mueven al momento.</li><li>Las líneas con la etiqueta <span class="pill rec">receta</span> traen su costo de la pestaña Recetas. Para cambiarlas hay que ir allá.</li><li>Las líneas con <b>falta equivalencia</b> no se pueden costear: el empaque y la porción se miden distinto y hace falta decidirlo en la ficha del producto. La plataforma no inventa conversiones.</li><li>Con <b>+ Añadir producto</b> y <b>+ Añadir receta</b> se agregan líneas. Si el producto no existe todavía, se crea desde ahí mismo.</li><li>Arriba a la derecha se ajustan la <b>meta de food cost</b> de la categoría y los precios.</li><li><b>Borrar plato</b> ofrece borrar también las recetas y productos que solo usaba ese plato.</li></ol></div>
   <div class="split">
     <div class="card side" id="dishList"></div>
     <div>
@@ -395,8 +420,8 @@ tr.grp td{background:var(--sunk);font-family:var(--f-ti);font-weight:800;font-si
         </div>
         <div class="scroll"><table>
           <thead><tr>
-            <th style="width:34%">Ingrediente</th><th class="n" style="width:82px">Porción</th>
-            <th style="width:124px">Unidad</th><th class="n">Empaque</th>
+            <th style="width:34%">Ingrediente</th><th class="n" style="width:96px">Porción</th>
+            <th style="width:138px">Unidad</th><th class="n">Empaque</th>
             <th class="n">Costo empaque</th><th class="n">Costo en el plato</th><th style="width:40px"></th>
           </tr></thead><tbody id="dishBody"></tbody>
         </table></div>
@@ -415,7 +440,7 @@ tr.grp td{background:var(--sunk);font-family:var(--f-ti);font-weight:800;font-si
   <div class="hd" style="margin-bottom:6px"><h1>Menú — actual vs sugerido</h1><div class="grow"></div>
     <button class="btn sm" id="btnSugerir">Recalcular precios sugeridos</button>
     <button class="btn sm" id="btnExport2">Exportar a Excel</button></div>
-  <p class="tiny muted" id="actMenu" style="margin:0 0 14px"></p><div class="note" style="margin-bottom:16px"><b>Para qué sirve esta pestaña:</b> para decidir, de un vistazo y sobre el menú completo, <b>qué platos hay que subir de precio y cuánto</b>. La plataforma solo sugiere subir, y solo donde el food cost se pasó del tope de la categoría. Quedar por debajo de la meta no se toca: eso es margen a favor. El precio sugerido sale a cuartos de dólar. Puedes escribir otro encima: la columna <b>Cambio</b> te dice al instante en qué food cost caes. Nada de esto le llega al cliente — aquí se decide, en el POS se aplica.</div>
+  <p class="tiny muted" id="actMenu" style="margin:0 0 14px"></p><div class="guia"><h3>Menú — dónde se decide qué cobrar</h3><p>Compara, sobre el menú completo, lo que se cobra hoy contra lo que habría que cobrar para caer dentro de la meta. La plataforma solo propone subir, y solo donde el food cost se pasó del tope de la categoría.</p><span class="ins">Instrucciones:</span><ol><li>La columna <b>Cambio</b> dice qué hacer con cada ítem: una cantidad en verde es cuánto habría que subirlo; <b>en meta</b> y <b>margen alto</b> quieren decir que no hay nada que hacer.</li><li>El precio sugerido sale siempre a cuartos de dólar, que es como se cobra en caja.</li><li>Se puede escribir otro precio encima del sugerido: el food cost de esa fila se recalcula al momento.</li><li>El botón <b>Recalcular precios sugeridos</b> vuelve a proponerlos todos. Se usa después de cambiar costos o metas.</li><li>La fila de abajo del todo suma el menú completo: costo, precio y food cost de una ronda.</li><li>Nada de esto llega al cliente final. Aquí se decide; en el POS se aplica.</li></ol></div>
   <div class="card pad"><div class="scroll"><table>
     <thead><tr><th style="width:24%">Plato</th><th class="n">Costo</th>
       <th class="n">Precio actual</th><th class="n">Food cost actual</th>
@@ -430,8 +455,7 @@ tr.grp td{background:var(--sunk);font-family:var(--f-ti);font-weight:800;font-si
   <div class="hd"><h1>Recetas y sub-recetas</h1><div class="grow"></div>
     <button class="btn sm" id="btnBorrarRec">Borrar receta</button>
     <button class="btn sm" id="btnExportRec">Exportar a Excel</button>
-    <button class="btn p sm" id="btnNuevaRec">+ Nueva receta</button></div>
-<p class="tiny muted" id="actRecetas" style="margin:0 0 14px"></p><div class="note" style="margin-bottom:16px"><b>Una receta se costea una vez y la usan todos los platos.</b> Lo que importa es el <b>costo por unidad</b>: ese es el número que los platos cobran. Si cambia un ingrediente aquí, se mueve solo todo lo que la use. El procedimiento y el almacenamiento son los mismos que van a la cocina.</div>
+    <button class="btn p sm" id="btnNuevaRec">+ Nueva receta</button></div><p class="tiny muted" id="actRecetas" style="margin:0 0 14px"></p><div class="guia"><h3>Recetas — lo que se prepara una vez y se usa en varios platos</h3><p>Una receta se costea una sola vez. Lo que los platos cobran es su <b>costo por unidad</b>, que sale de dividir el costo total entre el rendimiento.</p><span class="ins">Instrucciones:</span><ol><li>Se escoge la receta en la lista de la izquierda.</li><li>El <b>rendimiento</b> es cuánto sale del batch completo. Si está mal, todo lo que use la receta queda mal costeado.</li><li>Al cambiar un ingrediente se mueve sola toda la lista de platos que la usan.</li><li>Una receta puede usar otra receta dentro: la plataforma las explota hasta llegar al producto.</li><li><b>Se usa en</b> dice qué platos dependen de esta receta antes de cambiarle algo.</li><li>El procedimiento y el almacenamiento son los que van a la cocina y salen en el Excel exportado.</li></ol></div>
   <div class="split">
     <div class="card side" id="recList"></div>
     <div>
@@ -444,8 +468,8 @@ tr.grp td{background:var(--sunk);font-family:var(--f-ti);font-weight:800;font-si
               <select id="recYieldU" style="width:120px" aria-label="Unidad de rendimiento"></select></div></div>
         </div>
         <div class="scroll"><table>
-          <thead><tr><th style="width:38%">Ingrediente</th><th class="n" style="width:82px">Porción</th>
-            <th style="width:124px">Unidad</th><th class="n">Empaque</th>
+          <thead><tr><th style="width:38%">Ingrediente</th><th class="n" style="width:96px">Porción</th>
+            <th style="width:138px">Unidad</th><th class="n">Empaque</th>
             <th class="n">Costo empaque</th><th class="n">Costo en la receta</th><th style="width:40px"></th>
           </tr></thead><tbody id="recBody"></tbody>
         </table></div>
@@ -466,8 +490,7 @@ tr.grp td{background:var(--sunk);font-family:var(--f-ti);font-weight:800;font-si
 <!-- ============ PRODUCTOS ============ -->
 <section id="v-productos" hidden>
   <div class="hd"><h1>Catálogo de productos</h1><div class="grow"></div>
-    <button class="btn p sm" id="btnNuevoProd">+ Nuevo producto</button></div>
-<p class="tiny muted" id="actProductos" style="margin:0 0 14px"></p><div class="note" style="margin-bottom:16px"><b>Este es el único sitio donde se tocan los precios.</b> Un producto, un precio. Cambia el precio aquí y se actualiza en todos los platos y recetas que lo usan, y la plataforma te dice cuántos se movieron. Dale click al <b>nombre de un producto</b> para abrir su ficha y cambiarle nombre, suplidor, empaque, precio o equivalencia. Los títulos de las columnas ordenan la lista.</div>
+    <button class="btn p sm" id="btnNuevoProd">+ Nuevo producto</button></div><p class="tiny muted" id="actProductos" style="margin:0 0 14px"></p><div class="guia"><h3>Productos — la lista maestra de lo que se compra</h3><p>Es el único sitio donde se tocan los precios. Un producto se cuenta una sola vez, aunque las recetas lo pidan cortado distinto. Al cambiar un precio aquí se actualizan todos los platos y recetas que lo usan.</p><span class="ins">Instrucciones:</span><ol><li>Se le da click al <b>nombre</b> de un producto para abrir su ficha y cambiarle nombre, suplidor, empaque, precio o equivalencia.</li><li>El <b>costo por unidad</b> no se escribe: sale de dividir el precio entre la cantidad del empaque.</li><li>La etiqueta <span class="pill warn">2 precios</span> marca un producto que se ha comprado a más de un precio. Se costea con el <b>más alto</b>, y dentro de la ficha está el detalle de cada compra para decidir con qué suplidor quedarse.</li><li>La etiqueta <span class="pill bad">falta equivalencia</span> marca un producto cuyo empaque y porción se miden distinto. Hasta que no se resuelva, esas líneas no se costean.</li><li>Los títulos de las columnas ordenan la lista. El buscador filtra por producto o por suplidor.</li><li>El ancho de las columnas se cambia arrastrando el borde del título.</li></ol></div>
   
   <div class="toolbar">
     <input type="text" id="pq" placeholder="Buscar por producto o suplidor…" aria-label="Buscar producto o suplidor">
@@ -477,7 +500,8 @@ tr.grp td{background:var(--sunk);font-family:var(--f-ti);font-weight:800;font-si
       <button data-g="sup" aria-pressed="false">Por suplidor</button>
       <button data-g="alpha" aria-pressed="false">Por letra</button>
     </div>
-    <div class="grow"></div><span class="tiny muted" id="pcount"></span>
+    <div class="grow"></div><button class="rzreset" data-act="rzReset">Anchos por defecto</button>
+    <span class="tiny muted" id="pcount"></span>
   </div>
   <div class="card pad"><div class="scroll"><table>
     <thead><tr>
@@ -497,9 +521,7 @@ tr.grp td{background:var(--sunk);font-family:var(--f-ti);font-weight:800;font-si
     <button class="btn sm" id="planTipico">Llenar con par stock</button>
     <button class="btn sm" id="planCero">Vaciar</button>
   </div>
-<p class="tiny muted" id="actCompras" style="margin:0 0 14px"></p>  <div class="note" style="margin-bottom:16px"><b>Pon cuánto vas a producir y la plataforma hace el resto.</b>
-    Explota las recetas hasta llegar a los productos, redondea a empaques completos y agrupa por
-    suplidor. El plan de producción sale de las mismas recetas que ya están costeadas.</div>
+<p class="tiny muted" id="actCompras" style="margin:0 0 14px"></p><div class="guia"><h3>Compras — qué producir y qué comprar para lograrlo</h3><p>Se pone cuántas unidades se van a vender de cada ítem y la plataforma hace el resto: explota las recetas hasta llegar al producto, redondea a empaques completos y agrupa por suplidor.</p><span class="ins">Instrucciones:</span><ol><li>Se escriben las cantidades en la lista de la izquierda, o se usa <b>Llenar con par stock</b> para partir de un día típico.</li><li>La <b>Lista de compras</b> sale en empaques completos, porque no se compra media caja.</li><li>El <b>Plan de producción</b> sale en lotes completos de cada receta y viene agrupado por equipo.</li><li>Lo que se hace a la orden, como el shot de espresso, no aparece en el plan de producción, pero su producto sí entra en la lista de compras.</li><li>Las dos listas se exportan a Excel para mandarlas al suplidor o pegarlas en cocina.</li><li><b>Vaciar</b> deja todo en cero para empezar de nuevo.</li></ol></div>
 
   <div class="split">
     <div class="card side" id="planList"></div>
@@ -586,197 +608,183 @@ function esc(s){return String(s).replace(/[&<>"]/g,function(c){
    DATOS DE DEMOSTRACIÓN (inventados)
    ============================================================ */
 var SEED={products:[
- {"id": "p1", "n": "Pan brioche, en lascas", "sup": "Brioche Bistro", "qty": 8.0, "u": "ea", "price": 8.0},
- {"id": "p2", "n": "Jamón black forest, en lascas", "sup": "Sam's", "qty": 22.0, "u": "oz", "price": 8.76, "eq": 1.0},
- {"id": "p3", "n": "Queso cheddar o suizo*, en lascas", "sup": "Sam's", "qty": 32.0, "u": "oz", "price": 9.22, "eq": 1.0},
- {"id": "p4", "n": "Cajita kraft #8", "sup": "Hatillo Kash & Karry", "qty": 300.0, "u": "ea", "price": 60.49},
- {"id": "p5", "n": "Bolsa kraft, con handles", "sup": "Hatillo Kash & Karry", "qty": 1.0, "u": "ea", "price": 0.18},
- {"id": "p6", "n": "Tenedor", "sup": "Sam's", "qty": 600.0, "u": "ea", "price": 14.68},
- {"id": "p7", "n": "Cuchillo", "sup": "Sam's", "qty": 600.0, "u": "ea", "price": 14.68},
- {"id": "p8", "n": "Servilleta", "sup": "Sam's", "qty": 3000.0, "u": "ea", "price": 17.54},
- {"id": "p9", "n": "Sticker, redondo", "sup": "", "qty": 1.0, "u": "ea", "price": 0.05},
- {"id": "p10", "n": "Pan sourdough, en lascas", "sup": "", "qty": 1.0, "u": "ea", "price": 1.0},
- {"id": "p11", "n": "Queso cheddar, en lascas", "sup": "Sam's", "qty": 32.0, "u": "oz", "price": 8.32, "eq": 1.0},
- {"id": "p12", "n": "Queso del país, en lascas", "sup": "Hatillano", "qty": 32.0, "u": "oz", "price": 10.18, "eq": 1.0},
- {"id": "p13", "n": "Pan focaccia, 4x4", "sup": "Brioche Bistro", "qty": 6.0, "u": "ea", "price": 6.0},
- {"id": "p14", "n": "Prosciutto, en lascas", "sup": "Sam's", "qty": 14.0, "u": "oz", "price": 12.88, "eq": 1.0},
- {"id": "p15", "n": "Queso mozzarella fresco, en lascas", "sup": "Sam's", "qty": 32.0, "u": "oz", "price": 9.28, "eq": 1.0},
- {"id": "p16", "n": "Spring mix/arúgula", "sup": "Sam's", "qty": 5.0, "u": "oz", "price": 3.48, "eq": 1.0},
- {"id": "p17", "n": "Reducción de balsámico", "sup": "Hatillo Kash & Karry", "qty": 17.0, "u": "tbsp", "price": 5.48},
- {"id": "p18", "n": "Roast beef, en lascas", "sup": "", "qty": 16.0, "u": "oz", "price": 13.88, "eq": 1.0},
- {"id": "p19", "n": "Pechuga de pollo, en lascas", "sup": "Sam's", "qty": 22.0, "u": "oz", "price": 10.37, "eq": 1.0},
- {"id": "p20", "n": "Salami, en lascas finas", "sup": "Sam's", "qty": 22.0, "u": "oz", "price": 9.38, "eq": 1.0},
- {"id": "p21", "n": "Queso suizo, en lascas", "sup": "Sam's", "qty": 32.0, "u": "oz", "price": 9.22, "eq": 1.0},
- {"id": "p22", "n": "Pechuga de pavo, en lascas", "sup": "Sam's", "qty": 22.0, "u": "oz", "price": 10.37, "eq": 1.0},
- {"id": "p23", "n": "Lechuga romana", "sup": "Sam's", "qty": 30.0, "u": "oz", "price": 6.92, "eq": 1.0},
- {"id": "p24", "n": "Zucchini, cocido", "sup": "Costco", "qty": 16.0, "u": "oz", "price": 2.47, "eq": 1.0},
- {"id": "p25", "n": "Berenjena, cocida", "sup": "Hatillo Kash & Karry", "qty": 16.0, "u": "oz", "price": 2.31, "eq": 1.0},
- {"id": "p26", "n": "Cebolla lila, cocida", "sup": "Sam's", "qty": 72.0, "u": "oz", "price": 9.62, "eq": 1.0},
- {"id": "p27", "n": "Pimiento rojo/amarillo, cocido", "sup": "Sam's", "qty": 30.0, "u": "oz", "price": 8.42, "eq": 1.0},
- {"id": "p28", "n": "Queso de cabra", "sup": "Costco", "qty": 16.0, "u": "oz", "price": 6.98, "eq": 1.0},
- {"id": "p29", "n": "Avocado spread", "sup": "Sam's", "qty": 35.0, "u": "oz", "price": 8.98, "eq": 1.0},
- {"id": "p30", "n": "Pechuga de pollo, cocida", "sup": "Sam's", "qty": 16.0, "u": "oz", "price": 2.97, "eq": 1.0},
- {"id": "p31", "n": "Provolone", "sup": "Sam's", "qty": 6.0, "u": "oz", "price": 3.5, "eq": 1.0},
- {"id": "p32", "n": "Croissant", "sup": "Costco", "qty": 12.0, "u": "ea", "price": 6.19},
- {"id": "p33", "n": "Deli paper", "sup": "", "qty": 1000.0, "u": "ea", "price": 25.99},
- {"id": "p34", "n": "Café", "sup": "Café Don Rogelio", "qty": 6804.0, "u": "g", "price": 40.0, "eq": 1.0},
- {"id": "p35", "n": "Azúcar morena, en sobres", "sup": "Sam's", "qty": 1200, "u": "ea", "price": 19.98},
- {"id": "p36", "n": "Vaso de papel, 4 oz", "sup": "Hatillo Kash & Karry", "qty": 1000.0, "u": "ea", "price": 23.99},
- {"id": "p37", "n": "Tapa para vaso, 4 oz", "sup": "Hatillo Kash & Karry", "qty": 1000.0, "u": "ea", "price": 26.49},
- {"id": "p38", "n": "Removedor", "sup": "Hatillo Kash & Karry", "qty": 5000.0, "u": "ea", "price": 11.18},
- {"id": "p39", "n": "Leche, entera", "sup": "Sam's", "qty": 120.0, "u": "oz", "price": 7.34, "eq": 1.0},
- {"id": "p40", "n": "Vaso de papel, 6 oz", "sup": "Hatillo Kash & Karry", "qty": 1000.0, "u": "ea", "price": 30.99},
- {"id": "p41", "n": "Tapa para vaso, 6 oz", "sup": "Hatillo Kash & Karry", "qty": 1000.0, "u": "ea", "price": 52.99},
- {"id": "p43", "n": "Vaso de papel, 8 oz", "sup": "Hatillo Kash & Karry", "qty": 1000.0, "u": "ea", "price": 36.99},
- {"id": "p44", "n": "Tapa para vaso, 8 oz", "sup": "Hatillo Kash & Karry", "qty": 1000.0, "u": "ea", "price": 30.9},
- {"id": "p45", "n": "Vaso de papel, 12 oz", "sup": "Hatillo Kash & Karry", "qty": 1000.0, "u": "ea", "price": 33.99},
- {"id": "p46", "n": "Tapa para vaso, 12 oz", "sup": "Hatillo CC", "qty": 1000.0, "u": "ea", "price": 49.99},
- {"id": "p47", "n": "Syrup de chocolate (Ghirardelli)", "sup": "Hatillo Kash & Karry", "qty": 16.0, "u": "oz", "price": 4.96, "eq": 1.0},
- {"id": "p48", "n": "Whipped cream", "sup": "Sam's", "qty": 45.0, "u": "oz", "price": 9.86, "eq": 1.0},
- {"id": "p49", "n": "Leche, avena", "sup": "Costco", "qty": 120.0, "u": "oz", "price": 7.34, "eq": 1.0},
- {"id": "p50", "n": "Syrup salted caramel (Ghirardelli)", "sup": "Hatillo Kash & Karry", "qty": 16.0, "u": "oz", "price": 4.96, "eq": 1.0},
- {"id": "p51", "n": "Salsa salted caramel (Ghirardelli)", "sup": "Hatillo Kash & Karry", "qty": 16.0, "u": "oz", "price": 4.96, "eq": 1.0},
- {"id": "p52", "n": "Chai", "sup": "", "qty": 56.0, "u": "oz", "price": 25.99, "eq": 1.0},
- {"id": "p53", "n": "Vaso + tapa, 8 oz", "sup": "Hatillo Kash & Karry", "qty": 1.0, "u": "ea", "price": 0.18},
- {"id": "p54", "n": "Sorbeto", "sup": "Sam's", "qty": 3000.0, "u": "ea", "price": 11.88},
- {"id": "p55", "n": "Vaso + tapa, 12 oz", "sup": "Hatillo Kash & Karry", "qty": 1.0, "u": "ea", "price": 0.25},
- {"id": "p56", "n": "Hielo", "sup": "Sam's", "qty": 320.0, "u": "oz", "price": 2.98, "eq": 1.0},
- {"id": "p57", "n": "Vaso + tapa de plástico, 12 oz", "sup": "Hatillo CC", "qty": 1.0, "u": "ea", "price": 0.85},
- {"id": "p58", "n": "Vaso + tapa de plástico, 16 oz", "sup": "Hatillo CC", "qty": 1.0, "u": "ea", "price": 0.89},
- {"id": "p59", "n": "Berries congeladas", "sup": "Sam's", "qty": 48.0, "u": "oz", "price": 12.96, "eq": 1.0},
- {"id": "p60", "n": "Agua de coco", "sup": "Hatillo Kash & Karry", "qty": 133.0, "u": "oz", "price": 10.95, "eq": 1.0},
+ {"id": "p157", "n": "Aceite de oliva", "sup": "Sam's", "qty": 101.0, "u": "oz", "price": 22.98, "eq": 1.0},
+ {"id": "p147", "n": "Aceite, vegetal", "sup": "Sam's", "qty": 160.0, "u": "oz", "price": 13.48, "eq": 1.0},
  {"id": "p61", "n": "Agua carbonatada", "sup": "", "qty": 268.0, "u": "oz", "price": 29.98, "eq": 1.0},
- {"id": "p62", "n": "Limonada (Sam's)", "sup": "Sam's", "qty": 104.0, "u": "oz", "price": 8.46, "eq": 1.0},
- {"id": "p63", "n": "Jugo de china", "sup": "", "qty": 128.0, "u": "oz", "price": 20.0, "eq": 1.0},
- {"id": "p64", "n": "Agua mineral (Perrier)", "sup": "Sam's", "qty": 24.0, "u": "ea", "price": 29.98},
+ {"id": "p60", "n": "Agua de coco", "sup": "Hatillo Kash & Karry", "qty": 133.0, "u": "oz", "price": 10.95, "eq": 1.0},
  {"id": "p65", "n": "Agua de coco (Nutra Coco)", "sup": "Hatillo Kash & Karry", "qty": 12.0, "u": "ea", "price": 12.98},
- {"id": "p66", "n": "Empanada", "sup": "1041 Gastro", "qty": 1.0, "u": "ea", "price": 1.83},
+ {"id": "p64", "n": "Agua mineral (Perrier)", "sup": "Sam's", "qty": 24.0, "u": "ea", "price": 29.98},
+ {"id": "p100", "n": "Ajo seco, molido", "sup": "Sam's", "qty": 52.0, "u": "tbsp", "price": 8.77},
+ {"id": "p129", "n": "Avena, quick oats", "sup": "Sam's", "qty": 32.0, "u": "oz", "price": 4.98, "eq": 1.0},
+ {"id": "p29", "n": "Avocado spread", "sup": "Sam's", "qty": 35.0, "u": "oz", "price": 8.98, "eq": 1.0},
+ {"id": "p85", "n": "Azúcar blanca (para mermelada)", "sup": "Sam's", "qty": 80.0, "u": "oz", "price": 5.64, "eq": 1.0},
+ {"id": "p103", "n": "Azúcar en polvo", "sup": "Sam's", "qty": 64.0, "u": "oz", "price": 6.98, "eq": 1.0},
+ {"id": "p98", "n": "Azúcar morena, a granel", "sup": "Sam's", "qty": 80, "u": "oz", "price": 5.28, "eq": 1.0},
+ {"id": "p35", "n": "Azúcar morena, en sobres", "sup": "Sam's", "qty": 1200, "u": "ea", "price": 19.98},
+ {"id": "p120", "n": "Azúcar, blanca", "sup": "Sam's", "qty": 80.0, "u": "oz", "price": 5.64, "eq": 1.0},
+ {"id": "p25", "n": "Berenjena, cocida", "sup": "Hatillo Kash & Karry", "qty": 16.0, "u": "oz", "price": 2.31, "eq": 1.0},
+ {"id": "p59", "n": "Berries congeladas", "sup": "Sam's", "qty": 48.0, "u": "oz", "price": 12.96, "eq": 1.0},
+ {"id": "p5", "n": "Bolsa kraft, con handles", "sup": "Hatillo Kash & Karry", "qty": 1.0, "u": "ea", "price": 0.18},
  {"id": "p67", "n": "Bolsas papas fritas", "sup": "Hatillo Kash & Karry", "qty": 1000.0, "u": "ea", "price": 13.49},
  {"id": "p68", "n": "Bowl de sopa, 8 oz", "sup": "Hatillo Kash & Karry", "qty": 500.0, "u": "ea", "price": 54.99},
- {"id": "p69", "n": "Tapa bowl de sopa, 8 oz", "sup": "Hatillo Kash & Karry", "qty": 500.0, "u": "ea", "price": 61.99},
- {"id": "p70", "n": "Cuchara", "sup": "Sam's", "qty": 600.0, "u": "ea", "price": 14.68},
- {"id": "p71", "n": "Sopa", "sup": "Ballester", "qty": 64.0, "u": "oz", "price": 10.98, "eq": 1.0},
- {"id": "p72", "n": "Plantilla, blanca", "sup": "", "qty": 12.0, "u": "ea", "price": 2.39},
- {"id": "p73", "n": "Huevos, grandes", "sup": "Sam's", "qty": 24.0, "u": "ea", "price": 6.17},
- {"id": "p74", "n": "Crema espesa", "sup": "Costco", "qty": 32.0, "u": "oz", "price": 4.46, "eq": 1.0},
- {"id": "p75", "n": "Jamón serrano", "sup": "", "qty": 10.6, "u": "oz", "price": 11.86, "eq": 1.0},
- {"id": "p76", "n": "Queso suizo", "sup": "Sam's", "qty": 42.0, "u": "ea", "price": 9.22},
- {"id": "p77", "n": "Empaque", "sup": "", "qty": 250.0, "u": "ea", "price": 25.0},
- {"id": "p78", "n": "Cerdo, pulled pork", "sup": "", "qty": 32.0, "u": "oz", "price": 14.49, "eq": 1.0},
- {"id": "p79", "n": "Cebolla lila, caramelizada", "sup": "Sam's", "qty": 81.6, "u": "oz", "price": 9.52, "eq": 1.0},
- {"id": "p80", "n": "Pasta de guayaba", "sup": "Sam's", "qty": 63.0, "u": "oz", "price": 5.97, "eq": 1.0},
- {"id": "p81", "n": "Queso del país", "sup": "Hatillano", "qty": 16.0, "u": "oz", "price": 10.18, "eq": 1.0},
- {"id": "p82", "n": "Queso crema", "sup": "", "qty": 48.0, "u": "oz", "price": 7.98, "eq": 1.0},
- {"id": "p83", "n": "Matcha, food grade", "sup": "Amazon", "qty": 192.0, "u": "tsp", "price": 42.56},
- {"id": "p84", "n": "Fresas (para mermelada)", "sup": "Costco", "qty": 64.0, "u": "oz", "price": 13.39, "eq": 1.0},
- {"id": "p85", "n": "Azúcar blanca (para mermelada)", "sup": "Sam's", "qty": 80.0, "u": "oz", "price": 5.64, "eq": 1.0},
- {"id": "p86", "n": "Galleta (DoughPR)", "sup": "Dough PR", "qty": 1.0, "u": "ea", "price": 2.25},
- {"id": "p87", "n": "Pasta/Nutella*", "sup": "", "qty": 35.2, "u": "oz", "price": 7.98, "eq": 1.0},
- {"id": "p88", "n": "Muffin (Sam's)", "sup": "Sam's", "qty": 6.0, "u": "ea", "price": 7.12},
- {"id": "p89", "n": "Plastic wrap", "sup": "", "qty": 4500.0, "u": "sqft", "price": 60.49},
  {"id": "p90", "n": "Brownie (Sam's)", "sup": "Sam's", "qty": 9.0, "u": "ea", "price": 11.98},
- {"id": "p91", "n": "King's Hawaiian Rolls", "sup": "Sam's", "qty": 32.0, "u": "ea", "price": 8.32},
- {"id": "p92", "n": "Queso americano, en lascas", "sup": "Sam's", "qty": 72.0, "u": "ea", "price": 9.86},
- {"id": "p93", "n": "Mantequilla", "sup": "Sam's", "qty": 384.0, "u": "tsp", "price": 11.96},
- {"id": "p94", "n": "Syrup de pancakes", "sup": "Sam's", "qty": 64.0, "u": "oz", "price": 6.78, "eq": 1.0},
- {"id": "p95", "n": "Ramekin, 4 oz", "sup": "Hatillo Kash & Karry", "qty": 1.0, "u": "ea", "price": 0.02},
- {"id": "p96", "n": "Tapa ramekin, 4 oz", "sup": "Hatillo Kash & Karry", "qty": 1.0, "u": "ea", "price": 0.02},
- {"id": "p97", "n": "Tocineta, cocida (bacon bits)", "sup": "Sam's", "qty": 20.0, "u": "oz", "price": 8.98, "eq": 1.0},
- {"id": "p98", "n": "Azúcar morena, a granel", "sup": "Sam's", "qty": 80, "u": "oz", "price": 5.28, "eq": 1.0},
+ {"id": "p34", "n": "Café", "sup": "Café Don Rogelio", "qty": 6804.0, "u": "g", "price": 40.0, "eq": 1.0},
  {"id": "p99", "n": "Café espresso (shot)", "sup": "Café Don Rogelio", "qty": 84.0, "u": "oz", "price": 8.48, "eq": 1.0},
- {"id": "p100", "n": "Ajo seco, molido", "sup": "Sam's", "qty": 52.0, "u": "tbsp", "price": 8.77},
- {"id": "p101", "n": "Sal", "sup": "Sam's", "qty": 64, "u": "oz", "price": 2.18, "eq": 1.0},
- {"id": "p102", "n": "Harina de almendras", "sup": "", "qty": 48.0, "u": "oz", "price": 14.98, "eq": 1.0},
- {"id": "p103", "n": "Azúcar en polvo", "sup": "Sam's", "qty": 64.0, "u": "oz", "price": 6.98, "eq": 1.0},
- {"id": "p104", "n": "Clara de huevo", "sup": "Sam's", "qty": 24.0, "u": "ea", "price": 6.17},
- {"id": "p105", "n": "Extracto de almendras", "sup": "Hatillo Kash & Karry", "qty": 4.0, "u": "tbsp", "price": 3.38},
- {"id": "p106", "n": "Sal, fina", "sup": "Sam's", "qty": 64, "u": "oz", "price": 2.18, "eq": 1.0},
- {"id": "p107", "n": "Mezcla de pancakes", "sup": "Sam's", "qty": 160.0, "u": "oz", "price": 7.74, "eq": 1.0},
- {"id": "p108", "n": "Leche de almendras", "sup": "Sam's", "qty": 96.0, "u": "oz", "price": 6.98, "eq": 1.0},
- {"id": "p109", "n": "Extracto de vainilla", "sup": "Sam's", "qty": 32.0, "u": "ozfl", "price": 5.92, "eq": 1.0},
- {"id": "p110", "n": "Huevos, enteros", "sup": "Sam's", "qty": 24.0, "u": "ea", "price": 6.17},
- {"id": "p111", "n": "Jengibre, fresco", "sup": "Costco", "qty": 32.0, "u": "oz", "price": 9.29, "eq": 1.0},
- {"id": "p112", "n": "Limón verde, jugo exprimido", "sup": "Sam's", "qty": 16, "u": "ozfl", "price": 4.38, "eq": 1.0},
- {"id": "p113", "n": "Miel de abejas", "sup": "Sam's", "qty": 48.0, "u": "oz", "price": 7.98, "eq": 1.0},
- {"id": "p115", "n": "Piña (mediana)", "sup": "Sam's", "qty": 1.0, "u": "ea", "price": 6.24},
- {"id": "p116", "n": "Pepinillos (medianos)", "sup": "Sam's", "qty": 3.0, "u": "ea", "price": 4.53},
- {"id": "p117", "n": "Espinaca, fresca", "sup": "Sam's", "qty": 16.0, "u": "oz", "price": 5.27, "eq": 1.0},
- {"id": "p118", "n": "Limón verde, unidad", "sup": "Sam's", "qty": 16, "u": "ea", "price": 4.38},
- {"id": "p119", "n": "Chinas, para jugo", "sup": "", "qty": 320.0, "u": "oz", "price": 50.0, "eq": 1.0},
- {"id": "p120", "n": "Azúcar, blanca", "sup": "Sam's", "qty": 80.0, "u": "oz", "price": 5.64, "eq": 1.0},
- {"id": "p121", "n": "Heavy cream", "sup": "Costco", "qty": 32.0, "u": "oz", "price": 4.68, "eq": 1.0},
- {"id": "p122", "n": "Queso crema (suave)", "sup": "", "qty": 64.0, "u": "oz", "price": 8.98, "eq": 1.0},
+ {"id": "p4", "n": "Cajita kraft #8", "sup": "Hatillo Kash & Karry", "qty": 300.0, "u": "ea", "price": 60.49},
  {"id": "p123", "n": "Calabaza Molida", "sup": "", "qty": 32.0, "u": "oz", "price": 1.78, "eq": 1.0},
- {"id": "p124", "n": "Pumpkin Spice", "sup": "", "qty": 4.0, "u": "oz", "price": 2.39, "eq": 1.0},
- {"id": "p125", "n": "Matcha", "sup": "Amazon", "qty": 100.0, "u": "g", "price": 28.95, "eq": 1.0},
- {"id": "p127", "n": "Mangó congelado", "sup": "Sam's", "qty": 80.0, "u": "oz", "price": 12.96, "eq": 1.0},
- {"id": "p128", "n": "Fresas congeladas", "sup": "Costco", "qty": 48.0, "u": "oz", "price": 10.99, "eq": 1.0},
- {"id": "p129", "n": "Avena, quick oats", "sup": "Sam's", "qty": 32.0, "u": "oz", "price": 4.98, "eq": 1.0},
- {"id": "p130", "n": "Leche de avena", "sup": "Costco", "qty": 192.0, "u": "oz", "price": 12.49, "eq": 1.0},
- {"id": "p131", "n": "Leche evaporada", "sup": "Sam's", "qty": 144.0, "u": "oz", "price": 14.99, "eq": 1.0},
- {"id": "p132", "n": "Leche de coco", "sup": "Sam's", "qty": 81.0, "u": "oz", "price": 7.78, "eq": 1.0},
- {"id": "p133", "n": "Crema de coco", "sup": "Sam's", "qty": 57.5, "u": "oz", "price": 7.88, "eq": 1.0},
  {"id": "p134", "n": "Canela, molida", "sup": "Sam's", "qty": 18.0, "u": "oz", "price": 7.98, "eq": 1.0},
- {"id": "p135", "n": "Nuez moscada, molida", "sup": "Hatillo Kash & Karry", "qty": 9.0, "u": "tsp", "price": 2.98},
- {"id": "p136", "n": "Jengibre, molido", "sup": "Hatillo Kash & Karry", "qty": 9.0, "u": "tsp", "price": 2.82},
- {"id": "p137", "n": "Queso mixto, rallado", "sup": "Sam's", "qty": 42.64, "u": "oz", "price": 7.16, "eq": 1.0},
- {"id": "p138", "n": "Jamón, picado en cubitos", "sup": "Sam's", "qty": 40.0, "u": "oz", "price": 8.96, "eq": 1.0},
- {"id": "p139", "n": "Espinaca fresca, picada", "sup": "Sam's", "qty": 112.0, "u": "oz", "price": 5.27, "eq": 1.0},
- {"id": "p140", "n": "Pimientos rostizados, picados en cubitos", "sup": "Sam's", "qty": 24.0, "u": "oz", "price": 5.32, "eq": 1.0},
- {"id": "p141", "n": "Mantequilla (para engrasar)", "sup": "Sam's", "qty": 64.0, "u": "oz", "price": 12.96, "eq": 1.0},
- {"id": "p142", "n": "Mantequilla (Sam's)", "sup": "Sam's", "qty": 4.0, "u": "lb", "price": 11.96, "eq": 1.0},
+ {"id": "p26", "n": "Cebolla lila", "sup": "Sam's", "qty": 72.0, "u": "oz", "price": 9.62, "eq": 1.0, "variantes": [{"n": "Cebolla lila, cocida", "sup": "Sam's", "qty": 72.0, "u": "oz", "price": 9.62, "cu": 0.13361, "cu_u": "oz"}, {"n": "Cebolla lila, caramelizada", "sup": "Sam's", "qty": 81.6, "u": "oz", "price": 9.52, "cu": 0.11667, "cu_u": "oz"}, {"n": "Cebolla lila, picada en cubitos", "sup": "Sam's", "qty": 72.0, "u": "oz", "price": 9.62, "cu": 0.13361, "cu_u": "oz"}, {"n": "Cebolla lila, en julienne", "sup": "Sam's", "qty": 72.0, "u": "oz", "price": 9.62, "cu": 0.13361, "cu_u": "oz"}, {"n": "Cebolla lila, picada", "sup": "Sam's", "qty": 72.0, "u": "oz", "price": 9.62, "cu": 0.13361, "cu_u": "oz"}], "preps": ["caramelizada", "cocida", "en julienne", "picada", "picada en cubitos"]},
+ {"id": "p78", "n": "Cerdo, pulled pork", "sup": "", "qty": 32.0, "u": "oz", "price": 14.49, "eq": 1.0},
+ {"id": "p52", "n": "Chai", "sup": "", "qty": 56.0, "u": "oz", "price": 25.99, "eq": 1.0},
+ {"id": "p119", "n": "Chinas, para jugo", "sup": "", "qty": 320.0, "u": "oz", "price": 50.0, "eq": 1.0},
  {"id": "p143", "n": "Cilantrillo fresco, picado", "sup": "Sam's", "qty": 8.0, "u": "oz", "price": 2.96, "eq": 1.0},
- {"id": "p144", "n": "Cebolla lila, picada en cubitos", "sup": "Sam's", "qty": 72.0, "u": "oz", "price": 9.62, "eq": 1.0},
- {"id": "p145", "n": "Vinagre de manzana", "sup": "Sam's", "qty": 64.0, "u": "oz", "price": 9.98, "eq": 1.0},
- {"id": "p146", "n": "Orégano seco, molido", "sup": "Sam's", "qty": 33.0, "u": "tsp", "price": 5.98},
- {"id": "p147", "n": "Aceite, vegetal", "sup": "Sam's", "qty": 160.0, "u": "oz", "price": 13.48, "eq": 1.0},
- {"id": "p148", "n": "Mayonesa", "sup": "Sam's", "qty": 128.0, "u": "oz", "price": 11.98, "eq": 1.0},
- {"id": "p149", "n": "Limón verde, jugo", "sup": "Sam's", "qty": 19.2, "u": "ozfl", "price": 6.47, "eq": 1.0},
- {"id": "p150", "n": "Cebolla lila, en julienne", "sup": "Sam's", "qty": 72.0, "u": "oz", "price": 9.62, "eq": 1.0},
+ {"id": "p133", "n": "Crema de coco", "sup": "Sam's", "qty": 57.5, "u": "oz", "price": 7.88, "eq": 1.0},
+ {"id": "p74", "n": "Crema espesa", "sup": "Costco", "qty": 32.0, "u": "oz", "price": 4.46, "eq": 1.0},
+ {"id": "p32", "n": "Croissant", "sup": "Costco", "qty": 12.0, "u": "ea", "price": 6.19},
+ {"id": "p70", "n": "Cuchara", "sup": "Sam's", "qty": 600.0, "u": "ea", "price": 14.68},
+ {"id": "p7", "n": "Cuchillo", "sup": "Sam's", "qty": 600.0, "u": "ea", "price": 14.68},
+ {"id": "p33", "n": "Deli paper", "sup": "", "qty": 1000.0, "u": "ea", "price": 25.99},
+ {"id": "p66", "n": "Empanada", "sup": "1041 Gastro", "qty": 1.0, "u": "ea", "price": 1.83},
+ {"id": "p77", "n": "Empaque", "sup": "", "qty": 250.0, "u": "ea", "price": 25.0},
+ {"id": "p117", "n": "Espinaca fresca", "sup": "Sam's", "qty": 16.0, "u": "oz", "price": 5.27, "eq": 1.0, "variantes": [{"n": "Espinaca, fresca", "sup": "Sam's", "qty": 16.0, "u": "oz", "price": 5.27, "cu": 0.32937, "cu_u": "oz"}, {"n": "Espinaca fresca, picada", "sup": "Sam's", "qty": 112.0, "u": "oz", "price": 5.27, "cu": 0.04705, "cu_u": "oz"}], "preps": ["picada"]},
+ {"id": "p105", "n": "Extracto de almendras", "sup": "Hatillo Kash & Karry", "qty": 12.0, "u": "tbsp", "price": 3.38},
+ {"id": "p109", "n": "Extracto de vainilla", "sup": "Sam's", "qty": 32.0, "u": "ozfl", "price": 5.92, "eq": 1.0},
+ {"id": "p84", "n": "Fresas (para mermelada)", "sup": "Costco", "qty": 64.0, "u": "oz", "price": 13.39, "eq": 1.0},
+ {"id": "p128", "n": "Fresas congeladas", "sup": "Costco", "qty": 48.0, "u": "oz", "price": 10.99, "eq": 1.0},
+ {"id": "p86", "n": "Galleta (DoughPR)", "sup": "Dough PR", "qty": 1.0, "u": "ea", "price": 2.25},
+ {"id": "p102", "n": "Harina de almendras", "sup": "", "qty": 48.0, "u": "oz", "price": 14.98, "eq": 1.0},
+ {"id": "p121", "n": "Heavy cream", "sup": "Costco", "qty": 32.0, "u": "oz", "price": 4.68, "eq": 1.0},
+ {"id": "p56", "n": "Hielo", "sup": "Sam's", "qty": 320.0, "u": "oz", "price": 2.98, "eq": 1.0},
  {"id": "p151", "n": "Hoja de laurel, unidad", "sup": "Hatillo Kash & Karry", "qty": 142, "u": "ea", "price": 8.54},
- {"id": "p152", "n": "Pimienta negra, en granos", "sup": "Sam's", "qty": 42.0, "u": "oz", "price": 7.98, "eq": 1.0},
- {"id": "p153", "n": "Huevo, hervido", "sup": "Sam's", "qty": 24.0, "u": "ea", "price": 6.17},
- {"id": "p154", "n": "Pimiento morrón, picado", "sup": "Sam's", "qty": 56.0, "u": "oz", "price": 4.98, "eq": 1.0},
- {"id": "p155", "n": "Pimentón seco, molido", "sup": "Sam's", "qty": 108.0, "u": "tsp", "price": 8.94},
- {"id": "p156", "n": "Sundried tomatoes", "sup": "Hatillo Kash & Karry", "qty": 24.0, "u": "oz", "price": 9.98, "eq": 1.0},
- {"id": "p157", "n": "Aceite de oliva", "sup": "Sam's", "qty": 101.0, "u": "oz", "price": 22.98, "eq": 1.0},
- {"id": "p158", "n": "Perejil fresco/Albahaca fresca", "sup": "Hatillo Kash & Karry", "qty": 1.75, "u": "oz", "price": 5.67, "eq": 1.0},
+ {"id": "p73", "n": "Huevos", "sup": "Sam's", "qty": 24.0, "u": "ea", "price": 6.17, "variantes": [{"n": "Huevos, grandes", "sup": "Sam's", "qty": 24.0, "u": "ea", "price": 6.17, "cu": 0.25708, "cu_u": "ea"}, {"n": "Huevos, enteros", "sup": "Sam's", "qty": 24.0, "u": "ea", "price": 6.17, "cu": 0.25708, "cu_u": "ea"}, {"n": "Huevo, hervido", "sup": "Sam's", "qty": 24.0, "u": "ea", "price": 6.17, "cu": 0.25708, "cu_u": "ea"}, {"n": "Clara de huevo", "sup": "Sam's", "qty": 24.0, "u": "ea", "price": 6.17, "cu": 0.25708, "cu_u": "ea"}], "preps": ["enteros", "grandes", "hervido"]},
+ {"id": "p2", "n": "Jamón black forest, en lascas", "sup": "Sam's", "qty": 22.0, "u": "oz", "price": 8.76, "eq": 1.0},
+ {"id": "p75", "n": "Jamón serrano", "sup": "", "qty": 10.6, "u": "oz", "price": 11.86, "eq": 1.0},
+ {"id": "p138", "n": "Jamón, picado en cubitos", "sup": "Sam's", "qty": 40.0, "u": "oz", "price": 8.96, "eq": 1.0},
+ {"id": "p111", "n": "Jengibre, fresco", "sup": "Costco", "qty": 32.0, "u": "oz", "price": 9.29, "eq": 1.0},
+ {"id": "p136", "n": "Jengibre, molido", "sup": "Hatillo Kash & Karry", "qty": 9.0, "u": "tsp", "price": 2.82},
+ {"id": "p63", "n": "Jugo de china", "sup": "", "qty": 128.0, "u": "oz", "price": 20.0, "eq": 1.0},
+ {"id": "p91", "n": "King's Hawaiian Rolls", "sup": "Sam's", "qty": 32.0, "u": "ea", "price": 8.32},
+ {"id": "p108", "n": "Leche de almendras", "sup": "Sam's", "qty": 96.0, "u": "oz", "price": 6.98, "eq": 1.0},
+ {"id": "p130", "n": "Leche de avena", "sup": "Costco", "qty": 192.0, "u": "oz", "price": 12.49, "eq": 1.0},
+ {"id": "p132", "n": "Leche de coco", "sup": "Sam's", "qty": 81.0, "u": "oz", "price": 7.78, "eq": 1.0},
+ {"id": "p131", "n": "Leche evaporada", "sup": "Sam's", "qty": 144.0, "u": "oz", "price": 14.99, "eq": 1.0},
+ {"id": "p49", "n": "Leche, avena", "sup": "Costco", "qty": 120.0, "u": "oz", "price": 7.34, "eq": 1.0},
+ {"id": "p39", "n": "Leche, entera", "sup": "Sam's", "qty": 120.0, "u": "oz", "price": 7.34, "eq": 1.0},
+ {"id": "p23", "n": "Lechuga romana", "sup": "Sam's", "qty": 30.0, "u": "oz", "price": 6.92, "eq": 1.0},
+ {"id": "p62", "n": "Limonada (Sam's)", "sup": "Sam's", "qty": 104.0, "u": "oz", "price": 8.46, "eq": 1.0},
  {"id": "p159", "n": "Limón amarillo, jugo", "sup": "Sam's", "qty": 19.2, "u": "ozfl", "price": 6.47, "eq": 1.0},
- {"id": "p160", "n": "Queso parmesano, rallado", "sup": "Sam's", "qty": 24.0, "u": "oz", "price": 7.42, "eq": 1.0},
- {"id": "p161", "n": "Miel", "sup": "Costco", "qty": 96.0, "u": "tbsp", "price": 7.98},
- {"id": "p162", "n": "Pimiento morrón, picado en cubitos", "sup": "Sam's", "qty": 56.0, "u": "oz", "price": 4.98, "eq": 1.0},
- {"id": "p163", "n": "Cebolla lila, picada", "sup": "Sam's", "qty": 72.0, "u": "oz", "price": 9.62, "eq": 1.0},
- {"id": "p164", "n": "Perejil fresco", "sup": "Hatillo Kash & Karry", "qty": 8.0, "u": "oz", "price": 1.77, "eq": 1.0},
+ {"id": "p149", "n": "Limón verde, jugo", "sup": "Sam's", "qty": 19.2, "u": "ozfl", "price": 6.47, "eq": 1.0},
+ {"id": "p112", "n": "Limón verde, jugo exprimido", "sup": "Sam's", "qty": 16, "u": "ozfl", "price": 4.38, "eq": 1.0},
  {"id": "p165", "n": "Limón verde, ralladura", "sup": "Sam's", "qty": 15.0, "u": "tbsp", "price": 6.47},
+ {"id": "p118", "n": "Limón verde, unidad", "sup": "Sam's", "qty": 16, "u": "ea", "price": 4.38},
+ {"id": "p127", "n": "Mangó congelado", "sup": "Sam's", "qty": 80.0, "u": "oz", "price": 12.96, "eq": 1.0},
+ {"id": "p141", "n": "Mantequilla", "sup": "Sam's", "qty": 64.0, "u": "oz", "price": 12.96, "eq": 1.0, "variantes": [{"n": "Mantequilla", "sup": "Sam's", "qty": 384.0, "u": "tsp", "price": 11.96, "cu": 0.18688, "cu_u": "oz"}, {"n": "Mantequilla (para engrasar)", "sup": "Sam's", "qty": 64.0, "u": "oz", "price": 12.96, "cu": 0.2025, "cu_u": "oz"}, {"n": "Mantequilla (Sam's)", "sup": "Sam's", "qty": 4.0, "u": "lb", "price": 11.96, "cu": 0.18688, "cu_u": "oz"}]},
+ {"id": "p125", "n": "Matcha", "sup": "Amazon", "qty": 100.0, "u": "g", "price": 28.95, "eq": 1.0},
+ {"id": "p83", "n": "Matcha, food grade", "sup": "Amazon", "qty": 192.0, "u": "tsp", "price": 42.56},
+ {"id": "p148", "n": "Mayonesa", "sup": "Sam's", "qty": 128.0, "u": "oz", "price": 11.98, "eq": 1.0},
+ {"id": "p107", "n": "Mezcla de pancakes", "sup": "Sam's", "qty": 160.0, "u": "oz", "price": 7.74, "eq": 1.0},
+ {"id": "p161", "n": "Miel", "sup": "Costco", "qty": 96.0, "u": "tbsp", "price": 7.98},
+ {"id": "p113", "n": "Miel de abejas", "sup": "Sam's", "qty": 48.0, "u": "oz", "price": 7.98, "eq": 1.0},
+ {"id": "p88", "n": "Muffin (Sam's)", "sup": "Sam's", "qty": 6.0, "u": "ea", "price": 7.12},
+ {"id": "p135", "n": "Nuez moscada, molida", "sup": "Hatillo Kash & Karry", "qty": 9.0, "u": "tsp", "price": 2.98},
+ {"id": "p146", "n": "Orégano seco, molido", "sup": "Sam's", "qty": 33.0, "u": "tsp", "price": 5.98},
+ {"id": "p1", "n": "Pan brioche, en lascas", "sup": "Brioche Bistro", "qty": 8.0, "u": "ea", "price": 8.0},
+ {"id": "p13", "n": "Pan focaccia, 4x4", "sup": "Brioche Bistro", "qty": 6.0, "u": "ea", "price": 6.0},
+ {"id": "p10", "n": "Pan sourdough, en lascas", "sup": "", "qty": 1.0, "u": "ea", "price": 1.0},
+ {"id": "p80", "n": "Pasta de guayaba", "sup": "Sam's", "qty": 63.0, "u": "oz", "price": 5.97, "eq": 1.0},
+ {"id": "p87", "n": "Pasta/Nutella*", "sup": "", "qty": 35.2, "u": "oz", "price": 7.98, "eq": 1.0},
+ {"id": "p22", "n": "Pechuga de pavo, en lascas", "sup": "Sam's", "qty": 22.0, "u": "oz", "price": 10.37, "eq": 1.0},
+ {"id": "p30", "n": "Pechuga de pollo, cocida", "sup": "Sam's", "qty": 16.0, "u": "oz", "price": 2.97, "eq": 1.0},
+ {"id": "p19", "n": "Pechuga de pollo, en lascas", "sup": "Sam's", "qty": 22.0, "u": "oz", "price": 10.37, "eq": 1.0},
+ {"id": "p116", "n": "Pepinillos (medianos)", "sup": "Sam's", "qty": 3.0, "u": "ea", "price": 4.53},
+ {"id": "p164", "n": "Perejil fresco", "sup": "Hatillo Kash & Karry", "qty": 8.0, "u": "oz", "price": 1.77, "eq": 1.0},
+ {"id": "p158", "n": "Perejil fresco/Albahaca fresca", "sup": "Hatillo Kash & Karry", "qty": 1.75, "u": "oz", "price": 5.67, "eq": 1.0},
+ {"id": "p155", "n": "Pimentón seco, molido", "sup": "Sam's", "qty": 108.0, "u": "tsp", "price": 8.94},
+ {"id": "p152", "n": "Pimienta negra, en granos", "sup": "Sam's", "qty": 42.0, "u": "oz", "price": 7.98, "eq": 1.0},
+ {"id": "p154", "n": "Pimiento morrón", "sup": "Sam's", "qty": 56.0, "u": "oz", "price": 4.98, "eq": 1.0, "variantes": [{"n": "Pimiento morrón, picado", "sup": "Sam's", "qty": 56.0, "u": "oz", "price": 4.98, "cu": 0.08893, "cu_u": "oz"}, {"n": "Pimiento morrón, picado en cubitos", "sup": "Sam's", "qty": 56.0, "u": "oz", "price": 4.98, "cu": 0.08893, "cu_u": "oz"}], "preps": ["picado", "picado en cubitos"]},
+ {"id": "p27", "n": "Pimiento rojo/amarillo, cocido", "sup": "Sam's", "qty": 30.0, "u": "oz", "price": 8.42, "eq": 1.0},
+ {"id": "p140", "n": "Pimientos rostizados, picados en cubitos", "sup": "Sam's", "qty": 24.0, "u": "oz", "price": 5.32, "eq": 1.0},
+ {"id": "p115", "n": "Piña (mediana)", "sup": "Sam's", "qty": 1.0, "u": "ea", "price": 6.24},
+ {"id": "p72", "n": "Plantilla, blanca", "sup": "", "qty": 12.0, "u": "ea", "price": 2.39},
+ {"id": "p89", "n": "Plastic wrap", "sup": "", "qty": 4500.0, "u": "sqft", "price": 60.49},
+ {"id": "p14", "n": "Prosciutto, en lascas", "sup": "Sam's", "qty": 14.0, "u": "oz", "price": 12.88, "eq": 1.0},
+ {"id": "p31", "n": "Provolone", "sup": "Sam's", "qty": 6.0, "u": "oz", "price": 3.5, "eq": 1.0},
+ {"id": "p124", "n": "Pumpkin Spice", "sup": "", "qty": 4.0, "u": "oz", "price": 2.39, "eq": 1.0},
+ {"id": "p92", "n": "Queso americano, en lascas", "sup": "Sam's", "qty": 72.0, "u": "ea", "price": 9.86},
+ {"id": "p3", "n": "Queso cheddar o suizo*, en lascas", "sup": "Sam's", "qty": 32.0, "u": "oz", "price": 9.22, "eq": 1.0},
+ {"id": "p11", "n": "Queso cheddar, en lascas", "sup": "Sam's", "qty": 32.0, "u": "oz", "price": 8.32, "eq": 1.0},
+ {"id": "p82", "n": "Queso crema", "sup": "", "qty": 48.0, "u": "oz", "price": 7.98, "eq": 1.0, "variantes": [{"n": "Queso crema", "sup": "", "qty": 48.0, "u": "oz", "price": 7.98, "cu": 0.16625, "cu_u": "oz"}, {"n": "Queso crema (suave)", "sup": "", "qty": 64.0, "u": "oz", "price": 8.98, "cu": 0.14031, "cu_u": "oz"}]},
+ {"id": "p28", "n": "Queso de cabra", "sup": "Costco", "qty": 16.0, "u": "oz", "price": 6.98, "eq": 1.0},
+ {"id": "p81", "n": "Queso del país", "sup": "Hatillano", "qty": 16.0, "u": "oz", "price": 10.18, "eq": 1.0, "variantes": [{"n": "Queso del país", "sup": "Hatillano", "qty": 16.0, "u": "oz", "price": 10.18, "cu": 0.63625, "cu_u": "oz"}, {"n": "Queso del país, en lascas", "sup": "Hatillano", "qty": 32.0, "u": "oz", "price": 10.18, "cu": 0.31812, "cu_u": "oz"}], "preps": ["en lascas"]},
+ {"id": "p137", "n": "Queso mixto, rallado", "sup": "Sam's", "qty": 42.64, "u": "oz", "price": 7.16, "eq": 1.0},
+ {"id": "p15", "n": "Queso mozzarella fresco, en lascas", "sup": "Sam's", "qty": 32.0, "u": "oz", "price": 9.28, "eq": 1.0},
+ {"id": "p160", "n": "Queso parmesano, rallado", "sup": "Sam's", "qty": 24.0, "u": "oz", "price": 7.42, "eq": 1.0},
+ {"id": "p76", "n": "Queso suizo", "sup": "Sam's", "qty": 42.0, "u": "ea", "price": 9.22},
+ {"id": "p21", "n": "Queso suizo, en lascas", "sup": "Sam's", "qty": 32.0, "u": "oz", "price": 9.22, "eq": 1.0},
+ {"id": "p95", "n": "Ramekin, 4 oz", "sup": "Hatillo Kash & Karry", "qty": 1.0, "u": "ea", "price": 0.02},
+ {"id": "p17", "n": "Reducción de balsámico", "sup": "Hatillo Kash & Karry", "qty": 17.0, "u": "tbsp", "price": 5.48},
+ {"id": "p38", "n": "Removedor", "sup": "Hatillo Kash & Karry", "qty": 5000.0, "u": "ea", "price": 11.18},
+ {"id": "p18", "n": "Roast beef, en lascas", "sup": "", "qty": 16.0, "u": "oz", "price": 13.88, "eq": 1.0},
+ {"id": "p101", "n": "Sal", "sup": "Sam's", "qty": 64, "u": "oz", "price": 2.18, "eq": 1.0, "variantes": [{"n": "Sal", "sup": "Sam's", "qty": 64, "u": "oz", "price": 2.18, "cu": 0.03406, "cu_u": "oz"}, {"n": "Sal, fina", "sup": "Sam's", "qty": 64, "u": "oz", "price": 2.18, "cu": 0.03406, "cu_u": "oz"}], "preps": ["fina"]},
+ {"id": "p20", "n": "Salami, en lascas finas", "sup": "Sam's", "qty": 22.0, "u": "oz", "price": 9.38, "eq": 1.0},
+ {"id": "p51", "n": "Salsa salted caramel (Ghirardelli)", "sup": "Hatillo Kash & Karry", "qty": 16.0, "u": "oz", "price": 4.96, "eq": 1.0},
+ {"id": "p8", "n": "Servilleta", "sup": "Sam's", "qty": 3000.0, "u": "ea", "price": 17.54},
+ {"id": "p71", "n": "Sopa", "sup": "Ballester", "qty": 64.0, "u": "oz", "price": 10.98, "eq": 1.0},
+ {"id": "p54", "n": "Sorbeto", "sup": "Sam's", "qty": 3000.0, "u": "ea", "price": 11.88},
+ {"id": "p16", "n": "Spring mix/arúgula", "sup": "Sam's", "qty": 5.0, "u": "oz", "price": 3.48, "eq": 1.0},
+ {"id": "p9", "n": "Sticker, redondo", "sup": "", "qty": 1.0, "u": "ea", "price": 0.05},
+ {"id": "p156", "n": "Sundried tomatoes", "sup": "Hatillo Kash & Karry", "qty": 24.0, "u": "oz", "price": 9.98, "eq": 1.0},
+ {"id": "p47", "n": "Syrup de chocolate (Ghirardelli)", "sup": "Hatillo Kash & Karry", "qty": 16.0, "u": "oz", "price": 4.96, "eq": 1.0},
+ {"id": "p94", "n": "Syrup de pancakes", "sup": "Sam's", "qty": 64.0, "u": "oz", "price": 6.78, "eq": 1.0},
+ {"id": "p50", "n": "Syrup salted caramel (Ghirardelli)", "sup": "Hatillo Kash & Karry", "qty": 16.0, "u": "oz", "price": 4.96, "eq": 1.0},
+ {"id": "p69", "n": "Tapa bowl de sopa, 8 oz", "sup": "Hatillo Kash & Karry", "qty": 500.0, "u": "ea", "price": 61.99},
+ {"id": "p46", "n": "Tapa para vaso, 12 oz", "sup": "Hatillo CC", "qty": 1000.0, "u": "ea", "price": 49.99},
+ {"id": "p37", "n": "Tapa para vaso, 4 oz", "sup": "Hatillo Kash & Karry", "qty": 1000.0, "u": "ea", "price": 26.49},
+ {"id": "p41", "n": "Tapa para vaso, 6 oz", "sup": "Hatillo Kash & Karry", "qty": 1000.0, "u": "ea", "price": 52.99},
+ {"id": "p44", "n": "Tapa para vaso, 8 oz", "sup": "Hatillo Kash & Karry", "qty": 1000.0, "u": "ea", "price": 30.9},
+ {"id": "p96", "n": "Tapa ramekin, 4 oz", "sup": "Hatillo Kash & Karry", "qty": 1.0, "u": "ea", "price": 0.02},
+ {"id": "p6", "n": "Tenedor", "sup": "Sam's", "qty": 600.0, "u": "ea", "price": 14.68},
+ {"id": "p97", "n": "Tocineta, cocida (bacon bits)", "sup": "Sam's", "qty": 20.0, "u": "oz", "price": 8.98, "eq": 1.0},
+ {"id": "p57", "n": "Vaso + tapa de plástico, 12 oz", "sup": "Hatillo CC", "qty": 1.0, "u": "ea", "price": 0.85},
+ {"id": "p58", "n": "Vaso + tapa de plástico, 16 oz", "sup": "Hatillo CC", "qty": 1.0, "u": "ea", "price": 0.89},
+ {"id": "p55", "n": "Vaso + tapa, 12 oz", "sup": "Hatillo Kash & Karry", "qty": 1.0, "u": "ea", "price": 0.25},
+ {"id": "p53", "n": "Vaso + tapa, 8 oz", "sup": "Hatillo Kash & Karry", "qty": 1.0, "u": "ea", "price": 0.18},
+ {"id": "p45", "n": "Vaso de papel, 12 oz", "sup": "Hatillo Kash & Karry", "qty": 1000.0, "u": "ea", "price": 33.99},
+ {"id": "p36", "n": "Vaso de papel, 4 oz", "sup": "Hatillo Kash & Karry", "qty": 1000.0, "u": "ea", "price": 23.99},
+ {"id": "p40", "n": "Vaso de papel, 6 oz", "sup": "Hatillo Kash & Karry", "qty": 1000.0, "u": "ea", "price": 30.99},
+ {"id": "p43", "n": "Vaso de papel, 8 oz", "sup": "Hatillo Kash & Karry", "qty": 1000.0, "u": "ea", "price": 36.99},
+ {"id": "p145", "n": "Vinagre de manzana", "sup": "Sam's", "qty": 64.0, "u": "oz", "price": 9.98, "eq": 1.0},
+ {"id": "p48", "n": "Whipped cream", "sup": "Sam's", "qty": 45.0, "u": "oz", "price": 9.86, "eq": 1.0},
+ {"id": "p24", "n": "Zucchini, cocido", "sup": "Costco", "qty": 16.0, "u": "oz", "price": 2.47, "eq": 1.0},
 ],
 recipes:[
  {"id": "r1", "n": "Mermelada de Tocineta y Café", "app": "Seasonal", "equipo": "Estufa", "yield": 34.0, "yu": "oz", "eq": 1.0, "lines": [{"t": "p", "r": "p97", "p": "p97", "q": 32.0, "u": "oz"}, {"t": "p", "r": "p98", "p": "p98", "q": 8.0, "u": "oz"}, {"t": "p", "r": "p99", "p": "p99", "q": 2.0, "u": "oz"}, {"t": "p", "r": "p100", "p": "p100", "q": 1.0, "u": "tsp"}, {"t": "p", "r": "p101", "p": "p101", "q": 0.5, "u": "tsp"}], "proc": "1. Colocar la tocineta cocida en sartén a fuego medio.\n2. Cocinar 3–4 minutos para liberar grasa.\n3. Añadir la azúcar hasta que derrita.\n4. Añadir café espresso, ajo seco y sal.\n5. Reducir a fuego bajo y cocinar 8–10 minutos, moviendo cada 2 minutos.\n6. Retirar cuando tenga textura tipo mermelada.\n7. Enfriar a temperatura ambiente antes de refrigerar.", "alm": "Refrigeración ≤ 40°F · 5 días · recipiente hermético. Recalentar 10–15 seg en microondas o sartén a baja temperatura."},
- {"id": "r2", "n": "Pasta de Almendras", "app": "Sweets", "equipo": "N/A", "yield": 32.0, "yu": "oz", "eq": 1.0, "lines": [{"t": "p", "r": "p102", "p": "p102", "q": 32.0, "u": "oz"}, {"t": "p", "r": "p103", "p": "p103", "q": 32.0, "u": "oz"}, {"t": "p", "r": "p104", "p": "p104", "q": 2.0, "u": "ea"}, {"t": "p", "r": "p105", "p": "p105", "q": 2.0, "u": "tbsp"}, {"t": "p", "r": "p106", "p": "p106", "q": 0.5, "u": "tsp"}], "proc": "1. Colocar la harina de almendras, azúcar en polvo y sal en un bowl.\n2. Mezclar hasta integrar los ingredientes secos.\n3. Añadir la clara de huevo y el extracto de almendras.\n4. Mezclar hasta formar una pasta uniforme.\n5. Amasar ligeramente hasta que quede compacta y manejable.\n6. Cubrir y refrigerar antes de usar.", "alm": "Recipiente con tapa. Nevera hasta 7 días o freezer hasta 30 días."},
- {"id": "r3", "n": "Mezcla para French Toasts", "app": "Menú de Niños", "equipo": "N/A", "yield": 32.0, "yu": "oz", "eq": 1.0, "lines": [{"t": "p", "r": "p107", "p": "p107", "q": 16.0, "u": "oz"}, {"t": "p", "r": "p108", "p": "p108", "q": 12.0, "u": "oz"}, {"t": "p", "r": "p109", "p": "p109", "q": 1.0, "u": "tsp"}, {"t": "p", "r": "p105", "p": "p105", "q": 1.0, "u": "tsp"}, {"t": "p", "r": "p110", "p": "p110", "q": 4.0, "u": "ea"}], "proc": "1. Colocar la mezcla de pancakes en un bowl.\n2. Añadir la leche de almendras poco a poco mientras mezcla, para evitar grumos.\n3. Añadir los huevos, extracto de vainilla y extracto de almendras.\n4. Mezclar hasta que quede homogénea.\n5. Mantener refrigerada hasta el momento de usar.\n6. Antes de usar, mezclar nuevamente.", "alm": "Recipiente con tapa. Nevera hasta 24 horas."},
+ {"id": "r2", "n": "Pasta de Almendras", "app": "Sweets", "equipo": "N/A", "yield": 32.0, "yu": "oz", "eq": 1.0, "lines": [{"t": "p", "r": "p102", "p": "p102", "q": 32.0, "u": "oz"}, {"t": "p", "r": "p103", "p": "p103", "q": 32.0, "u": "oz"}, {"t": "p", "r": "p73", "p": "p73", "q": 2.0, "u": "ea"}, {"t": "p", "r": "p105", "p": "p105", "q": 2.0, "u": "tbsp"}, {"t": "p", "r": "p101", "p": "p101", "q": 0.5, "u": "tsp"}], "proc": "1. Colocar la harina de almendras, azúcar en polvo y sal en un bowl.\n2. Mezclar hasta integrar los ingredientes secos.\n3. Añadir la clara de huevo y el extracto de almendras.\n4. Mezclar hasta formar una pasta uniforme.\n5. Amasar ligeramente hasta que quede compacta y manejable.\n6. Cubrir y refrigerar antes de usar.", "alm": "Recipiente con tapa. Nevera hasta 7 días o freezer hasta 30 días."},
+ {"id": "r3", "n": "Mezcla para French Toasts", "app": "Menú de Niños", "equipo": "N/A", "yield": 32.0, "yu": "oz", "eq": 1.0, "lines": [{"t": "p", "r": "p107", "p": "p107", "q": 16.0, "u": "oz"}, {"t": "p", "r": "p108", "p": "p108", "q": 12.0, "u": "oz"}, {"t": "p", "r": "p109", "p": "p109", "q": 1.0, "u": "tsp"}, {"t": "p", "r": "p105", "p": "p105", "q": 1.0, "u": "tsp"}, {"t": "p", "r": "p73", "p": "p73", "q": 4.0, "u": "ea"}], "proc": "1. Colocar la mezcla de pancakes en un bowl.\n2. Añadir la leche de almendras poco a poco mientras mezcla, para evitar grumos.\n3. Añadir los huevos, extracto de vainilla y extracto de almendras.\n4. Mezclar hasta que quede homogénea.\n5. Mantener refrigerada hasta el momento de usar.\n6. Antes de usar, mezclar nuevamente.", "alm": "Recipiente con tapa. Nevera hasta 24 horas."},
  {"id": "r4", "n": "Ginger Drop", "app": "Drinks", "equipo": "Máquina de jugos", "yield": 128.0, "yu": "oz", "eq": 1.0, "lines": [{"t": "p", "r": "p111", "p": "p111", "q": 8.0, "u": "oz"}, {"t": "p", "r": "p112", "p": "p112", "q": 12.0, "u": "oz"}, {"t": "p", "r": "p113", "p": "p113", "q": 7.0, "u": "oz"}], "proc": "1. Lavar bien el jengibre y los limones verdes.\n2. Extraer el jugo del jengibre y el limón en la máquina de jugos.\n3. Colar si es necesario para retirar exceso de fibra.\n4. Colocar el jugo en un recipiente o jarra limpia.\n5. Añadir la miel y mezclar hasta disolver completamente.\n6. Añadir el agua fría y mezclar bien.\n7. Probar y ajustar si es necesario.\n8. Refrigerar antes de servir.", "alm": "Botella o envase con tapa. Nevera hasta 3 días. Mezclar antes de usar."},
  {"id": "r5", "n": "Green Juice", "app": "Drinks", "equipo": "Máquina de jugos", "yield": 128.0, "yu": "oz", "eq": 1.0, "lines": [{"t": "p", "r": "p115", "p": "p115", "q": 2.0, "u": "ea"}, {"t": "p", "r": "p116", "p": "p116", "q": 2.0, "u": "ea"}, {"t": "p", "r": "p117", "p": "p117", "q": 4.0, "u": "oz"}, {"t": "p", "r": "p118", "p": "p118", "q": 8.0, "u": "ea"}, {"t": "p", "r": "p111", "p": "p111", "q": 12.0, "u": "oz"}], "proc": "1. Lavar y desinfectar la piña, pepinillos, espinaca, limones y jengibre.\n2. Pelar y cortar la piña en pedazos que pasen por la máquina de jugos.\n3. Cortar los pepinillos y el jengibre según sea necesario.\n4. Extraer el jugo de todo en la máquina de jugos.\n5. Colar si es necesario.\n6. Añadir el agua fría y mezclar bien.\n7. Refrigerar antes de servir.", "alm": "Botella o envase con tapa. Nevera hasta 2 días. Mezclar antes de usar."},
  {"id": "r6", "n": "Jugo de China Natural", "app": "Drinks", "equipo": "Máquina de jugos", "yield": 160.0, "yu": "oz", "eq": 1.0, "lines": [{"t": "p", "r": "p119", "p": "p119", "q": 128.0, "u": "oz"}, {"t": "p", "r": "p120", "p": "p120", "q": 1.0, "u": "tbsp"}], "proc": "1. Lavar las chinas antes de exprimir.\n2. Extraer el jugo en la máquina de jugos.\n3. Colar si es necesario para retirar semillas o exceso de pulpa.\n4. Colocar el jugo en una jarra o recipiente limpio.\n5. Añadir el agua fría y mezclar bien.\n6. Añadir el azúcar y mezclar hasta disolver completamente.\n7. Probar y ajustar si es necesario.\n8. Refrigerar antes de servir.", "alm": "Botella o envase con tapa. Nevera hasta 3 días. Mezclar antes de usar."},
- {"id": "r7", "n": "Cold Foam (Base)", "app": "Matcha", "equipo": "Licuadora", "yield": 44.0, "yu": "oz", "eq": 1.0, "lines": [{"t": "p", "r": "p121", "p": "p121", "q": 32.0, "u": "oz"}, {"t": "p", "r": "p39", "p": "p39", "q": 4.0, "u": "oz"}, {"t": "p", "r": "p122", "p": "p122", "q": 8.0, "u": "oz"}, {"t": "p", "r": "p120", "p": "p120", "q": 4.0, "u": "oz"}, {"t": "p", "r": "p109", "p": "p109", "q": 1.0, "u": "oz"}], "proc": "1. Colocar el queso crema en la licuadora.\n2. Añadir una parte del heavy cream y licuar hasta suavizar el queso crema.\n3. Añadir el resto del heavy cream, azúcar y extracto de vainilla.\n4. Licuar hasta que la mezcla quede suave y homogénea.\n5. No sobrelicuar para evitar que espese demasiado.\n6. Colocar en botella squeeze o recipiente con tapa.\n7. Refrigerar antes de usar.", "alm": "Botella squeeze o recipiente con tapa. Nevera hasta 3 días. Mezclar antes de usar."},
+ {"id": "r7", "n": "Cold Foam (Base)", "app": "Matcha", "equipo": "Licuadora", "yield": 44.0, "yu": "oz", "eq": 1.0, "lines": [{"t": "p", "r": "p121", "p": "p121", "q": 32.0, "u": "oz"}, {"t": "p", "r": "p39", "p": "p39", "q": 4.0, "u": "oz"}, {"t": "p", "r": "p82", "p": "p82", "q": 8.0, "u": "oz"}, {"t": "p", "r": "p120", "p": "p120", "q": 4.0, "u": "oz"}, {"t": "p", "r": "p109", "p": "p109", "q": 1.0, "u": "oz"}], "proc": "1. Colocar el queso crema en la licuadora.\n2. Añadir una parte del heavy cream y licuar hasta suavizar el queso crema.\n3. Añadir el resto del heavy cream, azúcar y extracto de vainilla.\n4. Licuar hasta que la mezcla quede suave y homogénea.\n5. No sobrelicuar para evitar que espese demasiado.\n6. Colocar en botella squeeze o recipiente con tapa.\n7. Refrigerar antes de usar.", "alm": "Botella squeeze o recipiente con tapa. Nevera hasta 3 días. Mezclar antes de usar."},
  {"id": "r8", "n": "Cold Foam Strawberry", "app": "Matcha", "equipo": "Licuadora", "yield": 40.0, "yu": "oz", "eq": 1.0, "lines": [{"t": "r", "r": "r7", "q": 32.0, "u": "oz"}, {"t": "r", "r": "r12", "q": 8.0, "u": "oz"}], "proc": "1. Colocar la salsa de fresa en la licuadora con un poco de base y licuar.\n2. Añadir la mezcla al resto de la base y mezclar a mano.", "alm": "Botella squeeze o recipiente con tapa. Nevera hasta 3 días. Mezclar antes de usar."},
  {"id": "r9", "n": "Cold Foam Pumpkin Spice", "app": "Matcha", "equipo": "Licuadora", "yield": 36.0, "yu": "oz", "eq": 1.0, "lines": [{"t": "r", "r": "r7", "q": 24.0, "u": "oz"}, {"t": "p", "r": "p123", "p": "p123", "q": 12.0, "u": "oz"}, {"t": "p", "r": "p124", "p": "p124", "q": 2.0, "u": "oz"}], "proc": "1. Colocar la calabaza molida en la base y mezclar hasta integrar.\n2. Añadir 4 cucharadas (tbsp) de pumpkin spice y mezclar a mano.", "alm": "Botella squeeze o recipiente con tapa. Nevera hasta 3 días. Mezclar antes de usar."},
  {"id": "r10", "n": "Matcha Batch", "app": "Bebidas de Matcha", "equipo": "Licuadora", "yield": 60.0, "yu": "oz", "eq": 1.0, "lines": [{"t": "p", "r": "p125", "p": "p125", "q": 14.0, "u": "g"}], "proc": "1. En la licuadora, mezclar el matcha con el agua caliente hasta que no queden grumos.\n2. Añadir el agua fría y enfriar inmediatamente.", "alm": "Botella tapada. Nevera 24–48 horas máximo."},
  {"id": "r11", "n": "Salsa de Mangó", "app": "Drop Matcha", "equipo": "Estufa", "yield": 32.0, "yu": "oz", "eq": 1.0, "lines": [{"t": "p", "r": "p127", "p": "p127", "q": 40.0, "u": "oz"}, {"t": "p", "r": "p120", "p": "p120", "q": 20.0, "u": "oz"}], "proc": "1. Colocar todos los ingredientes en una olla mediana a fuego medio bajo.\n2. Cocinar 20–45 minutos hasta que espese.\n3. Dejar enfriar y licuar hasta textura homogénea.", "alm": "Recipiente con tapa. Nevera hasta 7 días o freezer hasta 30 días."},
  {"id": "r12", "n": "Salsa de Fresa", "app": "Drop Matcha", "equipo": "Estufa", "yield": 32.0, "yu": "oz", "eq": 1.0, "lines": [{"t": "p", "r": "p128", "p": "p128", "q": 40.0, "u": "oz"}, {"t": "p", "r": "p120", "p": "p120", "q": 20.0, "u": "oz"}], "proc": "1. Colocar todos los ingredientes en una olla mediana a fuego medio bajo.\n2. Cocinar 20–45 minutos hasta que espese.\n3. Dejar enfriar y licuar hasta textura homogénea.", "alm": "Recipiente con tapa. Nevera hasta 7 días o freezer hasta 30 días."},
- {"id": "r13", "n": "Crema de Desayuno (Avena)", "app": "Crema de Desayuno", "equipo": "N/A", "yield": 256.0, "yu": "oz", "eq": 1.0, "lines": [{"t": "p", "r": "p129", "p": "p129", "q": 40.0, "u": "oz"}, {"t": "p", "r": "p130", "p": "p130", "q": 128.0, "u": "oz"}, {"t": "p", "r": "p131", "p": "p131", "q": 48.0, "u": "oz"}, {"t": "p", "r": "p132", "p": "p132", "q": 40.5, "u": "oz"}, {"t": "p", "r": "p133", "p": "p133", "q": 14.0, "u": "oz"}, {"t": "p", "r": "p109", "p": "p109", "q": 2.0, "u": "oz"}, {"t": "p", "r": "p98", "p": "p98", "q": 16.0, "u": "oz"}, {"t": "p", "r": "p134", "p": "p134", "q": 1.0, "u": "oz"}, {"t": "p", "r": "p135", "p": "p135", "q": 0.5, "u": "tsp"}, {"t": "p", "r": "p136", "p": "p136", "q": 1.0, "u": "tsp"}, {"t": "p", "r": "p106", "p": "p106", "q": 3.0, "u": "tsp"}], "proc": "Mise en place:\n1. Porcionar en bolsitas Ziploc los ingredientes secos para un batch de 2 galones: avena, azúcar, especias y sal.\n2. Opcional: dejar los líquidos medidos (leches y vainilla) refrigerados en envase con tapa.\n\nAl cocinar:\n1. Calentar los líquidos en una olla grande a fuego medio.\n2. Añadir el contenido de la bolsita poco a poco mientras mezcla constantemente.\n3. Cocinar a fuego medio-bajo hasta que la avena esté suave y espesa.\n4. Probar y ajustar con más sal y/o azúcar.", "alm": "Bolsitas de secos en área fresca, seca y rotulada. Líquidos medidos en refrigeración. Ya cocida: mantener caliente para servicio o enfriar rápido y refrigerar en envases con tapa."},
- {"id": "r14", "n": "Egg Bites", "app": "Bites", "equipo": "Muffin pan + horno", "yield": 24.0, "yu": "ea", "eq": null, "lines": [{"t": "p", "r": "p110", "p": "p110", "q": 18.0, "u": "ea"}, {"t": "p", "r": "p39", "p": "p39", "q": 12.0, "u": "oz"}, {"t": "p", "r": "p137", "p": "p137", "q": 6.0, "u": "oz"}, {"t": "p", "r": "p138", "p": "p138", "q": 12.0, "u": "oz"}, {"t": "p", "r": "p139", "p": "p139", "q": 4.0, "u": "oz"}, {"t": "p", "r": "p140", "p": "p140", "q": 4.0, "u": "oz"}, {"t": "p", "r": "p106", "p": "p106", "q": 2.0, "u": "tsp"}, {"t": "p", "r": "p141", "p": "p141", "q": 2.0, "u": "oz"}], "proc": "1. Precalentar el horno a 300°F.\n2. Engrasar bien el muffin pan con mantequilla.\n3. Mezclar en un bowl los huevos, la leche y la sal hasta integrar.\n4. Añadir el jamón, la espinaca, los pimientos y el queso. Mezclar hasta distribuir parejo.\n5. Porcionar 2 oz de mezcla en cada espacio del muffin pan.\n6. Hornear 15 a 20 minutos, o hasta que estén firmes en el centro.\n7. Dejar reposar unos minutos antes de desmoldar.", "alm": "Enfriar antes de guardar. Envases con tapa, refrigerados. Recalentar solo la cantidad necesaria. Consumir dentro de 3 días."},
- {"id": "r15", "n": "Mantequilla de Cilantrillo", "app": "The Simple Drop", "equipo": "N/A", "yield": 40.0, "yu": "oz", "eq": 1.0, "lines": [{"t": "p", "r": "p142", "p": "p142", "q": 2.0, "u": "lb"}, {"t": "p", "r": "p143", "p": "p143", "q": 4.0, "u": "oz"}, {"t": "p", "r": "p100", "p": "p100", "q": 1.0, "u": "tbsp"}], "proc": "1. Dejar la mantequilla a temperatura ambiente 15 minutos (70°F).\n2. Picar el cilantrillo finamente.\n3. Mezclar mantequilla + cilantrillo + ajo seco hasta formar una mezcla homogénea.\n4. Se puede mantener a temperatura ambiente durante el servicio.", "alm": "Refrigeración ≤ 38°F · 7 días · mantener cubierta. Puede congelarse hasta 30 días."},
- {"id": "r16", "n": "Jalea de Cebolla y Guayaba", "app": "Hatillo Melt", "equipo": "Estufa", "yield": 20.0, "yu": "oz", "eq": 1.0, "lines": [{"t": "p", "r": "p144", "p": "p144", "q": 32.0, "u": "oz"}, {"t": "p", "r": "p80", "p": "p80", "q": 16.0, "u": "oz"}, {"t": "p", "r": "p145", "p": "p145", "q": 0.5, "u": "oz"}, {"t": "p", "r": "p100", "p": "p100", "q": 1.0, "u": "tsp"}, {"t": "p", "r": "p146", "p": "p146", "q": 0.5, "u": "tsp"}, {"t": "p", "r": "p101", "p": "p101", "q": 1.0, "u": "tsp"}, {"t": "p", "r": "p147", "p": "p147", "q": 2.0, "u": "oz"}], "proc": "1. Calentar el aceite a fuego medio.\n2. Añadir la cebolla picada y cocinar 6–8 minutos hasta translúcida.\n3. Añadir pasta de guayaba, vinagre, ajo, orégano y sal.\n4. Reducir a fuego bajo.\n5. Cocinar 5–7 minutos hasta espesar.\n6. Enfriar antes de refrigerar.", "alm": "Refrigeración ≤ 40°F · 7 días · recipiente hermético. No congelar."},
+ {"id": "r13", "n": "Crema de Desayuno (Avena)", "app": "Crema de Desayuno", "equipo": "N/A", "yield": 256.0, "yu": "oz", "eq": 1.0, "lines": [{"t": "p", "r": "p129", "p": "p129", "q": 40.0, "u": "oz"}, {"t": "p", "r": "p130", "p": "p130", "q": 128.0, "u": "oz"}, {"t": "p", "r": "p131", "p": "p131", "q": 48.0, "u": "oz"}, {"t": "p", "r": "p132", "p": "p132", "q": 40.5, "u": "oz"}, {"t": "p", "r": "p133", "p": "p133", "q": 14.0, "u": "oz"}, {"t": "p", "r": "p109", "p": "p109", "q": 2.0, "u": "oz"}, {"t": "p", "r": "p98", "p": "p98", "q": 16.0, "u": "oz"}, {"t": "p", "r": "p134", "p": "p134", "q": 1.0, "u": "oz"}, {"t": "p", "r": "p135", "p": "p135", "q": 0.5, "u": "tsp"}, {"t": "p", "r": "p136", "p": "p136", "q": 1.0, "u": "tsp"}, {"t": "p", "r": "p101", "p": "p101", "q": 3.0, "u": "tsp"}], "proc": "Mise en place:\n1. Porcionar en bolsitas Ziploc los ingredientes secos para un batch de 2 galones: avena, azúcar, especias y sal.\n2. Opcional: dejar los líquidos medidos (leches y vainilla) refrigerados en envase con tapa.\n\nAl cocinar:\n1. Calentar los líquidos en una olla grande a fuego medio.\n2. Añadir el contenido de la bolsita poco a poco mientras mezcla constantemente.\n3. Cocinar a fuego medio-bajo hasta que la avena esté suave y espesa.\n4. Probar y ajustar con más sal y/o azúcar.", "alm": "Bolsitas de secos en área fresca, seca y rotulada. Líquidos medidos en refrigeración. Ya cocida: mantener caliente para servicio o enfriar rápido y refrigerar en envases con tapa."},
+ {"id": "r14", "n": "Egg Bites", "app": "Bites", "equipo": "Muffin pan + horno", "yield": 24.0, "yu": "ea", "eq": null, "lines": [{"t": "p", "r": "p73", "p": "p73", "q": 18.0, "u": "ea"}, {"t": "p", "r": "p39", "p": "p39", "q": 12.0, "u": "oz"}, {"t": "p", "r": "p137", "p": "p137", "q": 6.0, "u": "oz"}, {"t": "p", "r": "p138", "p": "p138", "q": 12.0, "u": "oz"}, {"t": "p", "r": "p117", "p": "p117", "q": 4.0, "u": "oz"}, {"t": "p", "r": "p140", "p": "p140", "q": 4.0, "u": "oz"}, {"t": "p", "r": "p101", "p": "p101", "q": 2.0, "u": "tsp"}, {"t": "p", "r": "p141", "p": "p141", "q": 2.0, "u": "oz"}], "proc": "1. Precalentar el horno a 300°F.\n2. Engrasar bien el muffin pan con mantequilla.\n3. Mezclar en un bowl los huevos, la leche y la sal hasta integrar.\n4. Añadir el jamón, la espinaca, los pimientos y el queso. Mezclar hasta distribuir parejo.\n5. Porcionar 2 oz de mezcla en cada espacio del muffin pan.\n6. Hornear 15 a 20 minutos, o hasta que estén firmes en el centro.\n7. Dejar reposar unos minutos antes de desmoldar.", "alm": "Enfriar antes de guardar. Envases con tapa, refrigerados. Recalentar solo la cantidad necesaria. Consumir dentro de 3 días."},
+ {"id": "r15", "n": "Mantequilla de Cilantrillo", "app": "The Simple Drop", "equipo": "N/A", "yield": 40.0, "yu": "oz", "eq": 1.0, "lines": [{"t": "p", "r": "p141", "p": "p141", "q": 2.0, "u": "lb"}, {"t": "p", "r": "p143", "p": "p143", "q": 4.0, "u": "oz"}, {"t": "p", "r": "p100", "p": "p100", "q": 1.0, "u": "tbsp"}], "proc": "1. Dejar la mantequilla a temperatura ambiente 15 minutos (70°F).\n2. Picar el cilantrillo finamente.\n3. Mezclar mantequilla + cilantrillo + ajo seco hasta formar una mezcla homogénea.\n4. Se puede mantener a temperatura ambiente durante el servicio.", "alm": "Refrigeración ≤ 38°F · 7 días · mantener cubierta. Puede congelarse hasta 30 días."},
+ {"id": "r16", "n": "Jalea de Cebolla y Guayaba", "app": "Hatillo Melt", "equipo": "Estufa", "yield": 20.0, "yu": "oz", "eq": 1.0, "lines": [{"t": "p", "r": "p26", "p": "p26", "q": 32.0, "u": "oz"}, {"t": "p", "r": "p80", "p": "p80", "q": 16.0, "u": "oz"}, {"t": "p", "r": "p145", "p": "p145", "q": 0.5, "u": "oz"}, {"t": "p", "r": "p100", "p": "p100", "q": 1.0, "u": "tsp"}, {"t": "p", "r": "p146", "p": "p146", "q": 0.5, "u": "tsp"}, {"t": "p", "r": "p101", "p": "p101", "q": 1.0, "u": "tsp"}, {"t": "p", "r": "p147", "p": "p147", "q": 2.0, "u": "oz"}], "proc": "1. Calentar el aceite a fuego medio.\n2. Añadir la cebolla picada y cocinar 6–8 minutos hasta translúcida.\n3. Añadir pasta de guayaba, vinagre, ajo, orégano y sal.\n4. Reducir a fuego bajo.\n5. Cocinar 5–7 minutos hasta espesar.\n6. Enfriar antes de refrigerar.", "alm": "Refrigeración ≤ 40°F · 7 días · recipiente hermético. No congelar."},
  {"id": "r17", "n": "Aioli de Ajo", "app": "Four Nine Three", "equipo": "N/A", "yield": 68.0, "yu": "oz", "eq": 1.0, "lines": [{"t": "p", "r": "p148", "p": "p148", "q": 64.0, "u": "oz"}, {"t": "p", "r": "p100", "p": "p100", "q": 1.0, "u": "tbsp"}, {"t": "p", "r": "p143", "p": "p143", "q": 2.0, "u": "oz"}, {"t": "p", "r": "p149", "p": "p149", "q": 2.0, "u": "oz"}, {"t": "p", "r": "p101", "p": "p101", "q": 1.0, "u": "tsp"}], "proc": "1. Colocar la mayonesa en un recipiente para mezclar.\n2. Añadir ajo seco, jugo de limón y cilantrillo picado; mezclar hasta homogéneo.\n3. Refrigerar 30 minutos antes de usar.", "alm": "Refrigeración ≤ 38°F · 5 días · tapado o en botella squeeze. No congelar."},
- {"id": "r18", "n": "Cebolla Encurtida", "app": "BPT", "equipo": "Estufa", "yield": 48.0, "yu": "oz", "eq": 1.0, "lines": [{"t": "p", "r": "p150", "p": "p150", "q": 64.0, "u": "oz"}, {"t": "p", "r": "p145", "p": "p145", "q": 24.0, "u": "oz"}, {"t": "p", "r": "p120", "p": "p120", "q": 12.0, "u": "oz"}, {"t": "p", "r": "p101", "p": "p101", "q": 2.0, "u": "tsp"}, {"t": "p", "r": "p151", "p": "p151", "q": 2.0, "u": "ea"}, {"t": "p", "r": "p152", "p": "p152", "q": 0.5, "u": "tsp"}], "proc": "1. Calentar vinagre, azúcar y sal a fuego medio.\n2. No hervir. Solo disolver el azúcar (2–3 minutos).\n3. Retirar del calor y añadir laurel y pimienta.\n4. Añadir el brine a las cebollas en julienne.\n5. Cubrir y dejar reposar 30 minutos.\n6. Refrigerar antes de usar.", "alm": "Refrigeración ≤ 38°F · 10 días · mantener sumergida en líquido. Mejor sabor después de 24 horas."},
- {"id": "r19", "n": "Ensalada de Huevo", "app": "Power Drop", "equipo": "Procesador", "yield": 36.0, "yu": "oz", "eq": 1.0, "lines": [{"t": "p", "r": "p153", "p": "p153", "q": 12.0, "u": "ea"}, {"t": "p", "r": "p148", "p": "p148", "q": 8.0, "u": "oz"}, {"t": "r", "r": "r18", "q": 3.0, "u": "oz"}, {"t": "p", "r": "p143", "p": "p143", "q": 1.0, "u": "oz"}, {"t": "p", "r": "p154", "p": "p154", "q": 2.0, "u": "oz"}, {"t": "p", "r": "p155", "p": "p155", "q": 0.5, "u": "tsp"}, {"t": "p", "r": "p149", "p": "p149", "q": 1.0, "u": "tbsp"}, {"t": "p", "r": "p101", "p": "p101", "q": 0.5, "u": "tsp"}], "proc": "1. Hervir los huevos 10 minutos.\n2. Transferir a baño de hielo por 5 minutos.\n3. Pelar y picar los huevos.\n4. Mezclar con mayonesa, cebolla encurtida picada, cilantrillo, pimiento morrón picado y pimentón.\n5. Ajustar el sazón con jugo de limón (o el jugo de las cebollas) y sal.\n6. Mezclar suavemente.\n7. Refrigerar 60 minutos antes de usar.", "alm": "Refrigeración ≤ 38°F · 3 días · mantener tapado. No congelar."},
+ {"id": "r18", "n": "Cebolla Encurtida", "app": "BPT", "equipo": "Estufa", "yield": 48.0, "yu": "oz", "eq": 1.0, "lines": [{"t": "p", "r": "p26", "p": "p26", "q": 64.0, "u": "oz"}, {"t": "p", "r": "p145", "p": "p145", "q": 24.0, "u": "oz"}, {"t": "p", "r": "p120", "p": "p120", "q": 12.0, "u": "oz"}, {"t": "p", "r": "p101", "p": "p101", "q": 2.0, "u": "tsp"}, {"t": "p", "r": "p151", "p": "p151", "q": 2.0, "u": "ea"}, {"t": "p", "r": "p152", "p": "p152", "q": 0.5, "u": "tsp"}], "proc": "1. Calentar vinagre, azúcar y sal a fuego medio.\n2. No hervir. Solo disolver el azúcar (2–3 minutos).\n3. Retirar del calor y añadir laurel y pimienta.\n4. Añadir el brine a las cebollas en julienne.\n5. Cubrir y dejar reposar 30 minutos.\n6. Refrigerar antes de usar.", "alm": "Refrigeración ≤ 38°F · 10 días · mantener sumergida en líquido. Mejor sabor después de 24 horas."},
+ {"id": "r19", "n": "Ensalada de Huevo", "app": "Power Drop", "equipo": "Procesador", "yield": 36.0, "yu": "oz", "eq": 1.0, "lines": [{"t": "p", "r": "p73", "p": "p73", "q": 12.0, "u": "ea"}, {"t": "p", "r": "p148", "p": "p148", "q": 8.0, "u": "oz"}, {"t": "r", "r": "r18", "q": 3.0, "u": "oz"}, {"t": "p", "r": "p143", "p": "p143", "q": 1.0, "u": "oz"}, {"t": "p", "r": "p154", "p": "p154", "q": 2.0, "u": "oz"}, {"t": "p", "r": "p155", "p": "p155", "q": 0.5, "u": "tsp"}, {"t": "p", "r": "p149", "p": "p149", "q": 1.0, "u": "tbsp"}, {"t": "p", "r": "p101", "p": "p101", "q": 0.5, "u": "tsp"}], "proc": "1. Hervir los huevos 10 minutos.\n2. Transferir a baño de hielo por 5 minutos.\n3. Pelar y picar los huevos.\n4. Mezclar con mayonesa, cebolla encurtida picada, cilantrillo, pimiento morrón picado y pimentón.\n5. Ajustar el sazón con jugo de limón (o el jugo de las cebollas) y sal.\n6. Mezclar suavemente.\n7. Refrigerar 60 minutos antes de usar.", "alm": "Refrigeración ≤ 38°F · 3 días · mantener tapado. No congelar."},
  {"id": "r20", "n": "Sundried Tomato Pesto", "app": "Seasonal", "equipo": "Procesador", "yield": 32.0, "yu": "oz", "eq": 1.0, "lines": [{"t": "p", "r": "p156", "p": "p156", "q": 20.0, "u": "oz"}, {"t": "p", "r": "p157", "p": "p157", "q": 6.0, "u": "oz"}, {"t": "p", "r": "p158", "p": "p158", "q": 2.0, "u": "oz"}, {"t": "p", "r": "p159", "p": "p159", "q": 2.0, "u": "oz"}, {"t": "p", "r": "p160", "p": "p160", "q": 2.0, "u": "oz"}, {"t": "p", "r": "p100", "p": "p100", "q": 1.0, "u": "tbsp"}, {"t": "p", "r": "p161", "p": "p161", "q": 1.0, "u": "tbsp"}, {"t": "p", "r": "p101", "p": "p101", "q": 0.5, "u": "tsp"}], "proc": "1. Colocar los sundried tomatoes en el procesador.\n2. Añadir aceite de oliva, perejil o albahaca, jugo de limón amarillo, queso parmesano, ajo seco, miel y sal.\n3. Procesar hasta obtener una mezcla uniforme.\n4. Detener y raspar los lados si es necesario.\n5. Procesar nuevamente hasta lograr la textura deseada.\n6. Probar y ajustar sal o limón si hace falta.\n7. Refrigerar antes de usar.", "alm": "Recipiente con tapa. Nevera hasta 7 días. No congelar."},
- {"id": "r21", "n": "Chutney de Pimiento Morrón", "app": "Seasonal", "equipo": "N/A", "yield": 32.0, "yu": "oz", "eq": 1.0, "lines": [{"t": "p", "r": "p162", "p": "p162", "q": 20.0, "u": "oz"}, {"t": "p", "r": "p163", "p": "p163", "q": 2.0, "u": "oz"}, {"t": "p", "r": "p157", "p": "p157", "q": 6.0, "u": "oz"}, {"t": "p", "r": "p164", "p": "p164", "q": 2.0, "u": "oz"}, {"t": "p", "r": "p159", "p": "p159", "q": 2.0, "u": "oz"}, {"t": "p", "r": "p100", "p": "p100", "q": 1.0, "u": "tbsp"}, {"t": "p", "r": "p161", "p": "p161", "q": 1.0, "u": "tbsp"}, {"t": "p", "r": "p101", "p": "p101", "q": 0.5, "u": "tsp"}], "proc": "1. Colocar el pimiento morrón picado, cebolla lila, perejil, jugo de limón amarillo, ajo seco, miel y sal en un bowl.\n2. Mezclar hasta integrar todos los ingredientes.\n3. Añadir el aceite de oliva poco a poco mientras mezcla.\n4. Probar y ajustar sal o limón si hace falta.\n5. Refrigerar antes de usar para que los sabores se integren.", "alm": "Recipiente con tapa. Nevera hasta 5 días. Mezclar antes de usar."},
+ {"id": "r21", "n": "Chutney de Pimiento Morrón", "app": "Seasonal", "equipo": "N/A", "yield": 32.0, "yu": "oz", "eq": 1.0, "lines": [{"t": "p", "r": "p154", "p": "p154", "q": 20.0, "u": "oz"}, {"t": "p", "r": "p26", "p": "p26", "q": 2.0, "u": "oz"}, {"t": "p", "r": "p157", "p": "p157", "q": 6.0, "u": "oz"}, {"t": "p", "r": "p164", "p": "p164", "q": 2.0, "u": "oz"}, {"t": "p", "r": "p159", "p": "p159", "q": 2.0, "u": "oz"}, {"t": "p", "r": "p100", "p": "p100", "q": 1.0, "u": "tbsp"}, {"t": "p", "r": "p161", "p": "p161", "q": 1.0, "u": "tbsp"}, {"t": "p", "r": "p101", "p": "p101", "q": 0.5, "u": "tsp"}], "proc": "1. Colocar el pimiento morrón picado, cebolla lila, perejil, jugo de limón amarillo, ajo seco, miel y sal en un bowl.\n2. Mezclar hasta integrar todos los ingredientes.\n3. Añadir el aceite de oliva poco a poco mientras mezcla.\n4. Probar y ajustar sal o limón si hace falta.\n5. Refrigerar antes de usar para que los sabores se integren.", "alm": "Recipiente con tapa. Nevera hasta 5 días. Mezclar antes de usar."},
  {"id": "r22", "n": "Adobo de la Casa", "app": "Varios", "equipo": "N/A", "yield": 22.0, "yu": "oz", "eq": 1.0, "lines": [{"t": "p", "r": "p101", "p": "p101", "q": 16.0, "u": "oz"}, {"t": "p", "r": "p100", "p": "p100", "q": 2.5, "u": "oz"}, {"t": "p", "r": "p146", "p": "p146", "q": 1.5, "u": "oz"}, {"t": "p", "r": "p155", "p": "p155", "q": 2.0, "u": "oz"}, {"t": "p", "r": "p165", "p": "p165", "q": 2.0, "u": "tbsp"}, {"t": "p", "r": "p120", "p": "p120", "q": 1.0, "u": "tbsp"}], "proc": "", "alm": ""},
 ],
 cats:[{"n": "Bebidas calientes", "min": 15, "max": 25}, {"n": "Bebidas frías", "min": 15, "max": 25}, {"n": "Sándwiches", "min": 25, "max": 35}, {"n": "Empanadas", "min": 25, "max": 38}, {"n": "Bites", "min": 25, "max": 35}, {"n": "Sweets", "min": 20, "max": 32}, {"n": "Kids", "min": 25, "max": 35}],
 dishes:[
  {"id": "d1", "n": "Simple Drop", "cat": "Sándwiches", "tam": "", "pNow": 7.75, "pNew": 7.75, "lines": [{"t": "p", "r": "p1", "p": "p1", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p2", "p": "p2", "q": 2.0, "u": "oz"}, {"t": "p", "r": "p3", "p": "p3", "q": 0.75, "u": "oz"}, {"t": "r", "r": "r15", "q": 1.0, "u": "oz"}, {"t": "p", "r": "p4", "p": "p4", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p5", "p": "p5", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p6", "p": "p6", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p7", "p": "p7", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p9", "p": "p9", "q": 1.0, "u": "ea"}]},
- {"id": "d2", "n": "Melty Moo", "cat": "Sándwiches", "tam": "", "pNow": 8.5, "pNew": 8.5, "lines": [{"t": "p", "r": "p10", "p": "p10", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p11", "p": "p11", "q": 2.0, "u": "oz"}, {"t": "p", "r": "p12", "p": "p12", "q": 2.0, "u": "oz"}, {"t": "r", "r": "r16", "q": 1.0, "u": "oz"}, {"t": "p", "r": "p4", "p": "p4", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p5", "p": "p5", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p6", "p": "p6", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p7", "p": "p7", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p9", "p": "p9", "q": 1.0, "u": "ea"}]},
+ {"id": "d2", "n": "Melty Moo", "cat": "Sándwiches", "tam": "", "pNow": 8.5, "pNew": 8.5, "lines": [{"t": "p", "r": "p10", "p": "p10", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p11", "p": "p11", "q": 2.0, "u": "oz"}, {"t": "p", "r": "p81", "p": "p81", "q": 2.0, "u": "oz"}, {"t": "r", "r": "r16", "q": 1.0, "u": "oz"}, {"t": "p", "r": "p4", "p": "p4", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p5", "p": "p5", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p6", "p": "p6", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p7", "p": "p7", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p9", "p": "p9", "q": 1.0, "u": "ea"}]},
  {"id": "d3", "n": "Mamma Mia", "cat": "Sándwiches", "tam": "", "pNow": 13.5, "pNew": 13.5, "lines": [{"t": "p", "r": "p13", "p": "p13", "q": 1.0, "u": "ea"}, {"t": "r", "r": "r20", "q": 1.5, "u": "oz"}, {"t": "p", "r": "p14", "p": "p14", "q": 1.0, "u": "oz"}, {"t": "p", "r": "p15", "p": "p15", "q": 2.0, "u": "oz"}, {"t": "p", "r": "p16", "p": "p16", "q": 0.5, "u": "oz"}, {"t": "p", "r": "p17", "p": "p17", "q": 1.0, "u": "tbsp"}, {"t": "p", "r": "p4", "p": "p4", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p5", "p": "p5", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p6", "p": "p6", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p7", "p": "p7", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p9", "p": "p9", "q": 1.0, "u": "ea"}]},
  {"id": "d4", "n": "BPT", "cat": "Sándwiches", "tam": "", "pNow": 11.0, "pNew": 11.0, "lines": [{"t": "p", "r": "p10", "p": "p10", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p18", "p": "p18", "q": 1.0, "u": "oz"}, {"t": "p", "r": "p19", "p": "p19", "q": 1.0, "u": "oz"}, {"t": "p", "r": "p20", "p": "p20", "q": 0.5, "u": "oz"}, {"t": "p", "r": "p21", "p": "p21", "q": 1.5, "u": "oz"}, {"t": "r", "r": "r17", "q": 1.0, "u": "oz"}, {"t": "r", "r": "r18", "q": 1.0, "u": "oz"}, {"t": "p", "r": "p4", "p": "p4", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p5", "p": "p5", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p6", "p": "p6", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p7", "p": "p7", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p9", "p": "p9", "q": 1.0, "u": "ea"}]},
  {"id": "d5", "n": "Power Drop", "cat": "Sándwiches", "tam": "", "pNow": 9.25, "pNew": 9.25, "lines": [{"t": "p", "r": "p1", "p": "p1", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p22", "p": "p22", "q": 1.5, "u": "oz"}, {"t": "r", "r": "r19", "q": 3.0, "u": "oz"}, {"t": "p", "r": "p21", "p": "p21", "q": 0.75, "u": "oz"}, {"t": "p", "r": "p23", "p": "p23", "q": 1.0, "u": "oz"}, {"t": "p", "r": "p4", "p": "p4", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p5", "p": "p5", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p6", "p": "p6", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p7", "p": "p7", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p9", "p": "p9", "q": 1.0, "u": "ea"}]},
@@ -838,7 +846,7 @@ dishes:[
  {"id": "d61", "n": "Crema del Día", "cat": "Bites", "tam": "", "pNow": 3.25, "pNew": 3.25, "lines": [{"t": "r", "r": "r13", "q": 7.0, "u": "oz"}, {"t": "p", "r": "p68", "p": "p68", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p69", "p": "p69", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p70", "p": "p70", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 2.0, "u": "ea"}]},
  {"id": "d62", "n": "Soup of the Day", "cat": "Bites", "tam": "", "pNow": 5.0, "pNew": 5.0, "lines": [{"t": "p", "r": "p71", "p": "p71", "q": 7.0, "u": "oz"}, {"t": "p", "r": "p68", "p": "p68", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p69", "p": "p69", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p70", "p": "p70", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 2.0, "u": "ea"}]},
  {"id": "d63", "n": "Empanada Revoltillo", "cat": "Empanadas", "tam": "", "pNow": 4.25, "pNew": 4.25, "lines": [{"t": "p", "r": "p72", "p": "p72", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p73", "p": "p73", "q": 0.75, "u": "ea"}, {"t": "p", "r": "p74", "p": "p74", "q": 0.5, "u": "oz"}, {"t": "p", "r": "p75", "p": "p75", "q": 0.5, "u": "oz"}, {"t": "p", "r": "p76", "p": "p76", "q": 0.5, "u": "ea"}, {"t": "p", "r": "p77", "p": "p77", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 2.0, "u": "ea"}]},
- {"id": "d64", "n": "Empanada Cerdo", "cat": "Empanadas", "tam": "", "pNow": 4.25, "pNew": 4.25, "lines": [{"t": "p", "r": "p72", "p": "p72", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p78", "p": "p78", "q": 1.0, "u": "oz"}, {"t": "p", "r": "p79", "p": "p79", "q": 0.25, "u": "oz"}, {"t": "p", "r": "p80", "p": "p80", "q": 0.25, "u": "oz"}, {"t": "p", "r": "p81", "p": "p81", "q": 0.5, "u": "oz"}, {"t": "p", "r": "p77", "p": "p77", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 2.0, "u": "ea"}]},
+ {"id": "d64", "n": "Empanada Cerdo", "cat": "Empanadas", "tam": "", "pNow": 4.25, "pNew": 4.25, "lines": [{"t": "p", "r": "p72", "p": "p72", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p78", "p": "p78", "q": 1.0, "u": "oz"}, {"t": "p", "r": "p26", "p": "p26", "q": 0.25, "u": "oz"}, {"t": "p", "r": "p80", "p": "p80", "q": 0.25, "u": "oz"}, {"t": "p", "r": "p81", "p": "p81", "q": 0.5, "u": "oz"}, {"t": "p", "r": "p77", "p": "p77", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 2.0, "u": "ea"}]},
  {"id": "d65", "n": "Empanada Matcha/Fresa", "cat": "Empanadas", "tam": "", "pNow": 4.25, "pNew": 4.25, "lines": [{"t": "p", "r": "p72", "p": "p72", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p82", "p": "p82", "q": 1.5, "u": "oz"}, {"t": "p", "r": "p83", "p": "p83", "q": 1.0, "u": "tsp"}, {"t": "p", "r": "p84", "p": "p84", "q": 1.0, "u": "oz"}, {"t": "p", "r": "p85", "p": "p85", "q": 0.5, "u": "oz"}, {"t": "p", "r": "p77", "p": "p77", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 2.0, "u": "ea"}]},
  {"id": "d66", "n": "Ballester (JQ, Espinaca, Carne, Pollo)", "cat": "Empanadas", "tam": "", "pNow": 3.5, "pNew": 3.5, "lines": [{"t": "p", "r": "p66", "p": "p66", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p77", "p": "p77", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 2.0, "u": "ea"}]},
  {"id": "d67", "n": "1041 Gastro", "cat": "Empanadas", "tam": "", "pNow": 3.75, "pNew": 3.75, "lines": [{"t": "p", "r": "p66", "p": "p66", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p77", "p": "p77", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 2.0, "u": "ea"}]},
@@ -846,7 +854,7 @@ dishes:[
  {"id": "d69", "n": "Croissant", "cat": "Sweets", "tam": "", "pNow": 4.5, "pNew": 4.5, "lines": [{"t": "p", "r": "p32", "p": "p32", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p87", "p": "p87", "q": 3.0, "u": "oz"}, {"t": "p", "r": "p4", "p": "p4", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p6", "p": "p6", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p7", "p": "p7", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 2.0, "u": "ea"}]},
  {"id": "d70", "n": "Muffins", "cat": "Sweets", "tam": "", "pNow": 3.0, "pNew": 3.0, "lines": [{"t": "p", "r": "p88", "p": "p88", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p89", "p": "p89", "q": 2.0, "u": "sqft"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}]},
  {"id": "d71", "n": "Brownies", "cat": "Sweets", "tam": "", "pNow": 3.0, "pNew": 3.0, "lines": [{"t": "p", "r": "p90", "p": "p90", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p89", "p": "p89", "q": 2.0, "u": "sqft"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}]},
- {"id": "d72", "n": "Grilled Cheese", "cat": "Kids", "tam": "", "pNow": 5.0, "pNew": 5.0, "lines": [{"t": "p", "r": "p91", "p": "p91", "q": 3.0, "u": "ea"}, {"t": "p", "r": "p92", "p": "p92", "q": 1.5, "u": "ea"}, {"t": "p", "r": "p93", "p": "p93", "q": 2.0, "u": "tsp"}, {"t": "p", "r": "p4", "p": "p4", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p5", "p": "p5", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p9", "p": "p9", "q": 1.0, "u": "ea"}]},
+ {"id": "d72", "n": "Grilled Cheese", "cat": "Kids", "tam": "", "pNow": 5.0, "pNew": 5.0, "lines": [{"t": "p", "r": "p91", "p": "p91", "q": 3.0, "u": "ea"}, {"t": "p", "r": "p92", "p": "p92", "q": 1.5, "u": "ea"}, {"t": "p", "r": "p141", "p": "p141", "q": 2.0, "u": "tsp"}, {"t": "p", "r": "p4", "p": "p4", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p5", "p": "p5", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p9", "p": "p9", "q": 1.0, "u": "ea"}]},
  {"id": "d73", "n": "French Toast Sticks", "cat": "Kids", "tam": "", "pNow": 5.0, "pNew": 5.0, "lines": [{"t": "p", "r": "p91", "p": "p91", "q": 2.0, "u": "ea"}, {"t": "r", "r": "r3", "q": 2.0, "u": "oz"}, {"t": "p", "r": "p94", "p": "p94", "q": 2.0, "u": "oz"}, {"t": "p", "r": "p4", "p": "p4", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p95", "p": "p95", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p96", "p": "p96", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p5", "p": "p5", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p6", "p": "p6", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p7", "p": "p7", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p8", "p": "p8", "q": 1.0, "u": "ea"}, {"t": "p", "r": "p9", "p": "p9", "q": 1.0, "u": "ea"}]},
 ]};
 
@@ -884,7 +892,8 @@ function lineInfo(l){
     var p=P(l.r);
     if(!p) return {name:'(producto borrado)',isRec:false,pack:'—',packCost:0,v:0,bad:true};
     var c=convert(l.q,l.u,p.u,p.eq);
-    return {name:p.n,isRec:false,pack:p.qty.toLocaleString()+' '+LBL[p.u],packCost:p.price,
+    return {name:p.n,isRec:false,varios:preciosDistintos(p),
+      pack:p.qty.toLocaleString()+' '+LBL[p.u],packCost:p.price,
       v:(c===null||p.qty<=0)?0:c/p.qty*p.price, bad:c===null};
   }
   var r=R(l.r);
@@ -1366,6 +1375,7 @@ function prodRow(p){
   var falta = faltaEquivalencia(p.id);
   return '<tr><td><button class="pname" data-edit="'+p.id+'">'+esc(p.n)+'</button>'+
     (falta?' <span class="pill bad" title="Hay líneas que no se pueden costear">falta equivalencia</span>':'')+
+    (avisoPrecios(p)?' '+avisoPrecios(p):'')+
     '</td><td class="muted">'+(p.sup?esc(p.sup):'<span class="tiny" style="color:var(--tx3)">sin suplidor</span>')+'</td>'+
     '<td class="n calc">'+p.qty.toLocaleString()+'</td><td class="muted">'+LBL[p.u]+'</td>'+
     '<td class="n"><input type="number" step="0.01" value="'+p.price.toFixed(2)+'" data-act="price" data-id="'+
@@ -1624,6 +1634,57 @@ var LEYENDA_EQ =
   '<tr><td>1 gal</td><td>= 128 oz fl</td><td>= 4 qt</td></tr>'+
   '</tbody></table></div>';
 
+/* ============================================================
+   Un producto que se ha comprado a más de un precio.
+   El costeo usa el costo por unidad MÁS ALTO: costear por lo
+   alto nunca sorprende al final de mes. El aviso está para que
+   el cliente decida con qué suplidor quedarse.
+   ============================================================ */
+function preciosDistintos(p){
+  if(!p || !p.variantes || p.variantes.length < 2) return 0;
+  var set = {};
+  p.variantes.forEach(function(v){ set[(+v.cu).toFixed(4)] = 1 });
+  return Object.keys(set).length;
+}
+function avisoPrecios(p){
+  var n = preciosDistintos(p);
+  return n > 1
+    ? '<span class="pill warn" title="Este producto se ha comprado a '+n+
+      ' precios distintos. Se costea con el más alto.">'+n+' precios</span>'
+    : '';
+}
+function bloqueVariantes(p){
+  if(!p.variantes || p.variantes.length < 2) return '';
+  var yaMarcado = false;
+  var filas = p.variantes.slice().sort(function(a,b){ return b.cu-a.cu }).map(function(v){
+    var esElUsado = !yaMarcado && Math.abs(v.cu - (p.price/p.qty)) < 0.00002;
+    if(esElUsado) yaMarcado = true;
+    return '<tr'+(esElUsado?' style="background:var(--verde-sv)"':'')+'>'+
+      '<td>'+esc(v.n)+(esElUsado?' <span class="pill ok">en uso</span>':'')+'</td>'+
+      '<td class="muted">'+(v.sup?esc(v.sup):'—')+'</td>'+
+      '<td class="n calc">'+(+v.qty).toLocaleString()+' '+LBL[v.u]+'</td>'+
+      '<td class="n calc">'+money(v.price)+'</td>'+
+      '<td class="n cost">'+cents(v.cu)+'</td></tr>';
+  }).join('');
+  return '<div style="margin-top:16px"><span class="lbl">Cómo se ha comprado</span>'+
+    '<div class="scroll"><table style="min-width:0"><thead><tr>'+
+    '<th>Como estaba escrito</th><th>Suplidor</th><th class="n">Empaque</th>'+
+    '<th class="n">Precio</th><th class="n">Costo por '+LBL[p.u]+'</th></tr></thead>'+
+    '<tbody>'+filas+'</tbody></table></div>'+
+    (preciosDistintos(p)>1
+      ? '<p class="tiny muted" style="margin:8px 0 0">Se costea con el <b>costo por unidad más '+
+        'alto</b>. Si uno de estos ya no se compra, bórralo de la lista cambiando el precio '+
+        'del producto a mano.</p>'
+      : '')+'</div>';
+}
+function bloquePreps(p){
+  if(!p.preps || !p.preps.length) return '';
+  return '<div style="margin-top:16px"><span class="lbl">Preparaciones que piden las recetas</span>'+
+    '<div>'+p.preps.map(function(x){
+      return '<span class="pill q" style="margin:2px 4px 2px 0">'+esc(x)+'</span>' }).join('')+'</div>'+
+    '<p class="tiny muted" style="margin:6px 0 0">Es el mismo producto; lo que cambia es el corte. '+
+    'El costeo lo trata como uno solo.</p></div>';
+}
 function fichaProducto(pid){
   var p=P(pid); if(!p) return;
   var usos=dishesUsing(pid), falta=faltaEquivalencia(pid);
@@ -1658,6 +1719,8 @@ function fichaProducto(pid){
       '2.5 tbsp. Si el empaque y la porción se miden igual, no hace falta nada aquí.</p>'+
       LEYENDA_EQ+
     '</details>'+
+    bloqueVariantes(p)+
+    bloquePreps(p)+
     (usos.length
       ? '<div style="margin-top:16px"><span class="lbl">Se usa en '+usos.length+
         (usos.length===1?' plato':' platos')+'</span>'+
@@ -2321,6 +2384,73 @@ function modal(title,body,foot){
    '<button class="btn x" data-act="closeModal" aria-label="Cerrar">✕</button></div>'+
    '<div class="mb">'+body+'</div><div class="mf">'+foot+'</div></div></div>';
 }
+/* ============================================================
+   Ancho de columnas a gusto. Se arrastra el borde derecho del
+   título. Lo que se ajusta se recuerda en este navegador; el
+   costeo no se toca.
+   ============================================================ */
+function rzClave(tabla){
+  var sec = tabla.closest('section');
+  return 'fb.cols.' + (sec ? sec.id : 'x') + '.' +
+         (tabla.querySelectorAll('thead th').length);
+}
+function rzLeer(tabla){
+  try{ return JSON.parse(localStorage.getItem(rzClave(tabla))||'null') }catch(e){ return null }
+}
+function rzGuardar(tabla, anchos){
+  try{ localStorage.setItem(rzClave(tabla), JSON.stringify(anchos)) }catch(e){}
+}
+function rzAplicar(tabla){
+  var anchos = rzLeer(tabla); if(!anchos) return;
+  var ths = tabla.querySelectorAll('thead th');
+  if(anchos.length !== ths.length) return;
+  tabla.classList.add('fijada');
+  ths.forEach(function(th,i){ if(anchos[i]) th.style.width = anchos[i]+'px' });
+}
+function rzMontar(tabla){
+  if(tabla.dataset.rz) return;
+  tabla.dataset.rz = '1';
+  tabla.classList.add('rz');
+  tabla.querySelectorAll('thead th').forEach(function(th){
+    if(th.querySelector('.grip')) return;
+    var g = document.createElement('span');
+    g.className = 'grip';
+    g.title = 'Arrastra para cambiar el ancho';
+    th.appendChild(g);
+    g.addEventListener('pointerdown', function(ev){
+      ev.preventDefault(); ev.stopPropagation();
+      var ths = Array.prototype.slice.call(tabla.querySelectorAll('thead th'));
+      if(!tabla.classList.contains('fijada')){
+        ths.forEach(function(x){ x.style.width = x.getBoundingClientRect().width+'px' });
+        tabla.classList.add('fijada');
+      }
+      var x0 = ev.clientX, w0 = th.getBoundingClientRect().width;
+      g.classList.add('activo'); document.body.classList.add('rzing');
+      g.setPointerCapture(ev.pointerId);
+      function mover(e){ th.style.width = Math.max(44, w0 + (e.clientX - x0)) + 'px' }
+      function soltar(){
+        g.classList.remove('activo'); document.body.classList.remove('rzing');
+        g.removeEventListener('pointermove', mover);
+        g.removeEventListener('pointerup', soltar);
+        g.removeEventListener('pointercancel', soltar);
+        rzGuardar(tabla, ths.map(function(x){ return Math.round(x.getBoundingClientRect().width) }));
+      }
+      g.addEventListener('pointermove', mover);
+      g.addEventListener('pointerup', soltar);
+      g.addEventListener('pointercancel', soltar);
+    });
+  });
+  rzAplicar(tabla);
+}
+function rzTodas(){ document.querySelectorAll('.wrap table').forEach(rzMontar) }
+function rzReset(){
+  document.querySelectorAll('.wrap table').forEach(function(t){
+    try{ localStorage.removeItem(rzClave(t)) }catch(e){}
+    t.classList.remove('fijada');
+    t.querySelectorAll('thead th').forEach(function(th){ th.style.width='' });
+  });
+  toast('Anchos de columna devueltos a como estaban');
+}
 function closeModal(){ document.getElementById('modalHost').innerHTML='' }
 
 /* El globito abre hacia abajo. Solo sube si de verdad no cabe. */
@@ -2373,7 +2503,8 @@ function show(v){
   });
   window.scrollTo(0,0);
 }
-function renderAll(){ renderDish(); renderRec(); renderProds(); renderMenu(); renderResumen(); renderProduccion(); renderInvLog(); renderFechas(); }
+function renderAll(){ renderDish(); renderRec(); renderProds(); renderMenu(); renderResumen();
+  renderProduccion(); renderInvLog(); renderFechas(); setTimeout(rzTodas,0); }
 
 document.addEventListener('click',function(e){
   var t=e.target, el;
@@ -2432,6 +2563,7 @@ document.addEventListener('click',function(e){
   if(t.closest('#btnSaveLead')){ saveLead(); return }
   if((el=t.closest('[data-edit]'))){ fichaProducto(el.dataset.edit); return }
   if((el=t.closest('[data-act="saveFicha"]'))){ guardarFicha(el.dataset.id); return }
+  if(t.closest('[data-act="rzReset"]')){ rzReset(); return }
   if(t.closest('#btnNuevoProd')){ formProducto(); return }
   if(t.closest('#btnNuevoPlato')){ formPlato(); return }
   if(t.closest('#btnNuevaRec')){ formReceta(); return }
@@ -2566,15 +2698,32 @@ async function arrancar(){
   var nom = (NEG.negocios && NEG.negocios.nombre) || 'Negocio';
   var en=document.getElementById('negNombre'); if(en) en.textContent=nom;
   var av=document.getElementById('negAva');
-  if(av) av.textContent=nom.split(/\s+/).slice(0,2).map(function(x){return x[0]}).join('').toUpperCase();
+  if(av){
+    var logo=logoDe(nom);
+    if(logo){
+      av.classList.add('conlogo');
+      av.innerHTML='<img src="'+logo+'" alt="">';
+    }else{
+      av.classList.remove('conlogo');
+      av.textContent=nom.split(/\s+/).slice(0,2).map(function(x){return x[0]}).join('').toUpperCase();
+    }
+  }
   var eu=document.getElementById('sbUser'); if(eu) eu.textContent=YO.email;
 
   var c = await SB.from('costeos').select('datos, actualizado')
             .eq('negocio_id', NEG.negocio_id).maybeSingle();
   cargando=true;
   if(c.data && c.data.datos){
-    aplicar(c.data.datos);
+    var guardado = c.data.datos;
+    var cambios = migrar(guardado);
+    aplicar(guardado);
     ultAct = new Date(c.data.actualizado);
+    if(cambios.length){
+      await SB.from('costeos').update({datos:paquete(), actualizado_por:YO.id})
+              .eq('negocio_id', NEG.negocio_id);
+      ultAct = new Date();
+      setTimeout(function(){ toast('Se actualizó el costeo con las correcciones nuevas', cambios) }, 400);
+    }
   }else{
     loadSeed();
     var ins = await SB.from('costeos').insert({negocio_id:NEG.negocio_id, datos:paquete(),
@@ -2589,7 +2738,64 @@ async function arrancar(){
   document.getElementById('gate').hidden=true;
 }
 
-function paquete(){ return {products:products, recipes:recipes, dishes:dishes, cats:cats} }
+/* ============================================================
+   Versión del costeo guardado.
+   Sube este número cada vez que el archivo traiga una corrección
+   de datos que tenga que alcanzar a los costeos ya guardados.
+   Las migraciones corrigen; nunca reemplazan lo que el cliente
+   haya escrito.
+   ============================================================ */
+var SEED_V = 2;
+
+/* Logo por negocio. La clave es el nombre del negocio, normalizado.
+   Si no hay logo, el círculo sigue enseñando las iniciales. */
+var LOGOS = { 'drop coffee': 'data:image/png;base64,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' };
+function logoDe(nombre){ return LOGOS[claveNombre(nombre)] || null }
+function claveNombre(s){
+  return String(s||'').toLowerCase()
+    .normalize('NFD').replace(/[̀-ͯ]/g,'')
+    .replace(/[^a-z0-9]+/g,' ').trim();
+}
+
+function migrar(d){
+  var v = d.v || 1, cambios = [];
+
+  /* v2 — suplidores del inventario y fuera los productos que no cuestan nada */
+  if(v < 2){
+    var delArchivo = {};
+    SEED.products.forEach(function(p){ delArchivo[claveNombre(p.n)] = p });
+
+    var nSup = 0;
+    (d.products||[]).forEach(function(p){
+      var ref = delArchivo[claveNombre(p.n)];
+      if(ref && ref.sup && !p.sup){ p.sup = ref.sup; nSup++ }
+      if(ref && ref.eq && !p.eq) p.eq = ref.eq;
+    });
+    if(nSup) cambios.push('Suplidor puesto en '+nSup+' productos');
+
+    /* agua de la pluma y cualquier otro producto en cero: no son productos */
+    var fuera = (d.products||[]).filter(function(p){ return !(p.price > 0) });
+    if(fuera.length){
+      var ids = fuera.map(function(p){ return p.id });
+      d.products = (d.products||[]).filter(function(p){ return ids.indexOf(p.id) < 0 });
+      var quitadas = 0;
+      (d.dishes||[]).concat(d.recipes||[]).forEach(function(x){
+        var antes = x.lines.length;
+        x.lines = x.lines.filter(function(l){
+          var id = (l.t==='p') ? l.r : l.p;
+          return ids.indexOf(id) < 0;
+        });
+        quitadas += antes - x.lines.length;
+      });
+      cambios.push(fuera.length+' producto'+(fuera.length>1?'s':'')+' en cero fuera del catálogo'+
+                   (quitadas? ' ('+quitadas+' líneas)' : ''));
+    }
+  }
+
+  d.v = SEED_V;
+  return cambios;
+}
+function paquete(){ return {v:SEED_V, products:products, recipes:recipes, dishes:dishes, cats:cats} }
 function aplicar(d){
   products = d.products || [];
   recipes  = d.recipes  || [];
