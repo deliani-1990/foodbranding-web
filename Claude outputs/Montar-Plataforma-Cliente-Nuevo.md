@@ -125,7 +125,7 @@ cliente nuevo **no se corren todos**. Se dividen así:
 | **Captura de Drop Coffee** | `build_data`, `gen_seed`, `sup_patch`, `merge_patch` | **No se corren.** Son para convertir el Excel de Drop Coffee. Para el cliente nuevo se escribe `seed.json` directo |
 | **Migraciones de Drop Coffee** | `migra_patch`, `migra3_patch`, `migra4_patch` | **No se corren.** Arreglan datos que sólo existen en Drop Coffee. El cliente nuevo arranca en `SEED_V` 1 |
 | **Con datos del cliente adentro** | `operacion_patch` (diagramas y listas), `tablas_patch` (las tablas de montaje), `diagfotos_patch`, `diagoff_patch`, `png_patch`, `logo_negocio_patch`, `resultados_patch` (los alias del POS) | **Se corren con los datos del cliente nuevo.** Hay que sustituir el contenido, no la lógica |
-| **Genéricos** | Los demás, incluyendo login, guardado, roles, tema, facturas, historial y los arreglos del punto 10 | **Se corren tal cual** |
+| **Genéricos** | Los demás, incluyendo login, **recuperación de contraseña** (`clave_patch`), guardado, roles, tema, facturas, historial y los arreglos del punto 10 (`seccion_patch`, `posicion_patch`) | **Se corren tal cual** |
 
 **Textos con el nombre del cliente adentro**, que hay que cambiar: el `<title>`, y las
 cabeceras de los archivos que se exportan a Excel (menú, recetas, compras, producción,
@@ -180,6 +180,22 @@ alter table public.miembros add constraint miembros_rol_check
 select u.email, m.rol from miembros m join auth.users u on u.id = m.user_id;
 ```
 
+**5. Permitir la dirección de regreso.** Authentication → URL Configuration.
+La dirección de la plataforma del cliente tiene que estar en **Site URL** y en
+**Redirect URLs**, por ejemplo `https://www.foodbrandingpr.com/app/nombre-cliente`.
+Si no está, la recuperación de contraseña manda el correo pero el enlace rebota.
+Añadir las dos variantes, con `www` y sin `www`, si el sitio responde por las dos.
+
+**6. El correo de salida.** Esto hay que decidirlo por cliente.
+
+El correo que manda Supabase por defecto **es para desarrollo, no para producción**:
+tiene un límite de unos pocos envíos por hora para todo el proyecto, compartido entre
+todos los clientes, y sale de un remitente de Supabase que suele caer en spam.
+
+Mientras no se conecte un SMTP propio en Authentication → Emails → SMTP Settings,
+la recuperación de contraseña funciona pero es frágil, y **el límite lo comparten
+todos los clientes del proyecto**. Con un cliente se aguanta; con tres, no.
+
 ---
 
 ## 6. Trampas que ya nos costaron tiempo
@@ -207,6 +223,11 @@ Vale la pena leerlas antes, no después.
 8. **Español de Puerto Rico.** "Montar", no "armar". "Sleeve", no "manga". "Cajón
    monedero", no "gaveta". "Artículo", no "producto", cuando se habla del inventario.
 9. **Nunca un guion largo** en ningún texto. Regla de marca.
+10. **El `#` de la dirección lo usan dos cosas.** La sección que se recuerda
+    (`#costeo/productos`) y el enlace de recuperación de contraseña, que llega con el
+    token ahí. Mientras se está recuperando, la sección no puede escribir nada en la
+    dirección o borra el token. Ya está resuelto, pero si se toca una de las dos hay
+    que acordarse de la otra.
 
 ---
 
@@ -229,6 +250,9 @@ una sección que no le toca, para confirmar que el rol le gana al enlace.
 - Confirmar que no quedan líneas sin costear por falta de equivalencia.
 - Subir el reporte de ventas y revisar los emparejamientos dudosos.
 - Si hay diagramas, abrir uno en una tablet de verdad.
+- **Probar la recuperación de contraseña de punta a punta**, con un correo real:
+  pedir el enlace, recibirlo, escribir la clave nueva y entrar con ella. Es la prueba
+  que más se olvida y la que el cliente va a necesitar justo cuando no estés disponible.
 
 ---
 
@@ -254,3 +278,8 @@ Para no prometerlo como si existiera:
 - **La separación de costos en la base de datos** para la cuenta de empleado.
 - **Los 37 puntos de Roy**, en `claude/Feedback-Roy-Plataforma-Costeo.md`. El punto 10
   (volver a la misma sección) ya está hecho.
+
+**Lo que sí está listo y se hereda tal cual:** entrada con correo y contraseña,
+**recuperación de contraseña desde la pantalla de entrada**, los tres roles, tema claro
+y oscuro, lector de facturas en PDF y foto, listas con historial y aviso por correo,
+diagramas de montaje, y food cost real contra teórico desde el reporte del POS.

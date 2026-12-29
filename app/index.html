@@ -65,9 +65,24 @@ button{font:inherit}
   color:var(--bar-tx-on);white-space:nowrap;letter-spacing:.01em}
 .logo .txt em{font-style:normal;color:var(--azul)}
 .gate-logo{display:block;width:230px;max-width:100%;height:auto;margin-bottom:14px}
+/* El logo a color va sobre fondo claro; el blanco, sobre oscuro. */
+.gate-logo.oscuro{display:none}
+:root[data-theme="dark"] .gate-logo.claro{display:none}
+:root[data-theme="dark"] .gate-logo.oscuro{display:block}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .gate-logo.claro{display:none}
+  :root:not([data-theme="light"]) .gate-logo.oscuro{display:block}
+}
 .gate-logo-txt{font-family:var(--f-ti);font-weight:800;font-size:19px;letter-spacing:.01em;
-  margin-bottom:4px}
+  margin-bottom:4px;color:var(--verde)}
 .gate-logo-txt em{font-style:normal;color:var(--azul)}
+.gate-logo-txt.oscuro{display:none;color:var(--tx)}
+:root[data-theme="dark"] .gate-logo-txt.claro{display:none}
+:root[data-theme="dark"] .gate-logo-txt.oscuro{display:block}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .gate-logo-txt.claro{display:none}
+  :root:not([data-theme="light"]) .gate-logo-txt.oscuro{display:block}
+}
 .nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
 .nav::-webkit-scrollbar{display:none}
 .nav button{background:none;border:0;color:var(--bar-tx);font-weight:600;padding:11px 14px;cursor:pointer;
@@ -352,7 +367,7 @@ tr.grp td{background:var(--sunk);font-family:var(--f-ti);font-weight:800;font-si
 <div id="gate" style="position:fixed;inset:0;z-index:200;background:var(--bg);display:grid;
      place-items:center;padding:24px">
   <div class="card" style="max-width:420px;width:100%;padding:28px 26px">
-    <img class="gate-logo" src="../images/fb_logo.webp" alt="FoodBranding" onerror="this.outerHTML='<div class=&quot;gate-logo-txt&quot;>FOOD<em>BRANDING</em></div>'">
+    <img class="gate-logo claro" src="../images/fb_logo_color.webp" alt="FoodBranding" onerror="this.outerHTML='<div class=&quot;gate-logo-txt claro&quot;>FOOD<em>BRANDING</em></div>'"><img class="gate-logo oscuro" src="../images/fb_logo.webp" alt="" aria-hidden="true" onerror="this.outerHTML='<div class=&quot;gate-logo-txt oscuro&quot; aria-hidden=&quot;true&quot;>FOOD<em>BRANDING</em></div>'">
     <h1 style="font-size:22px;margin-bottom:6px">Plataforma de Costeo</h1>
     <p class="tiny muted" style="margin:0 0 20px">Entra con tu correo y contraseña.</p>
     <div class="field"><label class="lbl" for="gMail">Correo</label>
@@ -367,7 +382,7 @@ tr.grp td{background:var(--sunk);font-family:var(--f-ti);font-weight:800;font-si
 
   <!-- pedir el enlace -->
   <div class="card" id="gPedir" hidden style="max-width:420px;width:100%;padding:28px 26px">
-    <img class="gate-logo" src="../images/fb_logo.webp" alt="FoodBranding" onerror="this.outerHTML='<div class=&quot;gate-logo-txt&quot;>FOOD<em>BRANDING</em></div>'">
+    <img class="gate-logo claro" src="../images/fb_logo_color.webp" alt="FoodBranding" onerror="this.outerHTML='<div class=&quot;gate-logo-txt claro&quot;>FOOD<em>BRANDING</em></div>'"><img class="gate-logo oscuro" src="../images/fb_logo.webp" alt="" aria-hidden="true" onerror="this.outerHTML='<div class=&quot;gate-logo-txt oscuro&quot; aria-hidden=&quot;true&quot;>FOOD<em>BRANDING</em></div>'">
     <h1 style="font-size:22px;margin-bottom:6px">Recuperar la contraseña</h1>
     <p class="tiny muted" style="margin:0 0 20px">Pon tu correo y te llega un enlace para
       escribir una contraseña nueva. El enlace vence en una hora.</p>
@@ -381,7 +396,7 @@ tr.grp td{background:var(--sunk);font-family:var(--f-ti);font-weight:800;font-si
 
   <!-- escribir la clave nueva, al volver del enlace -->
   <div class="card" id="gNueva" hidden style="max-width:420px;width:100%;padding:28px 26px">
-    <img class="gate-logo" src="../images/fb_logo.webp" alt="FoodBranding" onerror="this.outerHTML='<div class=&quot;gate-logo-txt&quot;>FOOD<em>BRANDING</em></div>'">
+    <img class="gate-logo claro" src="../images/fb_logo_color.webp" alt="FoodBranding" onerror="this.outerHTML='<div class=&quot;gate-logo-txt claro&quot;>FOOD<em>BRANDING</em></div>'"><img class="gate-logo oscuro" src="../images/fb_logo.webp" alt="" aria-hidden="true" onerror="this.outerHTML='<div class=&quot;gate-logo-txt oscuro&quot; aria-hidden=&quot;true&quot;>FOOD<em>BRANDING</em></div>'">
     <h1 style="font-size:22px;margin-bottom:6px">Contraseña nueva</h1>
     <p class="tiny muted" style="margin:0 0 20px">Escríbela dos veces. Mínimo 8 caracteres.</p>
     <div class="field"><label class="lbl" for="nPass">Contraseña nueva</label>
@@ -814,7 +829,7 @@ var SEED={products:[
  {"id": "p66", "n": "Empanada", "sup": "1041 Gastro", "qty": 1.0, "u": "ea", "price": 1.83},
  {"id": "p77", "n": "Empaque", "sup": "", "qty": 250.0, "u": "ea", "price": 25.0},
  {"id": "p117", "n": "Espinaca fresca", "sup": "Sam's", "qty": 16.0, "u": "oz", "price": 5.27, "eq": 1.0, "alias": ["Espinaca, fresca", "Espinaca fresca, picada"], "variantes": [{"n": "Espinaca, fresca", "n_orig": "Espinaca, fresca", "id_orig": "p117", "sup": "Sam's", "qty": 16.0, "u": "oz", "price": 5.27, "cu": 0.32937, "cu_u": "oz"}, {"n": "Espinaca fresca, picada", "n_orig": "Espinaca fresca, picada", "id_orig": "p139", "sup": "Sam's", "qty": 112.0, "u": "oz", "price": 5.27, "cu": 0.04705, "cu_u": "oz"}], "preps": ["picada"], "usos_prep": {"fresca": ["Green Juice"], "picada": ["Egg Bites"]}},
- {"id": "p105", "n": "Extracto de almendras", "sup": "Hatillo Kash & Karry", "qty": 4.0, "u": "tbsp", "price": 3.38},
+ {"id": "p105", "n": "Extracto de almendras", "sup": "Hatillo Kash & Karry", "qty": 12.0, "u": "tbsp", "price": 3.38},
  {"id": "p109", "n": "Extracto de vainilla", "sup": "Sam's", "qty": 32.0, "u": "ozfl", "price": 5.92, "eq": 1.0},
  {"id": "p84", "n": "Fresas (para mermelada)", "sup": "Costco", "qty": 64.0, "u": "oz", "price": 13.39, "eq": 1.0},
  {"id": "p128", "n": "Fresas congeladas", "sup": "Costco", "qty": 48.0, "u": "oz", "price": 10.99, "eq": 1.0},
