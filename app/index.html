@@ -782,7 +782,7 @@ var SEED={products:[
  {"id": "p66", "n": "Empanada", "sup": "1041 Gastro", "qty": 1.0, "u": "ea", "price": 1.83},
  {"id": "p77", "n": "Empaque", "sup": "", "qty": 250.0, "u": "ea", "price": 25.0},
  {"id": "p117", "n": "Espinaca fresca", "sup": "Sam's", "qty": 16.0, "u": "oz", "price": 5.27, "eq": 1.0, "alias": ["Espinaca, fresca", "Espinaca fresca, picada"], "variantes": [{"n": "Espinaca, fresca", "n_orig": "Espinaca, fresca", "id_orig": "p117", "sup": "Sam's", "qty": 16.0, "u": "oz", "price": 5.27, "cu": 0.32937, "cu_u": "oz"}, {"n": "Espinaca fresca, picada", "n_orig": "Espinaca fresca, picada", "id_orig": "p139", "sup": "Sam's", "qty": 112.0, "u": "oz", "price": 5.27, "cu": 0.04705, "cu_u": "oz"}], "preps": ["picada"], "usos_prep": {"fresca": ["Green Juice"], "picada": ["Egg Bites"]}},
- {"id": "p105", "n": "Extracto de almendras", "sup": "Hatillo Kash & Karry", "qty": 12.0, "u": "tbsp", "price": 3.38},
+ {"id": "p105", "n": "Extracto de almendras", "sup": "Hatillo Kash & Karry", "qty": 4.0, "u": "tbsp", "price": 3.38},
  {"id": "p109", "n": "Extracto de vainilla", "sup": "Sam's", "qty": 32.0, "u": "ozfl", "price": 5.92, "eq": 1.0},
  {"id": "p84", "n": "Fresas (para mermelada)", "sup": "Costco", "qty": 64.0, "u": "oz", "price": 13.39, "eq": 1.0},
  {"id": "p128", "n": "Fresas congeladas", "sup": "Costco", "qty": 48.0, "u": "oz", "price": 10.99, "eq": 1.0},
@@ -2733,6 +2733,51 @@ var AREAS = {
   resultados:{t:'Resultados',vistas:[['resultados','Food cost']]}
 };
 var areaActual='menu', vistaActual='resumen';
+/* ============================================================
+   Dónde estabas.
+
+   La sección se escribe en la dirección como #area/vista. Así
+   recargar te deja donde estabas, el enlace se puede guardar en
+   favoritos, y el botón de atrás del navegador funciona.
+
+   Se guarda además en el equipo, para cuando se entra sin nada
+   en la dirección (por ejemplo, volviendo a entrar al otro día).
+   ============================================================ */
+function vistaPermitida(v){
+  if(!v) return false;
+  var a = areaDe(v);
+  if(!AREAS[a]) return false;
+  /* la vista tiene que existir dentro del área */
+  var ok = AREAS[a].vistas.some(function(x){
+    return x[0] === v && (!x[2] || puedeEditarListas());
+  });
+  if(!ok) return false;
+  /* al empleado sólo Operación, diga lo que diga la dirección */
+  if(NEG && NEG.rol === 'empleado' && a !== 'operacion') return false;
+  return true;
+}
+function guardaSitio(){
+  if(!vistaActual || vistaActual === 'lead') return;
+  var ruta = areaActual + '/' + vistaActual;
+  try{ localStorage.setItem('fb-sitio', ruta) }catch(e){}
+  /* replaceState, no hash directo: cambiar el hash dispara hashchange
+     y volveríamos a pintar la misma sección por gusto */
+  try{ history.replaceState(null, '', '#' + ruta) }catch(e){}
+}
+function sitioGuardado(){
+  var ruta = '';
+  try{ ruta = (location.hash || '').replace(/^#/, '') }catch(e){}
+  if(!ruta){ try{ ruta = localStorage.getItem('fb-sitio') || '' }catch(e){} }
+  var v = ruta.split('/')[1];
+  return vistaPermitida(v) ? v : null;
+}
+function vuelveAlSitio(){
+  var v = sitioGuardado();
+  if(!v) return false;
+  areaActual = areaDe(v);
+  show(v);
+  return true;
+}
 function areaDe(v){
   for(var a in AREAS) if(AREAS[a].vistas.some(function(x){return x[0]===v})) return a;
   return 'menu';
@@ -3716,6 +3761,7 @@ function show(v){
   vistaActual=v;
   if(v!=='lead') areaActual=areaDe(v);
   pintaSubnav();
+  guardaSitio();
   var sub=document.getElementById('subbar-wrap');
   window.scrollTo(0,0);
 }
@@ -4034,6 +4080,7 @@ async function arrancar(){
   }
   if(sinTocarSugeridos()) proponerPrecios();
   renderAll();
+  vuelveAlSitio();
   cargando=false;
   estado(null);
   document.getElementById('gate').hidden=true;
@@ -4283,8 +4330,74 @@ async function guardar(){
 }
 
 /* cada vez que la pantalla se vuelve a dibujar es porque algo cambió */
+/* ============================================================
+   Que repintar no te mueva de sitio.
+
+   El problema no es el scroll por sí solo: es que si estás
+   escribiendo una cantidad en la línea 14 de una receta, al
+   repintar perdías el cursor y la pantalla se iba arriba. Con
+   dos dígitos escritos ya habías perdido el sitio dos veces.
+
+   Se guarda dónde estabas, qué campo tenía el cursor y dónde
+   iba la selección. Se devuelve todo en el mismo tirón, antes
+   de que el navegador pinte, así no hay salto visible.
+   ============================================================ */
+function senaDelFoco(el){
+  if(!el || el === document.body) return null;
+  if(el.id) return '#' + CSS.escape(el.id);
+  /* sin id: se arma una seña con sus data-, que es lo que identifica
+     a los campos de las tablas (data-act + data-i) */
+  var partes = [];
+  for(var i=0; i<el.attributes.length; i++){
+    var a = el.attributes[i];
+    if(a.name.indexOf('data-') === 0) partes.push('['+a.name+'="'+CSS.escape(a.value)+'"]');
+  }
+  if(!partes.length) return null;
+  return el.tagName.toLowerCase() + partes.join('');
+}
+
+function conservaSitio(pintar){
+  var act  = document.activeElement;
+  /* Sólo se devuelve la posición cuando el cliente estaba editando.
+     Si no había nada enfocado, el navegador ya sabe acomodar el scroll
+     solo (al filtrar una tabla, por ejemplo) y es mejor no pelearle. */
+  var editando = !!(act && /^(INPUT|SELECT|TEXTAREA)$/.test(act.tagName));
+  var y    = editando ? (window.scrollY || document.documentElement.scrollTop || 0) : 0;
+  var sena = editando ? senaDelFoco(act) : null;
+  var ini = null, fin = null;
+  try{
+    if(act && typeof act.selectionStart === 'number'){
+      ini = act.selectionStart; fin = act.selectionEnd;
+    }
+  }catch(e){}
+
+  pintar();
+
+  /* la posición primero: si el contenido encogió un momento, el
+     navegador ya habría recortado el scroll */
+  if(y) window.scrollTo(0, y);
+
+  if(sena){
+    var nuevo = null;
+    try{ nuevo = document.querySelector(sena) }catch(e){}
+    if(nuevo && nuevo !== document.activeElement){
+      try{ nuevo.focus({preventScroll:true}) }catch(e){ try{ nuevo.focus() }catch(e2){} }
+      if(ini !== null){
+        try{ nuevo.setSelectionRange(ini, fin) }catch(e){}
+      }
+    }
+  }
+  if(y) window.scrollTo(0, y);
+
+  /* rzTodas corre en el siguiente tirón y vuelve a mover el alto
+     de las tablas, así que hay que devolver la posición otra vez */
+  if(y) setTimeout(function(){
+    if(Math.abs((window.scrollY||0) - y) > 2) window.scrollTo(0, y);
+  }, 0);
+}
+
 var _renderAll = renderAll;
-renderAll = function(){ _renderAll(); marcarCambio(); };
+renderAll = function(){ conservaSitio(_renderAll); marcarCambio(); };
 
 document.addEventListener('click', function(e){
   if(e.target.closest('#gEntrar')){ entrar(); return }
