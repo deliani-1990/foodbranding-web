@@ -98,6 +98,9 @@ button{font:inherit}
 .dg-t th,.dg-t td{padding:7px 8px;border-bottom:1px solid var(--line);font-size:14px}
 .dg-t th{text-align:left;color:var(--tx2);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
 .dg-t td.n{text-align:right;white-space:nowrap}
+.enlace{background:none;border:0;padding:0;font:inherit;color:var(--azul);
+  text-decoration:underline;cursor:pointer}
+.enlace:hover{color:var(--tx)}
 /* ---------- base ---------- */
 .wrap{max-width:1340px;margin:0 auto;padding-block:22px 96px;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -357,7 +360,36 @@ tr.grp td{background:var(--sunk);font-family:var(--f-ti);font-weight:800;font-si
     <div class="field"><label class="lbl" for="gPass">Contraseña</label>
       <input id="gPass" type="password" autocomplete="current-password"></div>
     <button class="btn p" id="gEntrar" style="width:100%;margin-top:6px">Entrar</button>
+    <p class="tiny" style="margin:12px 0 0;text-align:center">
+      <button type="button" id="gOlvide" class="enlace">¿Olvidaste tu contraseña?</button></p>
     <p class="tiny" id="gMsg" style="margin:14px 0 0;min-height:18px;color:var(--bad)"></p>
+  </div>
+
+  <!-- pedir el enlace -->
+  <div class="card" id="gPedir" hidden style="max-width:420px;width:100%;padding:28px 26px">
+    <img class="gate-logo" src="../images/fb_logo.webp" alt="FoodBranding" onerror="this.outerHTML='<div class=&quot;gate-logo-txt&quot;>FOOD<em>BRANDING</em></div>'">
+    <h1 style="font-size:22px;margin-bottom:6px">Recuperar la contraseña</h1>
+    <p class="tiny muted" style="margin:0 0 20px">Pon tu correo y te llega un enlace para
+      escribir una contraseña nueva. El enlace vence en una hora.</p>
+    <div class="field"><label class="lbl" for="rMail">Correo</label>
+      <input id="rMail" type="email" autocomplete="username"></div>
+    <button class="btn p" id="rEnviar" style="width:100%;margin-top:6px">Enviar el enlace</button>
+    <p class="tiny" style="margin:12px 0 0;text-align:center">
+      <button type="button" id="rVolver" class="enlace">Volver a entrar</button></p>
+    <p class="tiny" id="rMsg" style="margin:14px 0 0;min-height:18px;color:var(--bad)"></p>
+  </div>
+
+  <!-- escribir la clave nueva, al volver del enlace -->
+  <div class="card" id="gNueva" hidden style="max-width:420px;width:100%;padding:28px 26px">
+    <img class="gate-logo" src="../images/fb_logo.webp" alt="FoodBranding" onerror="this.outerHTML='<div class=&quot;gate-logo-txt&quot;>FOOD<em>BRANDING</em></div>'">
+    <h1 style="font-size:22px;margin-bottom:6px">Contraseña nueva</h1>
+    <p class="tiny muted" style="margin:0 0 20px">Escríbela dos veces. Mínimo 8 caracteres.</p>
+    <div class="field"><label class="lbl" for="nPass">Contraseña nueva</label>
+      <input id="nPass" type="password" autocomplete="new-password"></div>
+    <div class="field"><label class="lbl" for="nPass2">Otra vez</label>
+      <input id="nPass2" type="password" autocomplete="new-password"></div>
+    <button class="btn p" id="nGuardar" style="width:100%;margin-top:6px">Guardar y entrar</button>
+    <p class="tiny" id="nMsg" style="margin:14px 0 0;min-height:18px;color:var(--bad)"></p>
   </div>
 </div>
 <div class="bar"><div class="bar-in">
@@ -2757,6 +2789,7 @@ function vistaPermitida(v){
   return true;
 }
 function guardaSitio(){
+  if(recuperando) return;   /* el # lleva el token de recuperación */
   if(!vistaActual || vistaActual === 'lead') return;
   var ruta = areaActual + '/' + vistaActual;
   try{ localStorage.setItem('fb-sitio', ruta) }catch(e){}
@@ -4015,6 +4048,77 @@ function estado(txt,cls){
   });
 }
 
+/* ============================================================
+   Recuperar la contraseña.
+
+   Supabase manda el correo y valida el enlace. Lo que hay aquí
+   son las dos pantallas y el cuidado con la dirección: el enlace
+   de recuperación llega por el #, que es el mismo sitio donde
+   se guarda la sección. Mientras se recupera, la sección no
+   escribe nada.
+   ============================================================ */
+var recuperando = false;
+
+function esRecuperacion(){
+  var hs = '';
+  try{ hs = location.hash || '' }catch(e){}
+  return hs.indexOf('type=recovery') >= 0 || hs.indexOf('error_code=') >= 0;
+}
+function panelEntrada(cual){
+  [['gate-card','gPedir'],['gPedir','gPedir'],['gNueva','gNueva']];
+  var tarjetas = ['gPedir','gNueva'];
+  var entrada = document.querySelector('#gate > .card');
+  if(entrada) entrada.hidden = (cual !== 'entrar');
+  tarjetas.forEach(function(id){
+    var e = document.getElementById(id);
+    if(e) e.hidden = (id !== cual);
+  });
+  var g = document.getElementById('gate'); if(g) g.hidden = false;
+}
+function rmsg(t, ok){ var e=document.getElementById('rMsg');
+  if(e){ e.textContent=t||''; e.style.color = ok ? 'var(--ok)' : 'var(--bad)' } }
+function nmsg(t, ok){ var e=document.getElementById('nMsg');
+  if(e){ e.textContent=t||''; e.style.color = ok ? 'var(--ok)' : 'var(--bad)' } }
+
+async function pedirEnlace(){
+  var m = (document.getElementById('rMail').value||'').trim();
+  if(!m){ rmsg('Pon tu correo.'); return }
+  if(!SB){ rmsg('No se pudo cargar la conexión. Revisa el internet y recarga la página.'); return }
+  rmsg('Enviando…', true);
+  /* se vuelve a esta misma página; la dirección tiene que estar permitida
+     en Supabase, en Authentication → URL Configuration */
+  var destino = location.origin + location.pathname;
+  var r = await SB.auth.resetPasswordForEmail(m, {redirectTo: destino});
+  if(r.error){
+    rmsg(/rate|limit|seconds/i.test(r.error.message||'')
+      ? 'Se han pedido muchos enlaces seguidos. Espera unos minutos y vuelve a intentar.'
+      : 'No se pudo enviar el enlace. Revisa el correo y vuelve a intentar.');
+    return;
+  }
+  /* a propósito no se dice si el correo existe o no */
+  rmsg('Si ese correo tiene cuenta, el enlace ya va en camino. Revisa también el spam.', true);
+}
+
+async function guardarClave(){
+  /* se valida antes de mirar la conexión: si la clave está mal escrita,
+     el mensaje útil es ese, no uno de internet */
+  var a = document.getElementById('nPass').value;
+  var b = document.getElementById('nPass2').value;
+  if(a.length < 8){ nmsg('La contraseña tiene que tener por lo menos 8 caracteres.'); return }
+  if(a !== b){ nmsg('Las dos no son iguales.'); return }
+  if(!SB){ nmsg('No se pudo cargar la conexión. Revisa el internet y recarga la página.'); return }
+  nmsg('Guardando…', true);
+  var r = await SB.auth.updateUser({password: a});
+  if(r.error){
+    nmsg(/expired|invalid/i.test(r.error.message||'')
+      ? 'El enlace venció. Pide uno nuevo desde «¿Olvidaste tu contraseña?».'
+      : 'No se pudo guardar la contraseña. Vuelve a intentar.');
+    return;
+  }
+  recuperando = false;
+  try{ history.replaceState(null, '', location.pathname) }catch(e){}
+  arrancar();
+}
 async function entrar(){
   if(!SB){ gmsg('No se pudo cargar la conexión. Revisa el internet y recarga la página.'); return }
   var m=document.getElementById('gMail').value.trim();
@@ -4410,6 +4514,16 @@ document.addEventListener('click', function(e){
     renderFactura(); return;
   }
   if(e.target.closest('#btnFacAplicar')){ aplicaFactura(); return }
+  if(e.target.closest('#gOlvide')){
+    var em=(document.getElementById('gMail').value||'').trim();
+    if(em) document.getElementById('rMail').value = em;
+    panelEntrada('gPedir');
+    setTimeout(function(){ var x=document.getElementById('rMail'); if(x) x.focus() }, 60);
+    return;
+  }
+  if(e.target.closest('#rVolver')){ rmsg(''); panelEntrada('entrar'); return }
+  if(e.target.closest('#rEnviar')){ pedirEnlace(); return }
+  if(e.target.closest('#nGuardar')){ guardarClave(); return }
   if(e.target.closest('#btnTema')){ cambiaTema(); return }
   if(e.target.closest('#sbSalir')){ salir(); return }
 });
@@ -4417,10 +4531,25 @@ document.addEventListener('keydown', function(e){
   var th = e.target.closest && e.target.closest('#v-productos th.so');
   if(th && (e.key==='Enter'||e.key===' ')){ e.preventDefault(); th.click(); return }
   if(e.key==='Enter' && document.getElementById('gate') &&
-     !document.getElementById('gate').hidden) entrar();
+     !document.getElementById('gate').hidden){
+    var p=document.getElementById('gPedir'), n=document.getElementById('gNueva');
+    if(n && !n.hidden) guardarClave();
+    else if(p && !p.hidden) pedirEnlace();
+    else entrar();
+  }
 });
 window.addEventListener('beforeunload', function(){ if(tTimer){ clearTimeout(tTimer); guardar() } });
 
-arrancar();
+if(esRecuperacion()){
+  recuperando = true;
+  /* supabase-js lee el token del # y abre una sesión temporal;
+     no se entra a la plataforma, se pide la clave nueva */
+  panelEntrada('gNueva');
+  setTimeout(function(){ var x=document.getElementById('nPass'); if(x) x.focus() }, 120);
+  if(/error_code=/.test(location.hash||''))
+    nmsg('Ese enlace ya venció o se usó. Pide uno nuevo desde «¿Olvidaste tu contraseña?».');
+}else{
+  arrancar();
+}
 </script>
 
