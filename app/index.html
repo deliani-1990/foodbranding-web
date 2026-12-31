@@ -1518,33 +1518,6 @@ function renderResumen(){
     : '<div class="empty"><div class="big">Nada que atender</div>'+
       '<div class="tiny">Ningún ítem se pasó del tope de su categoría.</div></div>';
 
-  /* --- dónde está el costo --- */
-  var m=costByProduct(), arr=[];
-  for(var pid in m){ var p=P(pid); if(p) arr.push({p:p,v:m[pid]}); }
-  arr.sort(function(a,b){return b.v-a.v});
-  var tot=arr.reduce(function(s,x){return s+x.v},0) || 1;
-  var top=arr.slice(0,8), maxV=top.length?top[0].v:1;
-  document.getElementById('costRows').innerHTML=top.map(function(x){
-    return '<div class="row"><div class="nm">'+esc(x.p.n)+
-      '<small>'+esc(x.p.sup)+'</small></div>'+
-      '<div class="track" role="img" aria-label="'+esc(x.p.n)+': '+(x.v/tot*100).toFixed(1)+' por ciento del costo">'+
-        '<div class="barv" style="width:'+(x.v/maxV*100)+'%;background:var(--verde)"></div></div>'+
-      '<div class="val">'+(x.v/tot*100).toFixed(1)+'%</div></div>';
-  }).join('');
-
-  /* --- recetas y su alcance --- */
-  var rr=recipes.map(function(r){
-    var usan=dishes.filter(function(d){return d.lines.some(function(l){return l.t==='r'&&l.r===r.id})});
-    return {r:r, n:usan.length, c:recCost(r.id)};
-  }).sort(function(a,b){return b.n-a.n});
-  var maxN=Math.max.apply(null, rr.map(function(x){return x.n})) || 1;
-  document.getElementById('recRows').innerHTML=rr.map(function(x){
-    return '<div class="row"><div class="nm">'+esc(x.r.n)+
-      '<small>'+cents(x.c.perUnit)+' por '+LBL[x.r.yu]+'</small></div>'+
-      '<div class="track" role="img" aria-label="'+esc(x.r.n)+': la usan '+x.n+' ítems">'+
-        '<div class="barv" style="width:'+(x.n/maxN*100)+'%;background:var(--azul)"></div></div>'+
-      '<div class="val">'+x.n+(x.n===1?' ítem':' ítems')+'</div></div>';
-  }).join('');
 }
 
 /* ============ productos ============ */
