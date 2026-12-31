@@ -443,23 +443,23 @@ tr.falta > td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
   padding:9px 8px;border-radius:9px;cursor:pointer;color:var(--tx);min-height:40px;
   font-family:var(--f-ti);font-size:13px;text-transform:uppercase;letter-spacing:.06em}
 .cathd:hover{background:var(--sunk)}
-.cathd .catnom{flex:1;min-width:0;text-align:left;color:var(--cat)}
-.cathd .catn{font-size:11px;font-weight:700;color:#fff;background:var(--cat);
+.cathd .catnom{flex:1;min-width:0;text-align:left;color:var(--cat,var(--line))}
+.cathd .catn{font-size:11px;font-weight:700;color:#fff;background:var(--cat,var(--line));
   border-radius:999px;padding:1px 8px;letter-spacing:0}
 .cathd .catflecha{width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;
-  border-top:6px solid var(--cat);transition:transform .15s}
+  border-top:6px solid var(--cat,var(--line));transition:transform .15s}
 .cathd[aria-expanded="false"] .catflecha{transform:rotate(-90deg)}
 .catbody{padding:2px 0 6px}
 /* cada producto es su propio boton, separado del de al lado */
-.li.tarjeta{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--cat);
+.li.tarjeta{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--cat,var(--line));
   width:auto;margin:0 5px 7px 0;padding:10px 11px}
-.li.tarjeta:hover{background:var(--sunk);border-color:var(--tx3);border-left-color:var(--cat)}
+.li.tarjeta:hover{background:var(--sunk);border-color:var(--tx3);border-left-color:var(--cat,var(--line))}
 .li.tarjeta[aria-current="true"]{background:var(--verde-sv);border-color:var(--ok);
-  border-left-color:var(--cat);color:var(--ok)}
+  border-left-color:var(--cat,var(--line));color:var(--ok)}
 .li.tarjeta .linom{font-weight:700;display:block}
 /* al que le falta algo se le ve de lejos: borde rojo completo,
    fondo rojo claro y el nombre en rojo. Sin etiqueta de texto. */
-.li.tarjeta.falta{border-color:var(--bad);border-left-width:5px;background:var(--naranja-sv)}
+.li.tarjeta.falta{--cat:var(--bad);border-color:var(--bad);border-left-width:5px;background:var(--naranja-sv)}
 .li.tarjeta.falta .linom{color:var(--bad)}
 .li.tarjeta.falta:hover{background:var(--naranja-sv);border-color:var(--bad)}
 .li.tarjeta.falta[aria-current="true"]{background:var(--naranja-sv);border-color:var(--bad)}
@@ -499,7 +499,7 @@ tr.falta > td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
 .btn.peligro svg{flex:0 0 auto}
 /* ---- produccion: una fila por producto, separadas ---- */
 .planfila{display:flex;gap:9px;align-items:center;background:var(--card);
-  border:1px solid var(--line);border-left:4px solid var(--cat);
+  border:1px solid var(--line);border-left:4px solid var(--cat,var(--line));
   border-radius:10px;padding:7px 10px;margin:0 5px 7px 0}
 .planfila .plannom{flex:1;min-width:0;font-size:13.5px;overflow-wrap:anywhere}
 .planfila input{width:74px;min-height:38px;padding:5px 7px;text-align:right}
