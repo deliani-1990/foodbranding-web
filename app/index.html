@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script>(function(){try{var t=localStorage.getItem("fb-tema");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script></head><body>
-<title>Costeo — Drop Coffee</title>
+<title>Plataforma de Costeo | Drop Coffee</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -215,7 +215,7 @@ tr.grp td{background:var(--sunk);font-family:var(--f-ti);font-weight:800;font-si
 .combo>button::after{content:"";position:absolute;right:11px;top:calc(50% - 2px);width:7px;height:7px;
   border-right:2px solid var(--tx2);border-bottom:2px solid var(--tx2);transform:rotate(45deg) translateY(-50%)}
 .combo>button:hover{border-color:var(--tx3)}
-.pop{position:absolute;z-index:40;top:calc(100% + 5px);left:0;width:min(340px,86vw);background:var(--card);
+.pop{position:fixed;z-index:400;width:min(340px,86vw);background:var(--card);
   border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:9px}
 .pop .opts{max-height:46vh;overflow:auto;margin-top:7px}
 .opt{padding:10px;border-radius:8px;cursor:pointer;font-size:14px;min-height:42px}
@@ -361,24 +361,93 @@ tr.grp td{background:var(--sunk);font-family:var(--f-ti);font-weight:800;font-si
 @media (max-width:980px){.split{grid-template-columns:minmax(0,1fr)}
   .side{max-height:46vh;overflow-y:auto}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---- el ojo de la contrasena ---- */
+.campo-clave{position:relative;display:block}
+.campo-clave input{padding-right:46px}
+.ojo{position:absolute;right:4px;top:50%;transform:translateY(-50%);
+  background:none;border:0;cursor:pointer;color:var(--tx2);
+  min-width:38px;min-height:38px;display:grid;place-items:center;padding:0}
+.ojo:hover{color:var(--tx)}
+.ojo svg{width:20px;height:20px;display:block}
+.ojo .cerrado{display:none}
+.ojo[aria-pressed="true"] .abierto{display:none}
+.ojo[aria-pressed="true"] .cerrado{display:block}
+/* en movil, menos de 16px hace que iOS acerque la pantalla sola */
+#gate input{font-size:16px}
+
+/* ---- ayuda por seccion ---- */
+.subbar-in{display:flex;align-items:center;gap:8px}
+.subbar-in nav{flex:1;min-width:0}
+#btnAyuda{flex:0 0 auto;width:30px;height:30px;border-radius:999px;border:1px solid var(--line);
+  background:var(--card);color:var(--tx2);font-weight:800;font-size:15px;cursor:pointer;
+  display:grid;place-items:center;line-height:1}
+#btnAyuda:hover{color:var(--tx);border-color:var(--tx3)}
+#ayuda[hidden]{display:none}
+#ayuda{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.45);
+  display:grid;place-items:center;padding:20px}
+#ayuda .card{max-width:520px;width:100%;max-height:85vh;overflow:auto;padding:22px 22px 18px}
+#ayuda h2{font-family:var(--f-ti);font-size:19px;margin:0 0 4px}
+#ayuda .guia{margin-top:12px}
+#ayuda textarea{width:100%;min-height:90px;font-size:16px;font-family:inherit;
+  padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--sunk);color:var(--tx)}
+#ayudaPie{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
+#ayudaMsg{margin:10px 0 0;min-height:18px}
+
+/* ---- pie de FoodBranding: en el login y dentro de la plataforma ---- */
+.piefb{max-width:900px;margin:0 auto;padding:16px;text-align:center;color:var(--tx3)}
+.piefb p{margin:0;font-size:11.5px;line-height:1.5}
+.piefb p.cr{margin-top:4px;opacity:.8}
+.piefb strong{font-weight:700;color:var(--tx2)}
+#gate{grid-template-rows:1fr auto;align-items:center;justify-items:center}
+#gate > .piefb{align-self:end;width:100%}
+.wrap > .piefb{margin-top:34px;border-top:1px solid var(--line);padding-top:18px}
+
+/* ---- las guias solo salen dentro del panel de ayuda ---- */
+section > .guia{display:none}
+#ayuda .guia{display:block}
+#btnAyuda{background:var(--azul);border-color:var(--azul);color:#fff;
+  width:34px;height:34px;font-size:17px;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+#btnAyuda:hover{background:var(--tx);border-color:var(--tx);color:#fff}
+
+/* ---- aviso compacto y resalte de lo incompleto ---- */
+.avisomarca{border-radius:10px;padding:9px 12px;font-size:12.5px;line-height:1.5;margin-bottom:12px}
+.avisomarca.sc{background:var(--naranja-sv);border:1px solid var(--bad);color:var(--tx)}
+.avisomarca.pc{background:var(--dorado-sv);border:1px solid var(--dorado);color:var(--tx)}
+.avisomarca span{color:var(--tx2)}
+.avisomarca .btn{margin-left:6px}
+tr.falta > td{background:var(--naranja-sv)}
+tr.estima > td{background:var(--dorado-sv)}
+.li.falta{box-shadow:inset 3px 0 0 var(--bad)}
+.li.estima{box-shadow:inset 3px 0 0 var(--dorado)}
+
+/* ---- la lista de compras, una tarjeta por suplidor ---- */
+.supcard{padding:0;overflow:hidden;margin-bottom:14px}
+.suphd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;
+  padding:12px 16px;border-bottom:1px solid var(--line);background:var(--sunk);
+  font-family:var(--f-ti);font-size:15px;font-weight:700}
+.suphd .tiny{margin-left:auto;font-family:inherit;font-weight:500}
+.supcard table{min-width:520px}
+.supcard th:first-child,.supcard td:first-child{padding-left:16px}
+.supcard th:last-child,.supcard td:last-child{padding-right:16px}
 </style>
 
 
 <div id="gate" style="position:fixed;inset:0;z-index:200;background:var(--bg);display:grid;
      place-items:center;padding:24px">
-  <div class="card" style="max-width:420px;width:100%;padding:28px 26px">
+  <form class="card" id="fEntrar" style="max-width:420px;width:100%;padding:28px 26px">
     <img class="gate-logo claro" src="../images/fb_logo_color.webp" alt="FoodBranding" onerror="this.outerHTML='<div class=&quot;gate-logo-txt claro&quot;>FOOD<em>BRANDING</em></div>'"><img class="gate-logo oscuro" src="../images/fb_logo.webp" alt="" aria-hidden="true" onerror="this.outerHTML='<div class=&quot;gate-logo-txt oscuro&quot; aria-hidden=&quot;true&quot;>FOOD<em>BRANDING</em></div>'">
     <h1 style="font-size:22px;margin-bottom:6px">Plataforma de Costeo</h1>
     <p class="tiny muted" style="margin:0 0 20px">Entra con tu correo y contraseña.</p>
     <div class="field"><label class="lbl" for="gMail">Correo</label>
-      <input id="gMail" type="email" autocomplete="username"></div>
+      <input id="gMail" type="email" autocomplete="username" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
     <div class="field"><label class="lbl" for="gPass">Contraseña</label>
-      <input id="gPass" type="password" autocomplete="current-password"></div>
-    <button class="btn p" id="gEntrar" style="width:100%;margin-top:6px">Entrar</button>
+      <span class="campo-clave"><input id="gPass" type="password" autocomplete="current-password"><button type="button" class="ojo" data-ojo aria-pressed="false" aria-label="Ver la contraseña" title="Ver la contraseña"><svg class="abierto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="cerrado" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M1 1l22 22"/></svg></button></span></div>
+    <button class="btn p" type="submit" id="gEntrar" style="width:100%;margin-top:6px">Entrar</button>
     <p class="tiny" style="margin:12px 0 0;text-align:center">
       <button type="button" id="gOlvide" class="enlace">¿Olvidaste tu contraseña?</button></p>
     <p class="tiny" id="gMsg" style="margin:14px 0 0;min-height:18px;color:var(--bad)"></p>
-  </div>
+  </form>
 
   <!-- pedir el enlace -->
   <div class="card" id="gPedir" hidden style="max-width:420px;width:100%;padding:28px 26px">
@@ -387,7 +456,7 @@ tr.grp td{background:var(--sunk);font-family:var(--f-ti);font-weight:800;font-si
     <p class="tiny muted" style="margin:0 0 20px">Pon tu correo y te llega un enlace para
       escribir una contraseña nueva. El enlace vence en una hora.</p>
     <div class="field"><label class="lbl" for="rMail">Correo</label>
-      <input id="rMail" type="email" autocomplete="username"></div>
+      <input id="rMail" type="email" autocomplete="username" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
     <button class="btn p" id="rEnviar" style="width:100%;margin-top:6px">Enviar el enlace</button>
     <p class="tiny" style="margin:12px 0 0;text-align:center">
       <button type="button" id="rVolver" class="enlace">Volver a entrar</button></p>
@@ -400,12 +469,13 @@ tr.grp td{background:var(--sunk);font-family:var(--f-ti);font-weight:800;font-si
     <h1 style="font-size:22px;margin-bottom:6px">Contraseña nueva</h1>
     <p class="tiny muted" style="margin:0 0 20px">Escríbela dos veces. Mínimo 8 caracteres.</p>
     <div class="field"><label class="lbl" for="nPass">Contraseña nueva</label>
-      <input id="nPass" type="password" autocomplete="new-password"></div>
+      <span class="campo-clave"><input id="nPass" type="password" autocomplete="new-password"><button type="button" class="ojo" data-ojo aria-pressed="false" aria-label="Ver la contraseña" title="Ver la contraseña"><svg class="abierto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="cerrado" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M1 1l22 22"/></svg></button></span></div>
     <div class="field"><label class="lbl" for="nPass2">Otra vez</label>
-      <input id="nPass2" type="password" autocomplete="new-password"></div>
+      <span class="campo-clave"><input id="nPass2" type="password" autocomplete="new-password"><button type="button" class="ojo" data-ojo aria-pressed="false" aria-label="Ver la contraseña" title="Ver la contraseña"><svg class="abierto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="cerrado" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M1 1l22 22"/></svg></button></span></div>
     <button class="btn p" id="nGuardar" style="width:100%;margin-top:6px">Guardar y entrar</button>
     <p class="tiny" id="nMsg" style="margin:14px 0 0;min-height:18px;color:var(--bad)"></p>
   </div>
+  <footer class="piefb"><p>Plataforma de Costeo creada por <strong>FoodBranding LLC</strong>. Acceso exclusivo para el personal autorizado de Drop Coffee; los datos de costeo son propiedad del negocio y su uso se rige por el acuerdo de servicio con FoodBranding LLC.</p><p class="cr">&copy; 2026 FoodBranding LLC</p></footer>
 </div>
 <div class="bar"><div class="bar-in">
   <a class="logo" href="https://www.foodbrandingpr.com" target="_blank" rel="noopener" aria-label="FoodBranding"><img src="../images/fb_logo.webp" alt="FoodBranding" onerror="this.outerHTML='<span class=\'txt\'>FOOD<em>BRANDING</em></span>'"></a>
@@ -422,7 +492,24 @@ tr.grp td{background:var(--sunk);font-family:var(--f-ti);font-weight:800;font-si
   </div>
 </div></div>
 
-<div class="subbar"><div class="subbar-in"><nav id="subnav" aria-label="Secciones"></nav></div></div>
+<div class="subbar"><div class="subbar-in"><nav id="subnav" aria-label="Secciones"></nav><button id="btnAyuda" type="button" aria-label="Ayuda de esta sección" title="Cómo se usa esta sección">?</button></div></div>
+
+<div id="ayuda" hidden role="dialog" aria-modal="true" aria-labelledby="ayudaTit">
+  <div class="card">
+    <h2 id="ayudaTit">Ayuda</h2>
+    <p class="tiny muted" id="ayudaSec" style="margin:0"></p>
+    <div id="ayudaGuia"></div>
+    <form id="ayudaForm">
+      <label class="lbl" for="ayudaTxt">¿Te quedó una duda? Escríbela y le llega a FoodBranding.</label>
+      <textarea id="ayudaTxt" placeholder="Por ejemplo: no entiendo de dónde sale el por ciento de food cost."></textarea>
+      <div id="ayudaPie">
+        <button class="btn" type="button" id="ayudaCerrar">Cerrar</button>
+        <button class="btn p" type="submit" id="ayudaEnviar">Enviar la pregunta</button>
+      </div>
+      <p class="tiny" id="ayudaMsg"></p>
+    </form>
+  </div>
+</div>
 <div class="wrap">
 
 <!-- ============ RESUMEN ============ -->
@@ -749,6 +836,8 @@ tr.grp td{background:var(--sunk);font-family:var(--f-ti);font-weight:800;font-si
   </div>
 </section>
 
+<footer class="piefb"><p>Plataforma de Costeo creada por <strong>FoodBranding LLC</strong>. Acceso exclusivo para el personal autorizado de Drop Coffee; los datos de costeo son propiedad del negocio y su uso se rige por el acuerdo de servicio con FoodBranding LLC.</p><p class="cr">&copy; 2026 FoodBranding LLC</p></footer>
+
 </div>
 
 <div id="toasts" aria-live="polite"></div>
@@ -1051,6 +1140,85 @@ function loadSeed(){
 loadSeed();
 function P(id){for(var i=0;i<products.length;i++)if(products[i].id===id)return products[i]}
 function R(id){for(var i=0;i<recipes.length;i++)if(recipes[i].id===id)return recipes[i]}
+
+/* ============================================================
+   Sin costear y por confirmar.
+
+   Un montaje nuevo siempre arranca con huecos: precios que el
+   cliente todavia no mando, rendimientos sin pesar, cantidades
+   puestas "a ojo". Esconderlos los convierte en un numero que
+   se ve bien y es mentira, asi que se ensenan.
+
+   sc = falta un precio o una cantidad. El numero esta incompleto.
+   pc = hay un estimado puesto por FoodBranding. Hay que pesarlo.
+
+   El precio en cero NO es la senal: en esta plataforma price 0
+   ya significa "no cuesta nada", como el agua de la pluma.
+   ============================================================ */
+/* Una marca de "sin costear" deja de contar en cuanto el dato
+   aparece: se pone el precio y el rojo se va solo, sin tener que
+   acordarse de quitar nada. Lo estimado no se puede adivinar asi,
+   para eso esta el boton de confirmar. */
+function faltaPrecio(p){ return !!(p && p.sc && !(p.price > 0)) }
+function marcaLinea(l){
+  if(!l) return '';
+  if(!(l.q > 0)) return 'sc';
+  if(l.sc && !(l.q > 0)) return 'sc';
+  var ref = (l.t === 'p') ? P(l.r) : R(l.r);
+  if(faltaPrecio(ref)) return 'sc';
+  if(l.t === 'r' && ref && marcaDe(ref) === 'sc') return 'sc';
+  if(l.pc || (ref && ref.pc)) return 'pc';
+  if(l.t === 'r' && ref && marcaDe(ref) === 'pc') return 'pc';
+  return '';
+}
+function marcaDe(x){
+  if(!x) return '';
+  if(x.sc && !x.lines && !(x.price > 0)) return 'sc';
+  if(x.sc && x.lines) return 'sc';
+  var peor = x.pc ? 'pc' : '';
+  var ls = x.lines || [];
+  for(var i=0;i<ls.length;i++){
+    var m = marcaLinea(ls[i]);
+    if(m === 'sc') return 'sc';
+    if(m === 'pc') peor = 'pc';
+  }
+  return peor;
+}
+function faltantesDe(x){
+  var out = [], ls = (x && x.lines) || [];
+  if(x && x.sc)  out.push({m:'sc', t: x.nota || 'Falta informacion'});
+  if(x && x.pc)  out.push({m:'pc', t: x.nota || 'Valor estimado, hay que confirmarlo'});
+  ls.forEach(function(l){
+    var m = marcaLinea(l); if(!m) return;
+    var ref = (l.t === 'p') ? P(l.r) : R(l.r);
+    var nom = ref ? ref.n : 'linea';
+    var por = l.nota || (ref && ref.nota) ||
+      (m === 'sc' ? (l.q > 0 ? 'Falta el precio' : 'Falta la cantidad')
+                  : 'Valor estimado, hay que confirmarlo');
+    out.push({m:m, t: nom + ': ' + por});
+  });
+  return out;
+}
+function pillMarca(m){
+  if(m === 'sc') return ' <span class="pill bad" title="Falta un precio o una cantidad. El costo esta incompleto.">sin costear</span>';
+  if(m === 'pc') return ' <span class="pill warn" title="Hay un estimado puesto por FoodBranding. Hay que confirmarlo pesando.">por confirmar</span>';
+  return '';
+}
+function avisoMarcas(x){
+  var f = faltantesDe(x);
+  if(!f.length) return '';
+  var sc = f.filter(function(y){ return y.m === 'sc' });
+  var pc = f.filter(function(y){ return y.m === 'pc' });
+  var h = '<div class="avisomarca ' + (sc.length ? 'sc' : 'pc') + '">';
+  h += '<b>' + (sc.length
+        ? 'Costo incompleto, el número real es más alto'
+        : 'Lleva valores estimados sin confirmar') + '</b> ';
+  h += '<span>' + esc(f.map(function(y){ return y.t }).join(' · ')) + '</span>';
+  if(pc.length && !sc.length)
+    h += ' <button class="btn sm" data-act="confirmaTodo">Confirmar todo</button>';
+  return h + '</div>';
+}
+
 function D(id){for(var i=0;i<dishes.length;i++)if(dishes[i].id===id)return dishes[i]}
 function byName(a,b){return a.n.localeCompare(b.n,'es')}
 
@@ -1128,9 +1296,27 @@ function combo(id,label,items,code,nuevoCode){
 function openCombo(id){
   closeCombo();
   var el=document.getElementById(id); if(!el)return;
-  el.querySelector('.pop').hidden=false;
+  var pop=el.querySelector('.pop');
+  pop.hidden=false;
+  colocaPop(el, pop);
   var q=el.querySelector('input'); q.value=''; filterCombo(el); q.focus(); comboOpen=id;
 }
+/* La celda de la tabla tiene overflow para poder deslizarla de lado,
+   y eso recortaba el desplegable. Va pegado a la pantalla y se le
+   calcula el sitio a partir del boton que lo abrio. */
+function colocaPop(el, pop){
+  var b = el.querySelector('button'); if(!b) return;
+  var r = b.getBoundingClientRect();
+  pop.style.left='0px'; pop.style.top='0px';
+  var w = pop.offsetWidth, h = pop.offsetHeight;
+  var x = Math.min(Math.max(8, r.left), Math.max(8, window.innerWidth - w - 8));
+  var y = r.bottom + 5;
+  if(y + h > window.innerHeight - 8) y = Math.max(8, r.top - h - 5);
+  pop.style.left = x + 'px';
+  pop.style.top  = y + 'px';
+}
+window.addEventListener('scroll', function(){ if(comboOpen) closeCombo() }, true);
+window.addEventListener('resize', function(){ if(comboOpen) closeCombo() });
 function closeCombo(){
   if(!comboOpen)return;
   var el=document.getElementById(comboOpen); if(el) el.querySelector('.pop').hidden=true;
@@ -1330,11 +1516,27 @@ function renderDishList(){
     h+='<div class="sechd">'+esc(cat)+'</div>';
     g[cat].forEach(function(d){
       var c=dishCost(d), a=fcPct(c,d.pNow), b=fcPct(c,d.pNew);
-      h+='<button class="li" aria-current="'+(d.id===curDish)+'" data-dish="'+d.id+'">'+esc(d.n)+
+      var mk=marcaDe(d);
+      h+='<button class="li'+(mk==='sc'?' falta':mk==='pc'?' estima':'')+
+         '" aria-current="'+(d.id===curDish)+'" data-dish="'+d.id+'">'+esc(d.n)+
+         pillMarca(mk)+
          '<small>'+money(c)+' · '+a.toFixed(1)+'% → '+b.toFixed(1)+'%</small></button>';
     });
   });
   document.getElementById('dishList').innerHTML=h;
+}
+
+function pintaAvisoMarcas(x){
+  var cont = document.getElementById('avisoMarcas');
+  if(!cont){
+    var ref = document.getElementById('dishName');
+    var caja = ref && ref.closest ? ref.closest('section') : null;
+    if(!caja) return;
+    cont = document.createElement('div');
+    cont.id = 'avisoMarcas';
+    caja.insertBefore(cont, caja.firstChild);
+  }
+  cont.innerHTML = avisoMarcas(x);
 }
 function renderDish(){
   var d=D(curDish);
@@ -1348,6 +1550,7 @@ function renderDish(){
     return;
   }
   document.getElementById('dishName').textContent=d.n;
+  pintaAvisoMarcas(d);
   document.getElementById('dishCat').textContent=d.cat;
   document.getElementById('dishTam').textContent=d.tam||'';
   document.getElementById('catMin').value=CAT(d.cat).min;
@@ -1368,7 +1571,7 @@ function renderDish(){
       '<td class="n calc">'+info.pack+'</td>'+
       '<td class="n calc">'+money(info.packCost)+'</td>'+
       '<td class="n '+(info.bad?'flagtx':'cost')+'">'+(info.bad?'falta equivalencia':cents(info.v))+'</td>'+
-      '<td><button class="btn x" data-act="lineDel" data-i="'+i+'" aria-label="Quitar">✕</button></td></tr>';
+      '<td><button class="btn x" data-act="lineDel" data-i="'+i+'" aria-label="Quitar"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;margin:auto"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button></td></tr>';
   });
   document.getElementById('dishBody').innerHTML = h ||
     '<tr><td colspan="7"><div class="empty"><div class="big">Este producto no tiene ingredientes</div>'+
@@ -1426,7 +1629,7 @@ function renderMenu(){
             : '<span class="muted">—</span><small style="display:block;color:var(--tx2)">'+
               (st==='bad'?'revisar a mano':(st==='warn'?'margen alto':'en meta'))+'</small>')+'</td>'+
         '<td><button class="btn x" data-act="delDish" data-id="'+d.id+'" aria-label="Borrar '+
-          esc(d.n)+'">✕</button></td></tr>';
+          esc(d.n)+'"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;margin:auto"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button></td></tr>';
     });
   });
   document.getElementById('menuBody').innerHTML=h;
@@ -1444,7 +1647,10 @@ function renderRecList(){
   var h='<div class="sechd">Recetas</div>';
   recipes.slice().sort(byName).forEach(function(r){
     var c=recCost(r.id);
-    h+='<button class="li" aria-current="'+(r.id===curRec)+'" data-rec="'+r.id+'">'+esc(r.n)+
+    var mk=marcaDe(r);
+    h+='<button class="li'+(mk==='sc'?' falta':mk==='pc'?' estima':'')+
+       '" aria-current="'+(r.id===curRec)+'" data-rec="'+r.id+'">'+esc(r.n)+
+       pillMarca(mk)+
        '<small>'+money(c.total)+' · '+cents(c.perUnit)+'/'+LBL[r.yu]+'</small></button>';
   });
   document.getElementById('recList').innerHTML=h;
@@ -1480,7 +1686,7 @@ function renderRec(){
       '<td class="n calc">'+inf.pack+'</td>'+
       '<td class="n calc">'+money(inf.packCost)+'</td>'+
       '<td class="n '+(inf.bad?'flagtx':'cost')+'">'+(inf.bad?'falta equivalencia':cents(inf.v))+'</td>'+
-      '<td><button class="btn x" data-act="recDel" data-i="'+i+'" aria-label="Quitar">✕</button></td></tr>';
+      '<td><button class="btn x" data-act="recDel" data-i="'+i+'" aria-label="Quitar"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;margin:auto"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button></td></tr>';
   });
   document.getElementById('recBody').innerHTML = h ||
     '<tr><td colspan="7"><div class="empty"><div class="big">Esta receta no tiene ingredientes</div>'+
@@ -1561,6 +1767,9 @@ function prodRow(p){
       (invSel[p.id]?' checked':'')+' aria-label="Escoger '+esc(p.n)+'"></td>'+
     '<td><button class="pname" data-edit="'+p.id+'">'+esc(p.n)+'</button>'+
     (falta?' <span class="pill bad" title="Hay líneas que no se pueden costear">falta equivalencia</span>':'')+
+    pillMarca(faltaPrecio(p) ? 'sc' : (p.pc ? 'pc' : ''))+
+    (p.pc ? ' <button class="btn sm" data-act="confirmaPC" data-id="'+p.id+'" '+
+            'title="Dar por bueno este valor y quitarle el amarillo">Confirmar</button>' : '')+
     (avisoPrecios(p)?' '+avisoPrecios(p):'')+
     '</td><td class="muted">'+(p.sup?esc(p.sup):'<span class="tiny" style="color:var(--tx3)">sin suplidor</span>')+'</td>'+
     '<td class="n calc">'+p.qty.toLocaleString()+'</td><td class="muted">'+LBL[p.u]+'</td>'+
@@ -1568,7 +1777,7 @@ function prodRow(p){
       p.id+'" aria-label="Precio de '+esc(p.n)+'"></td>'+
     '<td class="n calc">'+cents(p.price/p.qty)+'</td><td class="n">'+ver+'</td>'+
     '<td><button class="btn x" data-act="delProd" data-id="'+p.id+'" aria-label="Borrar '+
-      esc(p.n)+'">✕</button></td></tr>';
+      esc(p.n)+'"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;margin:auto"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button></td></tr>';
 }
 /* costo de una unidad del artículo, para poder ordenar por esa columna */
 function costoUnidad(p){ return p.qty>0 ? p.price/p.qty : 0 }
@@ -2423,8 +2632,10 @@ function renderCompras(){
   sups.forEach(function(sup){
     var filas=bySup[sup].sort(function(a,b){return b.costo-a.costo});
     var sub=filas.reduce(function(s,x){return s+x.costo},0);
-    h+='<div class="scroll"><table style="min-width:560px"><thead><tr>'+
-       '<th style="width:38%">'+esc(sup)+'</th><th class="n">Hace falta</th>'+
+    h+='<div class="card supcard"><div class="suphd">'+esc(sup)+
+       '<span class="tiny muted">'+filas.length+(filas.length===1?' artículo · ':' artículos · ')+money(sub)+'</span></div>'+
+       '<div class="scroll"><table style="min-width:560px"><thead><tr>'+
+       '<th style="width:38%">Artículo</th><th class="n">Hace falta</th>'+
        '<th class="n">Empaque</th><th class="n">Comprar</th><th class="n">Costo</th></tr></thead><tbody>';
     filas.forEach(function(x){
       h+='<tr><td>'+esc(x.p.n)+'</td>'+
@@ -2434,7 +2645,7 @@ function renderCompras(){
         '<td class="n cost">'+money(x.costo)+'</td></tr>';
     });
     h+='<tr><td colspan="4" style="text-align:right;font-weight:700">Subtotal '+esc(sup)+'</td>'+
-       '<td class="n cost">'+money(sub)+'</td></tr></tbody></table></div>';
+       '<td class="n cost">'+money(sub)+'</td></tr></tbody></table></div></div>';
   });
   h+='<div class="alerta" style="border-top:2px solid var(--tx2);margin-top:6px">'+
      '<b style="font-size:16px">Total de la compra</b><span></span>'+
@@ -2830,6 +3041,89 @@ function areaDe(v){
   for(var a in AREAS) if(AREAS[a].vistas.some(function(x){return x[0]===v})) return a;
   return 'menu';
 }
+
+/* ============================================================
+   Ayuda por seccion.
+
+   Dos cosas en el mismo sitio: la explicacion de la seccion que
+   ya vive en la pagina, y una caja para preguntar lo que no
+   quedo claro. La pregunta se va por correo a FoodBranding con
+   el negocio, el usuario y la seccion puestos solos, porque un
+   "no me funciona" sin contexto no se puede contestar.
+   ============================================================ */
+var AYUDA_LLAVE = '65f2f22c-79cd-4441-a4c1-0323860075f9';
+
+function abreAyuda(){
+  var sec = document.getElementById('v-' + vistaActual);
+  var guia = sec ? sec.querySelector('.guia') : null;
+  var a = AREAS[areaActual];
+  var nom = '';
+  if(a) a.vistas.forEach(function(x){ if(x[0] === vistaActual) nom = x[1] });
+  document.getElementById('ayudaSec').textContent =
+    (a ? a.t : '') + (nom ? ' · ' + nom : '');
+  document.getElementById('ayudaGuia').innerHTML =
+    guia ? guia.outerHTML
+         : '<div class="guia"><p>Esta sección todavía no tiene explicación escrita. '
+         + 'Escribe tu pregunta abajo y te contestamos.</p></div>';
+  document.getElementById('ayudaMsg').textContent = '';
+  document.getElementById('ayudaTxt').value = '';
+  document.getElementById('ayuda').hidden = false;
+  try{ document.getElementById('ayudaTxt').focus() }catch(e){}
+}
+function cierraAyuda(){ document.getElementById('ayuda').hidden = true }
+
+async function enviaPregunta(){
+  var txt = document.getElementById('ayudaTxt').value.trim();
+  var msg = document.getElementById('ayudaMsg');
+  var btn = document.getElementById('ayudaEnviar');
+  if(txt.length < 5){ msg.style.color='var(--bad)'; msg.textContent='Escribe tu pregunta primero.'; return }
+  btn.disabled = true; btn.textContent = 'Enviando…';
+  msg.style.color = 'var(--tx2)'; msg.textContent = 'Enviando…';
+  var a = AREAS[areaActual];
+  try{
+    var r = await fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json', 'Accept':'application/json'},
+      body: JSON.stringify({
+        access_key: AYUDA_LLAVE,
+        subject: 'Pregunta desde la Plataforma de Costeo',
+        negocio: (NEG && NEG.negocios && NEG.negocios.nombre) || 'desconocido',
+        usuario: (YO && YO.email) || 'desconocido',
+        rol: (NEG && NEG.rol) || '',
+        seccion: (a ? a.t : '') + ' / ' + vistaActual,
+        pregunta: txt
+      })
+    });
+    var j = await r.json();
+    if(j && j.success){
+      msg.style.color = 'var(--ok)';
+      msg.textContent = 'Enviada. FoodBranding te contesta por correo.';
+      document.getElementById('ayudaTxt').value = '';
+    } else {
+      msg.style.color = 'var(--bad)';
+      msg.textContent = 'No se pudo enviar. Escríbele a FoodBranding directo.';
+    }
+  } catch(e){
+    msg.style.color = 'var(--bad)';
+    msg.textContent = 'No hay conexión. Vuelve a intentar.';
+  }
+  btn.disabled = false; btn.textContent = 'Enviar la pregunta';
+}
+
+document.addEventListener('click', function(e){
+  var t = e.target;
+  if(!t.closest) return;
+  if(t.closest('#btnAyuda')){ abreAyuda(); return }
+  if(t.closest('#ayudaCerrar')){ cierraAyuda(); return }
+  if(t.id === 'ayuda'){ cierraAyuda(); return }
+});
+document.addEventListener('submit', function(e){
+  if(e.target && e.target.id === 'ayudaForm'){ e.preventDefault(); enviaPregunta() }
+});
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Escape'){ var a=document.getElementById('ayuda'); if(a && !a.hidden) cierraAyuda() }
+});
+
 function pintaSubnav(){
   var a=AREAS[areaActual]; if(!a) return;
   document.getElementById('subnav').innerHTML = a.vistas.filter(function(x){
@@ -2972,9 +3266,9 @@ function initListas(){
    pantalla, no dato del negocio.
    ============================================================ */
 var TEMAS = [
-  ['auto',  'Auto',   'Automático, sigue al sistema'],
-  ['light', 'Claro',  'Claro'],
-  ['dark',  'Oscuro', 'Oscuro']
+  ['auto',  '\u{1F313} Auto',          'Automático, sigue al sistema'],
+  ['light', '\u2600\uFE0F Claro',     'Claro'],
+  ['dark',  '\u{1F319} Oscuro',        'Oscuro']
 ];
 var temaActual = 'auto';
 
@@ -3471,7 +3765,7 @@ function renderListaVista(){
               'style="border:0;background:none;padding:2px 0;width:100%'+(ok?';text-decoration:line-through;color:var(--tx2)':'')+'">'
             : '<span'+(ok?' style="text-decoration:line-through;color:var(--tx2)"':'')+'>'+esc(it)+'</span>')+
         '</span>'+
-        (edita?'<button class="btn x" data-act="listaDel" data-i="'+i+'" aria-label="Quitar">✕</button>':'')+
+        (edita?'<button class="btn x" data-act="listaDel" data-i="'+i+'" aria-label="Quitar"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;margin:auto"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button>':'')+
         '</label>';
     }).join('');
 }
@@ -3530,7 +3824,7 @@ function pintaCuerpoLista(){
         '</span>'+
         (edita
           ? '<button class="btn x" data-act="listaEdit" data-i="'+i+'" title="Editar">Editar</button>'+
-            '<button class="btn x" data-act="listaDel" data-i="'+i+'" aria-label="Quitar">✕</button>'
+            '<button class="btn x" data-act="listaDel" data-i="'+i+'" aria-label="Quitar"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;margin:auto"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button>'
           : '')+
         '</label>';
     }).join('')+
@@ -3865,6 +4159,19 @@ document.addEventListener('click',function(e){
   if((el=t.closest('#subnav button[data-v]'))){ show(el.dataset.v); return }
 
   var act=(el=t.closest('[data-act]')) ? el.dataset.act : null;
+  if(act==='confirmaPC'){
+    var pp=P(el.dataset.id); if(pp){ delete pp.pc; delete pp.nota; marcarCambio(); renderAll() } return }
+  if(act==='confirmaTodo'){
+    var dd=D(curDish);
+    if(dd){
+      (dd.lines||[]).forEach(function(l){
+        delete l.pc; delete l.nota;
+        var rf=(l.t==='p')?P(l.r):R(l.r);
+        if(rf){ delete rf.pc; delete rf.nota }
+      });
+      delete dd.pc; marcarCambio(); renderAll();
+    }
+    return }
   if(act==='lineDel'){ D(curDish).lines.splice(+el.dataset.i,1); renderAll(); return }
   if(act==='recDel') { R(curRec).lines.splice(+el.dataset.i,1); renderAll(); return }
   if(act==='closeModal'){ closeModal(); return }
@@ -4134,15 +4441,53 @@ async function guardarClave(){
   try{ history.replaceState(null, '', location.pathname) }catch(e){}
   arrancar();
 }
+/* ============================================================
+   Login: formulario de verdad y ojo de la contrasena.
+   El <form> es lo que hace que el navegador ofrezca guardar la
+   clave. Un div con un boton nunca la ofrece, por bien escrito
+   que este el autocomplete.
+   ============================================================ */
+document.addEventListener('submit', function(e){
+  if(e.target && e.target.id === 'fEntrar'){ e.preventDefault(); entrar() }
+});
+document.addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('[data-ojo]');
+  if(!b) return;
+  var campo = b.parentNode.querySelector('input');
+  if(!campo) return;
+  var ver = campo.type === 'password';
+  campo.type = ver ? 'text' : 'password';
+  b.setAttribute('aria-pressed', ver ? 'true' : 'false');
+  b.setAttribute('aria-label', ver ? 'Ocultar la contraseña' : 'Ver la contraseña');
+  b.title = b.getAttribute('aria-label');
+  try{ campo.focus() }catch(err){}
+});
+
+var entrando = false;
 async function entrar(){
+  if(entrando) return;                   /* el clic y el Enter llegan juntos */
   if(!SB){ gmsg('No se pudo cargar la conexión. Revisa el internet y recarga la página.'); return }
-  var m=document.getElementById('gMail').value.trim();
+  var m=document.getElementById('gMail').value.trim().toLowerCase();
   var p=document.getElementById('gPass').value;
   if(!m||!p){ gmsg('Pon tu correo y tu contraseña.'); return }
+  var b=document.getElementById('gEntrar');
+  entrando = true;
+  if(b){ b.disabled = true; b.textContent = 'Entrando…' }
   gmsg('Entrando…', true);
-  var r = await SB.auth.signInWithPassword({email:m, password:p});
-  if(r.error){ gmsg('Correo o contraseña incorrectos.'); return }
-  arrancar();
+  try{
+    var r = await SB.auth.signInWithPassword({email:m, password:p});
+    if(r.error){
+      var msg = String(r.error.message||'');
+      if(/confirm/i.test(msg))        gmsg('Tu cuenta todavía no está confirmada. Escríbele a FoodBranding.');
+      else if(/network|fetch/i.test(msg)) gmsg('No hay conexión. Revisa el internet y vuelve a intentar.');
+      else                            gmsg('Correo o contraseña incorrectos.');
+      return;
+    }
+    arrancar();
+  } finally {
+    entrando = false;
+    if(b){ b.disabled = false; b.textContent = 'Entrar' }
+  }
 }
 
 async function salir(){ await SB.auth.signOut(); location.reload() }
