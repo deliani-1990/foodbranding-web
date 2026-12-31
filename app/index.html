@@ -430,7 +430,8 @@ tr.falta > td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
 /* ---- la lista de compras, una tarjeta por suplidor ---- */
 
 /* ---- lista de la izquierda ---- */
-.side{padding:10px}
+.side{padding:10px 12px 10px 10px;scrollbar-gutter:stable}
+.side .li.tarjeta,.side .planfila{margin-right:1px}
 .sidehd{padding:4px 2px 10px;border-bottom:1px solid var(--line);margin-bottom:8px}
 .sidehd h2{font-family:var(--f-ti);font-size:17px;margin:0 0 9px}
 .sidebuscar{width:100%;font-size:16px;padding:9px 11px;border:1px solid var(--line);
@@ -1527,7 +1528,7 @@ function renderResumen(){
    eso: titulo, buscador y categorias que se abren y se cierran,
    cada una con su color para distinguirlas de lejos.
    ============================================================ */
-var dishQuery = '', recQuery = '', catsAbiertas = {};
+var dishQuery = '', recQuery = '', catsAbiertas = {}, catsArrancadas = false;
 /* Sin rojos ni naranjas: ese color esta reservado para avisar
    que falta algo. Si una categoria fuera roja, el aviso se
    perderia entre las categorias. */
@@ -1587,7 +1588,12 @@ document.addEventListener('click', function(e){
   if(!a) return;
   e.preventDefault();
   var v = a.dataset.ira.split(':');
-  if(v[0] === 'dish'){ curDish = v[1]; renderDish(); renderDishList() }
+  if(v[0] === 'dish'){
+    curDish = v[1];
+    var dd = D(v[1]);
+    if(dd) catsAbiertas[dd.cat] = 1;   /* que no lleve a una categoria cerrada */
+    renderDish(); renderDishList();
+  }
   else { curRec = v[1]; renderRec(); renderRecList() }
   var destino = document.getElementById(v[0] === 'dish' ? 'dishName' : 'recName');
   if(destino && destino.scrollIntoView)
@@ -1607,10 +1613,13 @@ function renderDishList(){
     var items = g[cat].filter(function(d){ return !q || d.n.toLowerCase().indexOf(q) >= 0 });
     if(!items.length) return;
     total += items.length;
-    /* cerrada, salvo que se este buscando o que el producto
-       abierto sea de esta categoria */
-    var abierta = !!(q || catsAbiertas[cat] ||
-      items.some(function(d){ return d.id === curDish }));
+    /* Al entrar se abre sola la categoria del producto que esta
+       abierto, para no aterrizar sin saber donde se esta. De ahi en
+       adelante manda el click: si se abria sola en cada dibujado,
+       cerrarla seria imposible. */
+    if(!catsArrancadas && items.some(function(d){ return d.id === curDish }))
+      catsAbiertas[cat] = 1;
+    var abierta = !!(q || catsAbiertas[cat]);
     h += '<div class="catgrupo" style="--cat:' + colorCat(cat) + '">' +
          '<button type="button" class="cathd" data-cat="' + esc(cat) + '" aria-expanded="' + abierta + '">' +
          '<span class="catnom">' + esc(cat) + '</span>' +
@@ -1626,6 +1635,7 @@ function renderDishList(){
     });
     h += '</div></div>';
   });
+  catsArrancadas = true;
   if(!total) h += '<p class="tiny muted" style="padding:12px 11px">Ningún producto con ese nombre.</p>';
   document.getElementById('dishList').innerHTML = h;
   pintaPendientes('dish');
@@ -1660,6 +1670,7 @@ document.addEventListener('click', function(e){
   var k = b.dataset.cat;
   if(catsAbiertas[k]) delete catsAbiertas[k]; else catsAbiertas[k] = 1;
   renderDishList(); renderRecList();
+  if(typeof renderPlanList === 'function' && document.getElementById('planList')) renderPlanList();
 });
 document.addEventListener('input', function(e){
   if(e.target.id === 'dishBuscar'){ dishQuery = e.target.value; renderDishList(); enfocaBuscador('dishBuscar') }
@@ -2802,9 +2813,13 @@ function renderPlanList(){
   order=order.filter(function(c){return g[c]});
   var h='<div class="sidehd"><h2>Producción</h2></div>';
   order.forEach(function(cat){
+    var abierta = !!catsAbiertas['plan:'+cat];
     h+='<div class="catgrupo" style="--cat:'+colorCat(cat)+'">'+
-       '<div class="cathd" style="cursor:default"><span class="catnom">'+esc(cat)+'</span>'+
-       '<span class="catn">'+g[cat].length+'</span></div><div class="catbody">';
+       '<button type="button" class="cathd" data-cat="plan:'+esc(cat)+'" aria-expanded="'+abierta+'">'+
+       '<span class="catnom">'+esc(cat)+'</span>'+
+       '<span class="catn">'+g[cat].length+'</span>'+
+       '<span class="catflecha" aria-hidden="true"></span></button>'+
+       '<div class="catbody"'+(abierta?'':' hidden')+'>';
     g[cat].forEach(function(d){
       h+='<div class="planfila" style="--cat:'+colorCat(cat)+'">'+
          '<span class="plannom">'+esc(d.n)+'</span>'+
