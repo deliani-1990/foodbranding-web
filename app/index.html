@@ -430,8 +430,8 @@ tr.falta > td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
 /* ---- la lista de compras, una tarjeta por suplidor ---- */
 
 /* ---- lista de la izquierda ---- */
-.side{padding:10px 12px 10px 10px;scrollbar-gutter:stable}
-.side .li.tarjeta,.side .planfila{margin-right:1px}
+.side{padding:10px;scrollbar-gutter:stable}
+.side .catbody{padding-right:1px}
 .sidehd{padding:4px 2px 10px;border-bottom:1px solid var(--line);margin-bottom:8px}
 .sidehd h2{font-family:var(--f-ti);font-size:17px;margin:0 0 9px}
 .sidebuscar{width:100%;font-size:16px;padding:9px 11px;border:1px solid var(--line);
@@ -451,7 +451,7 @@ tr.falta > td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
 .catbody{padding:2px 0 6px}
 /* cada producto es su propio boton, separado del de al lado */
 .li.tarjeta{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--cat);
-  margin:0 0 7px;padding:10px 11px}
+  width:auto;margin:0 5px 7px 0;padding:10px 11px}
 .li.tarjeta:hover{background:var(--sunk);border-color:var(--tx3);border-left-color:var(--cat)}
 .li.tarjeta[aria-current="true"]{background:var(--verde-sv);border-color:var(--ok);
   border-left-color:var(--cat);color:var(--ok)}
@@ -499,7 +499,7 @@ tr.falta > td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
 /* ---- produccion: una fila por producto, separadas ---- */
 .planfila{display:flex;gap:9px;align-items:center;background:var(--card);
   border:1px solid var(--line);border-left:4px solid var(--cat);
-  border-radius:10px;padding:7px 10px;margin:0 0 7px}
+  border-radius:10px;padding:7px 10px;margin:0 5px 7px 0}
 .planfila .plannom{flex:1;min-width:0;font-size:13.5px;overflow-wrap:anywhere}
 .planfila input{width:74px;min-height:38px;padding:5px 7px;text-align:right}
 
