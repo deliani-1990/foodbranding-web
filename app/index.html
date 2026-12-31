@@ -401,7 +401,8 @@ tr.grp td{background:var(--sunk);font-family:var(--f-ti);font-weight:800;font-si
 .piefb strong{font-weight:700;color:var(--tx2)}
 #gate{grid-template-rows:1fr auto;align-items:center;justify-items:center}
 #gate > .piefb{align-self:end;width:100%}
-.wrap > .piefb{margin-top:34px;border-top:1px solid var(--line);padding-top:18px}
+body > .piefb{margin-top:-62px;border-top:1px solid var(--line);padding-top:18px;
+  max-width:1340px;padding-bottom:26px}
 
 /* ---- las guias solo salen dentro del panel de ayuda ---- */
 section > .guia{display:none}
@@ -422,12 +423,75 @@ tr.estima > td{background:var(--dorado-sv)}
 .li.estima{box-shadow:inset 3px 0 0 var(--dorado)}
 
 /* ---- la lista de compras, una tarjeta por suplidor ---- */
+
+/* ---- lista de la izquierda ---- */
+.side{padding:10px}
+.sidehd{padding:4px 2px 10px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.sidehd h2{font-family:var(--f-ti);font-size:17px;margin:0 0 9px}
+.sidebuscar{width:100%;font-size:16px;padding:9px 11px;border:1px solid var(--line);
+  border-radius:10px;background:var(--sunk);color:var(--tx);min-height:40px}
+.sidebuscar:focus{outline:2px solid var(--azul);outline-offset:1px}
+.catgrupo{margin-bottom:6px}
+.cathd{width:100%;display:flex;align-items:center;gap:8px;background:none;border:0;
+  padding:9px 8px;border-radius:9px;cursor:pointer;color:var(--tx);min-height:40px;
+  font-family:var(--f-ti);font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+.cathd:hover{background:var(--sunk)}
+.cathd .catnom{flex:1;min-width:0;text-align:left;color:var(--cat)}
+.cathd .catn{font-size:11px;font-weight:700;color:#fff;background:var(--cat);
+  border-radius:999px;padding:1px 8px;letter-spacing:0}
+.cathd .catflecha{width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;
+  border-top:6px solid var(--cat);transition:transform .15s}
+.cathd[aria-expanded="false"] .catflecha{transform:rotate(-90deg)}
+.catbody{padding:2px 0 6px}
+/* cada producto es su propio boton, separado del de al lado */
+.li.tarjeta{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--cat);
+  margin:0 0 7px;padding:10px 11px}
+.li.tarjeta:hover{background:var(--sunk);border-color:var(--tx3);border-left-color:var(--cat)}
+.li.tarjeta[aria-current="true"]{background:var(--verde-sv);border-color:var(--ok);
+  border-left-color:var(--cat);color:var(--ok);font-weight:700}
+.li.tarjeta.falta{border-left-color:var(--bad)}
+
+
+@media print{
+  .bar,.subbar,#toasts,#modalHost,#ayuda,.guia,.btn,.rzreset,
+  .side,.sidehd,#btnAyuda,.verwrap,.selbox{display:none!important}
+  body{background:#fff!important}
+  .wrap{max-width:none;padding:0}
+  .card{border:1px solid #ddd;box-shadow:none;break-inside:avoid}
+  .split{display:block}
+  table{min-width:0!important;font-size:11px}
+  .scroll{overflow:visible!important}
+  .supcard{break-inside:avoid}
+  .piefb{margin:0;border-top:1px solid #ddd;padding-top:10px}
+  h1{font-size:19px}
+  a[href]:after{content:""}
+}
+
+/* ---- excluir del costeo ---- */
+.excluir{display:inline-flex;align-items:center;gap:6px;margin-left:7px;
+  font-size:11.5px;color:var(--tx2);cursor:pointer;white-space:nowrap;vertical-align:middle}
+.excluir input{width:16px;height:16px;margin:0;cursor:pointer;accent-color:var(--azul)}
+.excluir:hover{color:var(--tx)}
+
+/* ---- boton de borrar: rojo, con zafacon, para que se piense dos veces ---- */
+.btn.peligro{background:var(--bad);border-color:var(--bad);color:#fff;
+  display:inline-flex;align-items:center;gap:7px}
+.btn.peligro:hover{filter:brightness(.92)}
+.btn.peligro svg{flex:0 0 auto}
+/* ---- produccion: una fila por producto, separadas ---- */
+.planfila{display:flex;gap:9px;align-items:center;background:var(--card);
+  border:1px solid var(--line);border-left:4px solid var(--cat);
+  border-radius:10px;padding:7px 10px;margin:0 0 7px}
+.planfila .plannom{flex:1;min-width:0;font-size:13.5px;overflow-wrap:anywhere}
+.planfila input{width:74px;min-height:38px;padding:5px 7px;text-align:right}
+
 .supcard{padding:0;overflow:hidden;margin-bottom:14px}
 .suphd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;
   padding:12px 16px;border-bottom:1px solid var(--line);background:var(--sunk);
   font-family:var(--f-ti);font-size:15px;font-weight:700}
 .suphd .tiny{margin-left:auto;font-family:inherit;font-weight:500}
 .supcard table{min-width:520px}
+.supcard thead th{padding-top:16px}
 .supcard th:first-child,.supcard td:first-child{padding-left:16px}
 .supcard th:last-child,.supcard td:last-child{padding-right:16px}
 </style>
@@ -516,7 +580,7 @@ tr.estima > td{background:var(--dorado-sv)}
 <section id="v-resumen">
   <div class="hd" style="margin-bottom:6px">
     <h1>Resumen del menú</h1><div class="grow"></div>
-    <button class="btn sm" id="btnExport3">Exportar a Excel</button>
+    <button class="btn sm" id="btnExport3">Exportar a Excel</button><button class="btn sm" data-pdf title="Se abre la impresión del navegador y ahí se escoge Guardar como PDF">Exportar a PDF</button>
   </div>
   <p class="tiny muted" id="actResumen" style="margin:0 0 14px">Cargando…</p><div class="guia"><h3>Resumen — la foto del menú completo</h3><p>El food cost dice cuántos centavos de cada dólar vendido se van en artículo. Cada categoría tiene su propia meta, porque un café y un sándwich no se miden con la misma vara.</p><span class="ins">Instrucciones:</span><ol><li>Se empieza por el recuadro <b>Se pasaron de la meta</b>: ahí están los ítems donde el artículo se está comiendo más margen del que debería.</li><li>La lista <b>Lo que hay que atender</b> los ordena por gravedad y dice a cuánto habría que subirlos.</li><li>Las barras de la izquierda comparan cada categoría con su meta. La franja verde clara es el rango que se busca; la barra, dónde está hoy.</li><li>Los ítems <b>por debajo</b> de la meta no se tocan: eso es margen a favor, no un error.</li><li><b>Dónde está el costo</b> señala los artículos que más pesan en el menú. Si uno de esos sube de precio, se siente en todas partes.</li><li>Para cambiar la meta de una categoría se entra a <b>Productos</b> y se edita arriba a la derecha.</li></ol></div>
 
@@ -565,7 +629,7 @@ tr.estima > td{background:var(--dorado-sv)}
     <h1>Costeo de productos</h1><div class="grow"></div>
     <button class="btn sm" id="btnBorrarPlato">Borrar producto</button>
     
-    <button class="btn sm" id="btnExport">Exportar a Excel</button>
+    <button class="btn sm" id="btnExport">Exportar a Excel</button><button class="btn sm" data-pdf title="Se abre la impresión del navegador y ahí se escoge Guardar como PDF">Exportar a PDF</button>
     <button class="btn p sm" id="btnNuevoPlato">+ Nuevo producto</button>
   </div><p class="tiny muted" id="actPlatos" style="margin:0 0 14px"></p><div class="guia"><h3>Productos — el costeo línea por línea</h3><p>Cada producto se monta con artículos del catálogo y recetas ya costeadas. El costo del producto es la suma de sus líneas, y se recalcula según se escribe.</p><span class="ins">Instrucciones:</span><ol><li>Se escoge el producto en la lista de la izquierda.</li><li>En cada línea se cambia la <b>porción</b> y la <b>unidad</b>; el costo de esa línea y el del producto se mueven al momento.</li><li>Las líneas con la etiqueta <span class="pill rec">receta</span> traen su costo de la pestaña Recetas. Para cambiarlas hay que ir allá.</li><li>Las líneas con <b>falta equivalencia</b> no se pueden costear: el empaque y la porción se miden distinto y hace falta decidirlo en la ficha del artículo. La plataforma no inventa conversiones.</li><li>Con <b>+ Añadir artículo</b> y <b>+ Añadir receta</b> se agregan líneas. Si el artículo no existe todavía, se crea desde ahí mismo.</li><li>Arriba a la derecha se ajustan la <b>meta de food cost</b> de la categoría y los precios.</li><li><b>Borrar producto</b> ofrece borrar también las recetas y artículos que solo usaba ese producto.</li></ol></div>
   <div class="split">
@@ -611,7 +675,7 @@ tr.estima > td{background:var(--dorado-sv)}
 <section id="v-menu" hidden>
   <div class="hd" style="margin-bottom:6px"><h1>Menú — actual vs sugerido</h1><div class="grow"></div>
     <button class="btn sm" id="btnSugerir">Recalcular precios sugeridos</button>
-    <button class="btn sm" id="btnExport2">Exportar a Excel</button></div>
+    <button class="btn sm" id="btnExport2">Exportar a Excel</button><button class="btn sm" data-pdf title="Se abre la impresión del navegador y ahí se escoge Guardar como PDF">Exportar a PDF</button></div>
   <p class="tiny muted" id="actMenu" style="margin:0 0 14px"></p><div class="guia"><h3>Menú — dónde se decide qué cobrar</h3><p>Compara, sobre el menú completo, lo que se cobra hoy contra lo que habría que cobrar para caer dentro de la meta. La plataforma solo propone subir, y solo donde el food cost se pasó del tope de la categoría.</p><span class="ins">Instrucciones:</span><ol><li>La columna <b>Cambio</b> dice qué hacer con cada ítem: una cantidad en verde es cuánto habría que subirlo; <b>en meta</b> y <b>margen alto</b> quieren decir que no hay nada que hacer.</li><li>El precio sugerido sale siempre a cuartos de dólar, que es como se cobra en caja.</li><li>Se puede escribir otro precio encima del sugerido: el food cost de esa fila se recalcula al momento.</li><li>El botón <b>Recalcular precios sugeridos</b> vuelve a proponerlos todos. Se usa después de cambiar costos o metas.</li><li>La fila de abajo del todo suma el menú completo: costo, precio y food cost de una ronda.</li><li>Nada de esto llega al cliente final. Aquí se decide; en el POS se aplica.</li></ol></div>
   <div class="card pad"><div class="scroll"><table>
     <thead><tr><th style="width:24%">Producto</th><th class="n">Costo</th>
@@ -625,8 +689,7 @@ tr.estima > td{background:var(--dorado-sv)}
 <!-- ============ RECETAS ============ -->
 <section id="v-recetas" hidden>
   <div class="hd"><h1>Recetas y sub-recetas</h1><div class="grow"></div>
-    <button class="btn sm" id="btnBorrarRec">Borrar receta</button>
-    <button class="btn sm" id="btnExportRec">Exportar a Excel</button>
+    <button class="btn sm" id="btnExportRec">Exportar a Excel</button><button class="btn sm" data-pdf title="Se abre la impresión del navegador y ahí se escoge Guardar como PDF">Exportar a PDF</button>
     <button class="btn p sm" id="btnNuevaRec">+ Nueva receta</button></div><p class="tiny muted" id="actRecetas" style="margin:0 0 14px"></p><div class="guia"><h3>Recetas — lo que se prepara una vez y se usa en varios productos</h3><p>Una receta se costea una sola vez. Lo que los productos cobran es su <b>costo por unidad</b>, que sale de dividir el costo total entre el rendimiento.</p><span class="ins">Instrucciones:</span><ol><li>Se escoge la receta en la lista de la izquierda.</li><li>El <b>rendimiento</b> es cuánto sale del batch completo. Si está mal, todo lo que use la receta queda mal costeado.</li><li>Al cambiar un ingrediente se mueve sola toda la lista de productos que la usan.</li><li>Una receta puede usar otra receta dentro: la plataforma las explota hasta llegar al artículo.</li><li><b>Se usa en</b> dice qué productos dependen de esta receta antes de cambiarle algo.</li><li>El procedimiento y el almacenamiento son los que van a la cocina y salen en el Excel exportado.</li></ol></div>
   <div class="split">
     <div class="card side" id="recList"></div>
@@ -645,7 +708,7 @@ tr.estima > td{background:var(--dorado-sv)}
             <th class="n">Costo empaque</th><th class="n">Costo en la receta</th><th style="width:40px"></th>
           </tr></thead><tbody id="recBody"></tbody>
         </table></div>
-        <div style="margin-top:13px"><button class="btn sm" id="addRL">+ Añadir artículo</button></div>
+        <div style="margin-top:13px;display:flex;gap:9px;flex-wrap:wrap;align-items:center"><button class="btn sm" id="addRL">+ Añadir artículo</button><div class="grow"></div><button class="btn sm peligro" id="btnBorrarRec"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>Borrar receta</button></div>
       </div>
       <div class="stats" id="recStats"></div>
       <div class="two" style="margin-top:16px">
@@ -702,7 +765,7 @@ tr.estima > td{background:var(--dorado-sv)}
       <th class="n">Cantidad</th><th>Unidad</th>
       <th class="so n" data-sort="price" style="width:118px" tabindex="0">Precio<span class="tri"></span></th>
       <th class="so n" data-sort="unit" tabindex="0">Costo por unidad<span class="tri"></span></th>
-      <th class="n">Se usa en</th><th style="width:40px"></th></tr></thead>
+      <th class="n">Aplicación</th><th style="width:40px"></th></tr></thead>
     <tbody id="prodBody"></tbody>
   </table></div></div>
 </section>
@@ -782,7 +845,7 @@ tr.estima > td{background:var(--dorado-sv)}
 <!-- ============ RESULTADOS ============ -->
 <section id="v-resultados" hidden>
   <div class="hd"><h1>Food cost</h1><div class="grow"></div>
-    <button class="btn sm" id="btnVentasExport">Exportar a Excel</button>
+    <button class="btn sm" id="btnVentasExport">Exportar a Excel</button><button class="btn sm" data-pdf title="Se abre la impresión del navegador y ahí se escoge Guardar como PDF">Exportar a PDF</button>
     <button class="btn sm" id="btnVentasQuitar">Quitar reporte</button></div>
   <p class="tiny muted" id="actResultados" style="margin:0 0 14px"></p>
   <div class="guia"><h3>Food cost, lo que de verdad pasó</h3>
@@ -836,9 +899,9 @@ tr.estima > td{background:var(--dorado-sv)}
   </div>
 </section>
 
-<footer class="piefb"><p>Plataforma de Costeo creada por <strong>FoodBranding LLC</strong>. Acceso exclusivo para el personal autorizado de Drop Coffee; los datos de costeo son propiedad del negocio y su uso se rige por el acuerdo de servicio con FoodBranding LLC.</p><p class="cr">&copy; 2026 FoodBranding LLC</p></footer>
-
 </div>
+
+<footer class="piefb"><p>Plataforma de Costeo creada por <strong>FoodBranding LLC</strong>. Acceso exclusivo para el personal autorizado de Drop Coffee; los datos de costeo son propiedad del negocio y su uso se rige por el acuerdo de servicio con FoodBranding LLC.</p><p class="cr">&copy; 2026 FoodBranding LLC</p></footer>
 
 <div id="toasts" aria-live="polite"></div>
 <div id="modalHost"></div>
@@ -1159,64 +1222,41 @@ function R(id){for(var i=0;i<recipes.length;i++)if(recipes[i].id===id)return rec
    aparece: se pone el precio y el rojo se va solo, sin tener que
    acordarse de quitar nada. Lo estimado no se puede adivinar asi,
    para eso esta el boton de confirmar. */
-function faltaPrecio(p){ return !!(p && p.sc && !(p.price > 0)) }
+function faltaPrecio(p){ return !!(p && !p.free && !(p.price > 0)) }
 function marcaLinea(l){
   if(!l) return '';
-  if(!(l.q > 0)) return 'sc';
-  if(l.sc && !(l.q > 0)) return 'sc';
+  if(!(l.q > 0)) return 'sc';                       /* sin porcion no se costea */
   var ref = (l.t === 'p') ? P(l.r) : R(l.r);
-  if(faltaPrecio(ref)) return 'sc';
-  if(l.t === 'r' && ref && marcaDe(ref) === 'sc') return 'sc';
-  if(l.pc || (ref && ref.pc)) return 'pc';
-  if(l.t === 'r' && ref && marcaDe(ref) === 'pc') return 'pc';
-  return '';
+  if(l.t === 'p') return faltaPrecio(ref) ? 'sc' : '';
+  return marcaDe(ref) ? 'sc' : '';                  /* una receta incompleta contagia */
 }
 function marcaDe(x){
   if(!x) return '';
-  if(x.sc && !x.lines && !(x.price > 0)) return 'sc';
-  if(x.sc && x.lines) return 'sc';
-  var peor = x.pc ? 'pc' : '';
-  var ls = x.lines || [];
-  for(var i=0;i<ls.length;i++){
-    var m = marcaLinea(ls[i]);
-    if(m === 'sc') return 'sc';
-    if(m === 'pc') peor = 'pc';
-  }
-  return peor;
+  if(!x.lines) return faltaPrecio(x) ? 'sc' : '';   /* es un articulo */
+  var ls = x.lines;
+  for(var i=0;i<ls.length;i++) if(marcaLinea(ls[i]) === 'sc') return 'sc';
+  return '';
 }
 function faltantesDe(x){
   var out = [], ls = (x && x.lines) || [];
-  if(x && x.sc)  out.push({m:'sc', t: x.nota || 'Falta informacion'});
-  if(x && x.pc)  out.push({m:'pc', t: x.nota || 'Valor estimado, hay que confirmarlo'});
   ls.forEach(function(l){
-    var m = marcaLinea(l); if(!m) return;
+    if(marcaLinea(l) !== 'sc') return;
     var ref = (l.t === 'p') ? P(l.r) : R(l.r);
-    var nom = ref ? ref.n : 'linea';
-    var por = l.nota || (ref && ref.nota) ||
-      (m === 'sc' ? (l.q > 0 ? 'Falta el precio' : 'Falta la cantidad')
-                  : 'Valor estimado, hay que confirmarlo');
-    out.push({m:m, t: nom + ': ' + por});
+    var nom = ref ? ref.n : 'línea sin artículo';
+    out.push(nom + ': ' + (!(l.q > 0) ? 'falta la porción' : 'falta el precio'));
   });
   return out;
 }
 function pillMarca(m){
-  if(m === 'sc') return ' <span class="pill bad" title="Falta un precio o una cantidad. El costo esta incompleto.">sin costear</span>';
-  if(m === 'pc') return ' <span class="pill warn" title="Hay un estimado puesto por FoodBranding. Hay que confirmarlo pesando.">por confirmar</span>';
-  return '';
+  return m === 'sc'
+    ? ' <span class="pill bad" title="Falta el precio o la porción. El costo está incompleto.">sin costear</span>'
+    : '';
 }
 function avisoMarcas(x){
   var f = faltantesDe(x);
   if(!f.length) return '';
-  var sc = f.filter(function(y){ return y.m === 'sc' });
-  var pc = f.filter(function(y){ return y.m === 'pc' });
-  var h = '<div class="avisomarca ' + (sc.length ? 'sc' : 'pc') + '">';
-  h += '<b>' + (sc.length
-        ? 'Costo incompleto, el número real es más alto'
-        : 'Lleva valores estimados sin confirmar') + '</b> ';
-  h += '<span>' + esc(f.map(function(y){ return y.t }).join(' · ')) + '</span>';
-  if(pc.length && !sc.length)
-    h += ' <button class="btn sm" data-act="confirmaTodo">Confirmar todo</button>';
-  return h + '</div>';
+  return '<div class="avisomarca sc"><b>Costo incompleto, el número real es más alto.</b> ' +
+         '<span>' + esc(f.join(' · ')) + '</span></div>';
 }
 
 function D(id){for(var i=0;i<dishes.length;i++)if(dishes[i].id===id)return dishes[i]}
@@ -1505,27 +1545,125 @@ function renderResumen(){
 }
 
 /* ============ productos ============ */
+/* ============================================================
+   La lista de la izquierda.
+   Un menu de 9 productos cabe de un vistazo; uno de 60 no. Por
+   eso: titulo, buscador y categorias que se abren y se cierran,
+   cada una con su color para distinguirlas de lejos.
+   ============================================================ */
+var dishQuery = '', recQuery = '', catsCerradas = {};
+var PALETA = ['#C0470F','#04A3E8','#367C24','#8A6206','#7A4FBF','#B8336A','#0E7C7B','#C25E00'];
+function colorCat(nombre){
+  var n = 0;
+  for(var i=0;i<nombre.length;i++) n = (n*31 + nombre.charCodeAt(i)) >>> 0;
+  return PALETA[n % PALETA.length];
+}
+function cabezaLateral(titulo, id, valor, placeholder){
+  return '<div class="sidehd"><h2>' + titulo + '</h2>' +
+    '<input type="search" id="' + id + '" class="sidebuscar" value="' + esc(valor) + '" ' +
+    'placeholder="' + placeholder + '" aria-label="' + placeholder + '" autocomplete="off"></div>';
+}
+function enfocaBuscador(id){
+  var e = document.getElementById(id);
+  if(!e) return;
+  var v = e.value; e.focus();
+  try{ e.setSelectionRange(v.length, v.length) }catch(err){}
+}
+
 function renderDishList(){
   var g={}, order=[];
   cats.forEach(function(c){ order.push(c.n) });
   dishes.forEach(function(d){ if(!g[d.cat]){g[d.cat]=[]; if(order.indexOf(d.cat)<0) order.push(d.cat)}
     g[d.cat].push(d)});
   order=order.filter(function(c){return g[c]});
-  var h='';
+  var q = dishQuery.toLowerCase().trim();
+  var h = cabezaLateral('Productos', 'dishBuscar', dishQuery, 'Buscar un producto…');
+  var total = 0;
   order.forEach(function(cat){
-    h+='<div class="sechd">'+esc(cat)+'</div>';
-    g[cat].forEach(function(d){
-      var c=dishCost(d), a=fcPct(c,d.pNow), b=fcPct(c,d.pNew);
-      var mk=marcaDe(d);
-      h+='<button class="li'+(mk==='sc'?' falta':mk==='pc'?' estima':'')+
-         '" aria-current="'+(d.id===curDish)+'" data-dish="'+d.id+'">'+esc(d.n)+
-         pillMarca(mk)+
-         '<small>'+money(c)+' · '+a.toFixed(1)+'% → '+b.toFixed(1)+'%</small></button>';
+    var items = g[cat].filter(function(d){ return !q || d.n.toLowerCase().indexOf(q) >= 0 });
+    if(!items.length) return;
+    total += items.length;
+    var abierta = q ? true : !catsCerradas[cat];
+    h += '<div class="catgrupo" style="--cat:' + colorCat(cat) + '">' +
+         '<button type="button" class="cathd" data-cat="' + esc(cat) + '" aria-expanded="' + abierta + '">' +
+         '<span class="catnom">' + esc(cat) + '</span>' +
+         '<span class="catn">' + items.length + '</span>' +
+         '<span class="catflecha" aria-hidden="true"></span></button>' +
+         '<div class="catbody"' + (abierta ? '' : ' hidden') + '>';
+    items.forEach(function(d){
+      var c=dishCost(d), a=fcPct(c,d.pNow), b=fcPct(c,d.pNew), mk=marcaDe(d);
+      h += '<button class="li tarjeta' + (mk==='sc'?' falta':'') + '" aria-current="' +
+           (d.id===curDish) + '" data-dish="' + d.id + '">' + esc(d.n) + pillMarca(mk) +
+           '<small>' + money(c) + ' · ' + a.toFixed(1) + '% → ' + b.toFixed(1) + '%</small></button>';
     });
+    h += '</div></div>';
   });
-  document.getElementById('dishList').innerHTML=h;
+  if(!total) h += '<p class="tiny muted" style="padding:12px 11px">Ningún producto con ese nombre.</p>';
+  document.getElementById('dishList').innerHTML = h;
 }
 
+function renderRecList(){
+  var q = recQuery.toLowerCase().trim();
+  var h = cabezaLateral('Recetas', 'recBuscar', recQuery, 'Buscar una receta…');
+  var items = recipes.slice().sort(byName).filter(function(r){
+    return !q || r.n.toLowerCase().indexOf(q) >= 0 ||
+      (r.app||'').toLowerCase().indexOf(q) >= 0;
+  });
+  var porApp = {}, orden = [];
+  items.forEach(function(r){
+    var k = r.app || 'Sin aplicación';
+    if(!porApp[k]){ porApp[k] = []; orden.push(k) }
+    porApp[k].push(r);
+  });
+  orden.sort(function(a,b){ return a.localeCompare(b,'es') });
+  orden.forEach(function(app){
+    var abierta = q ? true : !catsCerradas['rec:' + app];
+    h += '<div class="catgrupo" style="--cat:' + colorCat(app) + '">' +
+         '<button type="button" class="cathd" data-cat="rec:' + esc(app) + '" aria-expanded="' + abierta + '">' +
+         '<span class="catnom">' + esc(app) + '</span>' +
+         '<span class="catn">' + porApp[app].length + '</span>' +
+         '<span class="catflecha" aria-hidden="true"></span></button>' +
+         '<div class="catbody"' + (abierta ? '' : ' hidden') + '>';
+    porApp[app].forEach(function(r){
+      var c=recCost(r.id), mk=marcaDe(r);
+      h += '<button class="li tarjeta' + (mk==='sc'?' falta':'') + '" aria-current="' +
+           (r.id===curRec) + '" data-rec="' + r.id + '">' + esc(r.n) + pillMarca(mk) +
+           '<small>' + money(c.total) + ' · ' + cents(c.perUnit) + '/' + LBL[r.yu] + '</small></button>';
+    });
+    h += '</div></div>';
+  });
+  if(!items.length) h += '<p class="tiny muted" style="padding:12px 11px">Ninguna receta con ese nombre.</p>';
+  document.getElementById('recList').innerHTML = h;
+}
+
+document.addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('.cathd');
+  if(!b) return;
+  var k = b.dataset.cat;
+  if(catsCerradas[k]) delete catsCerradas[k]; else catsCerradas[k] = 1;
+  renderDishList(); renderRecList();
+});
+document.addEventListener('input', function(e){
+  if(e.target.id === 'dishBuscar'){ dishQuery = e.target.value; renderDishList(); enfocaBuscador('dishBuscar') }
+  if(e.target.id === 'recBuscar'){ recQuery  = e.target.value; renderRecList();  enfocaBuscador('recBuscar') }
+});
+
+/* Quitar una linea cambia el costo, asi que se pregunta antes. */
+function pedirBorrarLinea(donde, i){
+  var cont = donde === 'plato' ? D(curDish) : R(curRec);
+  if(!cont || !cont.lines[i]) return;
+  var l = cont.lines[i];
+  var ref = (l.t === 'p') ? P(l.r) : R(l.r);
+  confirmar('Quitar «' + esc(ref ? ref.n : 'esta línea') + '»',
+    '<p style="margin:0">Se quita de ' + (donde === 'plato' ? 'este producto' : 'esta receta') +
+    ' y el costo baja. El artículo se queda en el catálogo.</p>',
+    "borrarLinea('" + donde + "'," + i + ")", 'Quitar');
+}
+function borrarLinea(donde, i){
+  var cont = donde === 'plato' ? D(curDish) : R(curRec);
+  if(cont) cont.lines.splice(i, 1);
+  closeModal(); renderAll();
+}
 function pintaAvisoMarcas(x){
   var cont = document.getElementById('avisoMarcas');
   if(!cont){
@@ -1643,18 +1781,6 @@ function renderMenu(){
 }
 
 /* ============ recetas ============ */
-function renderRecList(){
-  var h='<div class="sechd">Recetas</div>';
-  recipes.slice().sort(byName).forEach(function(r){
-    var c=recCost(r.id);
-    var mk=marcaDe(r);
-    h+='<button class="li'+(mk==='sc'?' falta':mk==='pc'?' estima':'')+
-       '" aria-current="'+(r.id===curRec)+'" data-rec="'+r.id+'">'+esc(r.n)+
-       pillMarca(mk)+
-       '<small>'+money(c.total)+' · '+cents(c.perUnit)+'/'+LBL[r.yu]+'</small></button>';
-  });
-  document.getElementById('recList').innerHTML=h;
-}
 function renderRec(){
   var r=R(curRec);
   if(!r){
@@ -1767,9 +1893,11 @@ function prodRow(p){
       (invSel[p.id]?' checked':'')+' aria-label="Escoger '+esc(p.n)+'"></td>'+
     '<td><button class="pname" data-edit="'+p.id+'">'+esc(p.n)+'</button>'+
     (falta?' <span class="pill bad" title="Hay líneas que no se pueden costear">falta equivalencia</span>':'')+
-    pillMarca(faltaPrecio(p) ? 'sc' : (p.pc ? 'pc' : ''))+
-    (p.pc ? ' <button class="btn sm" data-act="confirmaPC" data-id="'+p.id+'" '+
-            'title="Dar por bueno este valor y quitarle el amarillo">Confirmar</button>' : '')+
+    (faltaPrecio(p) ? pillMarca('sc') : '')+
+    ((p.price > 0 && !p.free) ? '' :
+      ' <label class="excluir" title="El agua de la pluma y cosas así: no se le cobran al plato">'+
+      '<input type="checkbox" data-act="excluir" data-id="'+p.id+'"'+(p.free?' checked':'')+'>'+
+      '<span>Excluir del costeo</span></label>')+
     (avisoPrecios(p)?' '+avisoPrecios(p):'')+
     '</td><td class="muted">'+(p.sup?esc(p.sup):'<span class="tiny" style="color:var(--tx3)">sin suplidor</span>')+'</td>'+
     '<td class="n calc">'+p.qty.toLocaleString()+'</td><td class="muted">'+LBL[p.u]+'</td>'+
@@ -2282,6 +2410,42 @@ function saveProd(){
   pQuery=''; var q=document.getElementById('pq'); if(q) q.value='';
   renderAll(); show('productos');
   toast('Artículo añadido',[esc(n)]);
+  preguntaCero(id);
+}
+
+/* ============================================================
+   Un articulo nuevo en cero puede ser dos cosas muy distintas:
+   algo que de verdad no cuesta, como el agua de la pluma, o un
+   precio que todavia no se sabe. La plataforma no lo puede
+   adivinar y el error se paga en el costeo, asi que se pregunta
+   una sola vez, cuando se acaba de crear.
+   ============================================================ */
+function preguntaCero(id){
+  var p = P(id);
+  if(!p || p.price > 0 || p.free) return;
+  setTimeout(function(){
+    modal('«' + esc(p.n) + '» quedó en cero',
+      '<p style="margin:0 0 12px">Un artículo en cero puede ser una de dos cosas, ' +
+      'y cambia el costeo:</p>' +
+      '<p style="margin:0 0 10px"><b>No cuesta nada.</b> El agua de la pluma, el hielo de la ' +
+      'máquina, algo que ya se paga por otro lado. No se le cobra al plato y no sale en rojo.</p>' +
+      '<p style="margin:0"><b>Falta el precio.</b> Todavía no se sabe cuánto cuesta. ' +
+      'Los productos que lo usen van a salir en rojo hasta que se ponga.</p>',
+      '<button class="btn" data-act="doDel" data-code="' +
+        esc("cerraYNada('" + id + "')") + '">Falta el precio</button>' +
+      '<button class="btn p" data-act="doDel" data-code="' +
+        esc("excluyeCero('" + id + "')") + '">Excluir del costeo</button>');
+  }, 60);
+}
+function excluyeCero(id){
+  var p = P(id);
+  if(p){ p.free = 1; marcarCambio(); renderAll(); toast('Excluido del costeo',[esc(p.n)]) }
+  closeModal();
+}
+function cerraYNada(id){
+  var p = P(id);
+  closeModal(); renderAll();
+  if(p) toast('Queda pendiente de precio',[esc(p.n) + ' — sale en rojo hasta que se ponga']);
 }
 
 function formPlato(){
@@ -2529,7 +2693,35 @@ function borrarPlatoCascada(){
 /* ============ compras y preparación ============ */
 var plan={};
 var PARSTOCK={"d1":6,"d2":6,"d3":6,"d4":6,"d5":6,"d6":6,"d7":6,"d8":6,"d9":6,"d10":6,"d11":12,"d12":12,"d13":12,"d14":12,"d15":12,"d16":12,"d17":12,"d18":12,"d19":12,"d20":12,"d21":12,"d22":12,"d23":12,"d24":12,"d25":12,"d26":12,"d27":12,"d28":12,"d29":12,"d30":12,"d31":12,"d32":12,"d33":12,"d34":12,"d35":12,"d36":12,"d37":12,"d38":8,"d39":8,"d40":8,"d41":8,"d42":8,"d43":8,"d44":8,"d45":8,"d46":8,"d47":8,"d48":8,"d49":8,"d50":8,"d51":8,"d52":8,"d53":8,"d54":8,"d55":8,"d56":8,"d57":8,"d58":8,"d59":8,"d60":8,"d61":8,"d62":8,"d63":10,"d64":10,"d65":10,"d66":10,"d67":10,"d68":6,"d69":6,"d70":6,"d71":6,"d72":3,"d73":3};
-function planTotal(){var n=0;for(var k in plan)n+=plan[k]||0;return n}
+/* El plan guarda cuantas unidades se van a producir, por id de
+   producto. Al montar un cliente nuevo a partir de otro quedaban
+   dentro los ids del anterior, que ya no existen aqui: no se ven
+   en pantalla pero se sumaban igual. Por eso aparecia un total
+   que no cuadraba con nada. Se limpian al cargar. */
+
+/* ============================================================
+   Exportar a PDF.
+   Sin libreria: se usa la impresion del navegador, que en todos
+   los sistemas ofrece "Guardar como PDF". La hoja de estilo de
+   impresion quita la barra, los botones y la lista lateral, y
+   deja la tabla y el pie. Pesa cero y no se desactualiza.
+   ============================================================ */
+function exportarPDF(){
+  try{ closeCombo() }catch(e){}
+  var a = document.getElementById('ayuda'); if(a) a.hidden = true;
+  window.print();
+}
+document.addEventListener('click', function(e){
+  if(e.target.closest && e.target.closest('[data-pdf]')) exportarPDF();
+});
+
+function limpiaPlan(){
+  var fuera = [];
+  for(var k in plan) if(!D(k)) fuera.push(k);
+  fuera.forEach(function(k){ delete plan[k] });
+  return fuera.length;
+}
+function planTotal(){ limpiaPlan(); var n=0; for(var k in plan) n+=plan[k]||0; return n }
 function fmtQ(n){
   if(n>=100) return n.toLocaleString('en-US',{maximumFractionDigits:0});
   if(n>=10)  return n.toLocaleString('en-US',{maximumFractionDigits:1});
@@ -2589,20 +2781,24 @@ function productNeeds(){
 }
 
 function renderPlanList(){
+  limpiaPlan();
   var g={}, order=[];
   cats.forEach(function(c){ order.push(c.n) });
   dishes.forEach(function(d){ if(!g[d.cat]){g[d.cat]=[]; if(order.indexOf(d.cat)<0) order.push(d.cat)}
     g[d.cat].push(d)});
   order=order.filter(function(c){return g[c]});
-  var h='<div class="sechd">Qué se va a producir · '+planTotal()+' unidades</div>';
+  var h='<div class="sidehd"><h2>Producción</h2></div>';
   order.forEach(function(cat){
-    h+='<div class="sechd" style="padding-top:6px">'+esc(cat)+'</div>';
+    h+='<div class="catgrupo" style="--cat:'+colorCat(cat)+'">'+
+       '<div class="cathd" style="cursor:default"><span class="catnom">'+esc(cat)+'</span>'+
+       '<span class="catn">'+g[cat].length+'</span></div><div class="catbody">';
     g[cat].forEach(function(d){
-      h+='<div style="display:flex;gap:9px;align-items:center;padding:4px 11px">'+
-         '<span style="flex:1;min-width:0;font-size:13.5px">'+esc(d.n)+'</span>'+
+      h+='<div class="planfila" style="--cat:'+colorCat(cat)+'">'+
+         '<span class="plannom">'+esc(d.n)+'</span>'+
          '<input type="number" min="0" step="1" value="'+(plan[d.id]||0)+'" data-act="plan" data-id="'+
-           d.id+'" style="width:72px;min-height:38px;padding:5px 7px" aria-label="Unidades de '+esc(d.n)+'"></div>';
+           d.id+'" aria-label="Unidades de '+esc(d.n)+'"></div>';
     });
+    h+='</div></div>';
   });
   document.getElementById('planList').innerHTML=h;
 }
@@ -4159,21 +4355,16 @@ document.addEventListener('click',function(e){
   if((el=t.closest('#subnav button[data-v]'))){ show(el.dataset.v); return }
 
   var act=(el=t.closest('[data-act]')) ? el.dataset.act : null;
-  if(act==='confirmaPC'){
-    var pp=P(el.dataset.id); if(pp){ delete pp.pc; delete pp.nota; marcarCambio(); renderAll() } return }
-  if(act==='confirmaTodo'){
-    var dd=D(curDish);
-    if(dd){
-      (dd.lines||[]).forEach(function(l){
-        delete l.pc; delete l.nota;
-        var rf=(l.t==='p')?P(l.r):R(l.r);
-        if(rf){ delete rf.pc; delete rf.nota }
-      });
-      delete dd.pc; marcarCambio(); renderAll();
+  if(act==='excluir'){
+    var pp=P(el.dataset.id);
+    if(pp){
+      if(el.checked){ pp.free=1; delete pp.sc; toast('Excluido del costeo',[esc(pp.n)]) }
+      else delete pp.free;
+      marcarCambio(); renderAll();
     }
     return }
-  if(act==='lineDel'){ D(curDish).lines.splice(+el.dataset.i,1); renderAll(); return }
-  if(act==='recDel') { R(curRec).lines.splice(+el.dataset.i,1); renderAll(); return }
+  if(act==='lineDel'){ pedirBorrarLinea('plato', +el.dataset.i); return }
+  if(act==='recDel') { pedirBorrarLinea('receta', +el.dataset.i); return }
   if(act==='closeModal'){ closeModal(); return }
   if(act==='maskClose'){ if(t.classList.contains('mask')) closeModal(); return }
   if(act==='applyInv'){ applyInvoice(+el.dataset.i); return }
